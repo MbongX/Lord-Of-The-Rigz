@@ -28,5 +28,7 @@ namespace api.Models
         public string Password { get; set; } = string.Empty;
         public string AccountStatus { get; set; } = string.Empty;
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+
+        //Navigation Properties
     }
 }
