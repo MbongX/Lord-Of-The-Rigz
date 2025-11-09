@@ -29,6 +29,10 @@ namespace api.Models
         public string AccountStatus { get; set; } = string.Empty;
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
 
-        //Navigation Properties
+        //Navigation Properties {1:* relationships}
+        //in this case 1 user can have many roles
+        //therefore to map this out we will initialize an empty list to avoid null reference issues --> plus indicate this relationship on the UserRoles Model
+
+        public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
     }
 }
