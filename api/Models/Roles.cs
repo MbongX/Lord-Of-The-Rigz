@@ -13,13 +13,11 @@ namespace api.Models
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
         public DateTime UpdatedDateTime { get; set; } = DateTime.Now;
 
-        // FK to Permissions (required)
-        public int PermissionID { get; set; }
-
-        // Navigation properties to Permission
-        public required Permissions Permission { get; set; }
-
-        //Navigation to UserRoles 1:*
+        //FK to Permissions
+        public int PermissionID { get; set; } // Non-nullable FK -> Permissions.PermissionID
         public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
+        // Navigation property to establish one-to-many relationship with permissions
+        public required Permissions Permissions { get; set; } // non-nullable navigation property to Permissions
+        
     }
 }
