@@ -15,5 +15,8 @@ namespace api.Models
         public string Address { get; set; } = string.Empty;
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
 
+        //Navigation Properties || Links
+        public List<Products> Products { get; set; } = new List<Products>();
+
     }
 }

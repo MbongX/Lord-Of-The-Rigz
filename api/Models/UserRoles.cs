@@ -13,18 +13,10 @@ namespace api.Models
 
         //FK to Users
         public int UserID { get; set; } //FK -> Users.UserID (? -> mean nullable when present and non nullable when omitted)
-
         //Navigation Properties -> Relationship Mapping
         // Nullable UserID? indicates optional relationship
         // Allows easy access to parent Users
         public required Users User { get; set; } //since this field is a non nullable field ... i added requirement to indicate that nulls are not accepted
-
-        //FK to Roles
-        public int RoleID { get; set; } //FK -> Roles.RoleID
-        public required Roles Role { get; set; }
-        //Do i not need to include the list ?
-
-        //  Relationships | 1:*
 
     }
 }
