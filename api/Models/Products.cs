@@ -10,7 +10,7 @@ namespace api.Models
     {
         public int ProductID { get; set; }
         public int CategoryID { get; set; } //FK -> Categories.CategoryID
-        public int SupplierID { get; set; } //FK -> Suppliers.SupplierID
+        public int? SupplierID { get; set; } //FK -> Suppliers.SupplierID || nullable to allow products without a supplier -> or with a supplier yet to be assigned
         public string ProductName { get; set; } = string.Empty;
         public string ProductImage { get; set; } = string.Empty; //will use Cloudflare CDN for storing and reading images
         [Column(TypeName = "decimal(20,2)")]
@@ -20,5 +20,11 @@ namespace api.Models
         public int StockQuantity { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+
+        //Navigation Properties
+        // Starting off with the category relationship | since the foreign key linking to the categories entity is already present i can proceed further with implementing the navigation link
+        public Categories? Category { get; set; } //This link will be set to nullable(foreign key) due to its relationship of 0..1:* with the Categories entity
+        // Setting up the supplier relationship | since the foreign key linking to the suppliers entity is already present i can proceed further with implementing the navigation link
+        public Suppliers? Suppliers { get; set; } //This link will be set to nullable(foreign key) due to its relationship of 0..1:* with the Suppliers entity
     }
 }

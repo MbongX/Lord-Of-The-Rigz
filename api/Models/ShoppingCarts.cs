@@ -11,7 +11,7 @@ namespace api.Models
     {
         public int ShoppingCartID { get; set; }
         public int WalletAccountID { get; set; } //FK -> WalletAccounts.WalletAccountIS
-        public int UserID { get; set; } //FK -> Users.UserID
+        //public int UserID { get; set; } //FK -> Users.UserID | No longer needed
         public int ProductID { get; set; } //FK ->Products.ProductID
         public int Quantity { get; set; }
         [Column(TypeName = "decimal(20,2)")]
