@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace api.Models
 {
     public class ShoppingCarts
     {
+        [Key]
         public int ShoppingCartID { get; set; }
         public int WalletAccountID { get; set; } //FK -> WalletAccounts.WalletAccountIS
         //public int UserID { get; set; } //FK -> Users.UserID | No longer needed
