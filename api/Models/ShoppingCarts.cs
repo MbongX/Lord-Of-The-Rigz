@@ -19,5 +19,8 @@ namespace api.Models
         public string CartStatus { get; set; } = string.Empty;
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
 
+        //Navigation Properties
+        public required Products Product { get; set; }
+
     }
 }

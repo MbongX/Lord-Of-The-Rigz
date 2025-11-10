@@ -26,5 +26,7 @@ namespace api.Models
         public Categories? Category { get; set; } //This link will be set to nullable(foreign key) due to its relationship of 0..1:* with the Categories entity
         // Setting up the supplier relationship | since the foreign key linking to the suppliers entity is already present i can proceed further with implementing the navigation link
         public Suppliers? Suppliers { get; set; } //This link will be set to nullable(foreign key) due to its relationship of 0..1:* with the Suppliers entity
+
+        public List<ShoppingCarts> ShoppingCarts { get; set; } = new List<ShoppingCarts>();
     }
 }
