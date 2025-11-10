@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ namespace api.Models
 {
     public class WalletAccounts
     {
+        [Key]
         public int WalletAccountID { get; set; }
         public int UserID { get; set; } // FK -> Users table
         [Column(TypeName = "decimal(20,2)")]
