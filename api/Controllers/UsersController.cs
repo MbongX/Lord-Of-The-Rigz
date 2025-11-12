@@ -11,7 +11,7 @@ namespace api.Controllers
     [Route("api/users")]
     [ApiController]
 
-    public class UsersController:ControllerBase
+    public class UsersController : ControllerBase
     {
         //creation of the private readonly variable to hold the reference to the database context
         private readonly ApplicationDBContext _context; //similar to how it is done in python with self
@@ -19,16 +19,65 @@ namespace api.Controllers
         {
             _context = context;
         }
-        //Dummy http get endpoint to fetch the list of users from the database
-        [HttpGet]
+        //Dummy http get endpoint to fetch the list of users from the database - Listing all users
+        [HttpGet("all")]
         public IActionResult GetAllUsers()
         {
-            var userlist = _context.Users.ToList();
-            return Ok(userlist);
+            var Userlist = _context.Users.ToList();
+
+            return Ok(Userlist);
         }
         /* No need as endpoint works fine
         [HttpGet]
         public IActionResult Get() => Ok("Hello from TestController!");
         */
+
+        //Getting details of a specific user by their userID
+        [HttpGet("uid={user_id}")]
+        public IActionResult GetUserByID([FromRoute] int user_id)
+        {
+            //handle edge case where uid == null or invalid
+            var User = _context.Users.Find(user_id);
+
+            //What to do if the user is not found ?
+            if (User == null)
+            {
+                //return NotFound($"User with ID {uid} not found."); -> prints a details response body 
+                return NotFound(); // generic 404 response with no body
+            }
+            else
+            {
+                //return Ok($"UserID: {uid}\nAccount Status : {user.AccountStatus}");  // So basically I can return any custom string message as response body || Will this be beneficial to the project in the long run ??
+                // how can i return it a JSON with the selective information only ??
+                return Ok(User);
+            }
+        }
+
+        [HttpGet("eid={email_id}")]
+        public IActionResult GetUserByEmail([FromRoute] string email_id)
+        {
+            var User = _context.Users.Find(email_id);
+
+            if (User == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                return Ok($"Email Address: {email_id}\nAccount Status : {User.AccountStatus}");
+            }
+
+            //Error 500: is caused when i try to enter the email address with special characters like @
+            //I need to find a way to encode the email address properly in the URL to avoid this error
+            //And most likely get to a point where I can fetch user details by email address
+
+            //Sample request URL : http://localhost:5059/api/users/email/test%40email.com \-> And i intended to 
+        }
+
+
+
+
+
+
     }
 }
