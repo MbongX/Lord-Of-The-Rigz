@@ -10,6 +10,7 @@ namespace api.Models
     public class WalletAccounts
     {
         [Key]
+        [Column("WalletAccountID")]
         public int WalletAccountID { get; set; }
         public int UserID { get; set; } // FK -> Users table
         [Column(TypeName = "decimal(20,2)")]
