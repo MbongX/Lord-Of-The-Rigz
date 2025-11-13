@@ -28,9 +28,9 @@ namespace api.Controllers
 
         //Get details of a specific user role by its ID
         [HttpGet("rid={role_id}")]
-        public IActionResult GetUserRoleByID([FromRoute] int rid)
+        public IActionResult GetUserRoleByID([FromRoute] int role_id)
         {
-            var UserRole = _context.UserRoles.Find(rid);
+            var UserRole = _context.UserRoles.Find(role_id);
 
             if (UserRole == null)
             {

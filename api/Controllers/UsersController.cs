@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using api.Data;
+using api.Mappers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,9 +24,10 @@ namespace api.Controllers
         [HttpGet("all")]
         public IActionResult GetAllUsers()
         {
-            var Userlist = _context.Users.ToList();
+            var Userlist = _context.Users.ToList()
+            .Select(s => s.ToUserDto()); //Mapping the Users model to UsersDto using the extension method
 
-            return Ok(Userlist);
+            return Ok(Userlist);//no need to tag it here as IEnumerable as it is inferred automatically
         }
         /* No need as endpoint works fine
         [HttpGet]
@@ -49,7 +51,7 @@ namespace api.Controllers
             {
                 //return Ok($"UserID: {uid}\nAccount Status : {user.AccountStatus}");  // So basically I can return any custom string message as response body || Will this be beneficial to the project in the long run ??
                 // how can i return it a JSON with the selective information only ??
-                return Ok(User);
+                return Ok(User.ToUserDto()); //an idea i can use some form similar to polymorphism to make multiple functions that cater for Lists and Details
             }
         }
 
