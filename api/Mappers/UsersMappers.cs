@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using api.Dto.Users;
 using api.Models;
+using Microsoft.Identity.Client;
 
 namespace api.Mappers
 {
@@ -31,6 +32,24 @@ namespace api.Mappers
 
                 //All props inserted besides roles... as we will be ommiting it out for security reasons
 
+            };
+        }
+            //POST endpoint mapper for facilaitating user registration
+            public static Users ToUserRegistrationDto(this UserRegistrationDto RegistrationDto)
+        {
+            return new Users
+            {
+                Firstname = RegistrationDto.Firstname,
+                Middlename = RegistrationDto.Middlename,
+                Lastname = RegistrationDto.Lastname,
+                IDPassportNumber = RegistrationDto.IDPassportNumber,
+                DOB = RegistrationDto.DOB,
+                EmailAddress = RegistrationDto.EmailAddress,
+                EthnicGroup = RegistrationDto.EthnicGroup,
+                Gender = RegistrationDto.Gender,
+                ContactNumber = RegistrationDto.ContactNumber,
+                Username = RegistrationDto.Username,
+                Password = RegistrationDto.Password
             };
         }
     }

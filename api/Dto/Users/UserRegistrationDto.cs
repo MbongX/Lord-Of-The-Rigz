@@ -1,0 +1,22 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace api.Dto.Users
+{
+    public class UserRegistrationDto
+    {
+        public string Firstname { get; set; } = string.Empty;
+        public string Middlename { get; set; } = string.Empty;
+        public string Lastname { get; set; } = string.Empty;
+        public string IDPassportNumber { get; set; } = string.Empty;
+        public DateOnly DOB { get; set; }
+        public string EmailAddress { get; set; } = string.Empty;
+        public string EthnicGroup { get; set; } = string.Empty;
+        public string Gender { get; set; } = string.Empty;
+        public string ContactNumber { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

@@ -40,7 +40,7 @@ namespace api.Models
         [StringLength(60, MinimumLength = 58)] //i'll use this for more control over my data throughout the models ? or not 
         public string Password { get; set; } = string.Empty;
         
-        public string AccountStatus { get; set; } = string.Empty;
+        public string AccountStatus { get; set; } = "Pending Verification"; // Default value assigned -> this caters for the registration endpoint
         
         public DateTime CreatedDateTime { get; set; } = DateTime.Now;
 
