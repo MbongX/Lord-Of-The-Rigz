@@ -37,7 +37,7 @@ namespace api.Models
         public string Username { get; set; } = string.Empty;
         //need to introduce a workaround for char data types as they are not supported natively on Entity Framework as a primitive type
         //For this i will use Data Annotations -> use string with a length constraint
-        [StringLength(60, MinimumLength = 58)] //i'll use this for more control over my data throughout the models ? or not 
+        [StringLength(60, MinimumLength = 58, ErrorMessage ="git")] //i'll use this for more control over my data throughout the models ? or not 
         public string Password { get; set; } = string.Empty;
         
         public string AccountStatus { get; set; } = "Pending Verification"; // Default value assigned -> this caters for the registration endpoint
