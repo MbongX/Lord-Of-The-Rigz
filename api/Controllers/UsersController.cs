@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using api.Data;
-using api.Mappers;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+
 
 namespace api.Controllers
 {
+    using api.Data;
+    using api.Dto.Users;
+    using api.Mappers;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.EntityFrameworkCore;
+
     [Route("api/users")]
     [ApiController]
 
@@ -55,7 +58,7 @@ namespace api.Controllers
             }
         }
 
-        [HttpGet("eid={email_id}")]
+        [HttpGet("eid={email_id}")] 
         public IActionResult GetUserByEmail([FromRoute] string email_id)
         {
             var User = _context.Users.Find(email_id);
@@ -76,6 +79,16 @@ namespace api.Controllers
             //Sample request URL : http://localhost:5059/api/users/email/test%40email.com \-> And i intended to 
         }
 
+        //Get Endpoints
+        [HttpPost("register")]
+        public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
+        {
+            var RegistrationModel = UserDto.ToUserRegistrationDto();
+            _context.Users.Add(RegistrationModel);
+            _context.SaveChanges();
+
+            return CreatedAtAction(nameof(GetUserByID), new { user_id = RegistrationModel.UserID},RegistrationModel.ToUserDto());
+        }
 
 
 
