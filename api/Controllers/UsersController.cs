@@ -81,7 +81,7 @@ namespace api.Controllers
 
         //Get Endpoints
         [HttpPost("register")]
-        public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
+        /*public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
         {
             var RegistrationModel = UserDto.ToUserRegistrationDto();
             _context.Users.Add(RegistrationModel);
@@ -89,7 +89,36 @@ namespace api.Controllers
 
             return CreatedAtAction(nameof(GetUserByID), new { user_id = RegistrationModel.UserID},RegistrationModel.ToUserDto());
         }
+        */
+        public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto UserDto)
+        {
+            //First check username if exists
+            bool usernameExists = await _context.Users.AnyAsync(u => u.Username == UserDto.Username);
+            //check if ID number exists
+            bool idNumberExists = await _context.Users.AnyAsync(u => u.IDPassportNumber == UserDto.IDPassportNumber);
+            //check if email address exists
+            bool emailExists = await _context.Users.AnyAsync(u => u.EmailAddress == UserDto.EmailAddress);
+            
+            if (usernameExists)
+            {
+                return Conflict(new { message = "Username already exists. Please choose a different username." });
+            }
+            if (idNumberExists)
+            {
+                return Conflict(new { message = "ID/Passport Number already exists. Please check your details." });
+            }
+            if (emailExists)
+            {
+                return Conflict(new { message = "Email Address already exists. Please use a different email." });
+            }
 
+            //else proceed to register the user
+            var RegistrationModel = UserDto.ToUserRegistrationDto();
+            await _context.Users.AddAsync(RegistrationModel);
+            await  _context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetUserByID), new { user_id = RegistrationModel.UserID},RegistrationModel.ToUserDto());
+        }
 
 
 
