@@ -36,7 +36,7 @@ namespace Api.Models
     //need to introduce a workaround for char data types as they
     //are not supported natively on Entity Framework as a primitive type
     //For this i will use Data Annotations -> use string with a length constraint
-    [StringLength(60, MinimumLength = 58, ErrorMessage ="git")] 
+    //[StringLength(60, MinimumLength = 58, ErrorMessage ="git")] 
     //i'll use this for more control over my data throughout the models ? or not 
     public string Password { get; set; } = string.Empty;
         

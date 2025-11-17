@@ -5,8 +5,11 @@ namespace Api.Controllers
   using System.Linq;
   using System.Threading.Tasks;
   using Api.Data;
+  using Api.Dto.UserRoles;
   using Microsoft.AspNetCore.Mvc;
-  [Route("api/userroles")]
+    using Microsoft.EntityFrameworkCore;
+
+    [Route("api/userroles")]
   [ApiController]
   public class UserRolesController:ControllerBase
   {
@@ -18,18 +21,18 @@ namespace Api.Controllers
 
     //Retrieve all user roles currently defined in the system
     [HttpGet("all")]
-    public IActionResult GetAllUserRoles()
+    public async Task<IActionResult> GetAllUserRoles()
     {
-      var userRolesList = _context.UserRoles.ToList();
-
+      var userRolesList = await _context.UserRoles.ToListAsync();
+      var userRolesDto = userRolesList.Select(r => r);  //Mapping can be done here later when DTOs are created
       return Ok(userRolesList);
     }
 
     //Get details of a specific user role by its ID
     [HttpGet("rid={role_id}")]
-    public IActionResult GetUserRoleByID([FromRoute] int role_id)
+    public async Task<IActionResult> GetUserRoleByID([FromRoute] int role_id)
     {
-      var userRole = _context.UserRoles.Find(role_id);
+      var userRole = await _context.UserRoles.FindAsync(role_id);
 
       if (userRole == null)
       {

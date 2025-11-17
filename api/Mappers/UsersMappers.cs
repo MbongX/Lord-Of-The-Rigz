@@ -6,6 +6,7 @@ namespace Api.Mappers
   using System.Threading.Tasks;
   using Api.Dto.Users;
   using Api.Models;
+  using Api.Services;
   using Microsoft.Identity.Client;
     
   public static class UsersMappers
@@ -35,21 +36,23 @@ namespace Api.Mappers
       };
     }
     //POST endpoint mapper for facilaitating user registration
-    public static Users ToUserRegistrationDto(this UserRegistrationDto RegistrationDto)
+    public static Users ToUserRegistrationDto(this UserRegistrationDto registrationDto, 
+                                              string passwordService)
     {
       return new Users
       {
-        Firstname = RegistrationDto.Firstname,
-        Middlename = RegistrationDto.Middlename,
-        Lastname = RegistrationDto.Lastname,
-        IDPassportNumber = RegistrationDto.IDPassportNumber,
-        DOB = RegistrationDto.DOB,
-        EmailAddress = RegistrationDto.EmailAddress,
-        EthnicGroup = RegistrationDto.EthnicGroup,
-        Gender = RegistrationDto.Gender,
-        ContactNumber = RegistrationDto.ContactNumber,
-        Username = RegistrationDto.Username,
-        Password = RegistrationDto.Password
+        Firstname = registrationDto.Firstname,
+        Middlename = registrationDto.Middlename,
+        Lastname = registrationDto.Lastname,
+        IDPassportNumber = registrationDto.IDPassportNumber,
+        DOB = registrationDto.DOB,
+        EmailAddress = registrationDto.EmailAddress,
+        EthnicGroup = registrationDto.EthnicGroup,
+        Gender = registrationDto.Gender,
+        ContactNumber = registrationDto.ContactNumber,
+        Username = registrationDto.Username,
+        Password = passwordService,
+        //Password = registrationDto.Password
       };
     }
   }

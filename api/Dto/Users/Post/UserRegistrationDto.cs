@@ -51,7 +51,7 @@ namespace Api.Dto.Users
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage ="Password is required")]
-    [StringLength(24, MinimumLength = 12, ErrorMessage ="Password must be between 12 and 24 characters")]
+    //[StringLength(60, MinimumLength = 58, ErrorMessage ="Password must be between 12 and 24 characters")]
     public string Password { get; set; } = string.Empty;
   }
 }
