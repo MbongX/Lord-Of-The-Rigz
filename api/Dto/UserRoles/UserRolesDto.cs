@@ -1,12 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace api.Dto.UserRoles
+namespace Api.Dto.UserRoles
 {
-    public class UserRolesDto
-    {
+  using System;
+  using System.Collections.Generic;
+  using System.Linq;
+  using System.Threading.Tasks;
+    
+  public class UserRolesDto
+  {
         
-    }
+  }
 }

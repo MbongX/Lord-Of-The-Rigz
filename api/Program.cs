@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using api.Data;
+using Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,11 +22,10 @@ var app = builder.Build();
 // Configure the HTTP request pipeline. 
 if (app.Environment.IsDevelopment())
 {
-    //app.MapControllers()
-    app.UseSwagger();
-    app.UseSwaggerUI();
+  //app.MapControllers()
+  app.UseSwagger();
+  app.UseSwaggerUI();
 }
-
 
 app.UseHttpsRedirection();
 app.MapControllers();
