@@ -3,11 +3,13 @@ namespace Api.Controllers
   using System;
   using System.Collections.Generic;
   using System.Linq;
-  using System.Threading.Tasks;
+    using System.Runtime.CompilerServices;
+    using System.Threading.Tasks;
   using Api.Data;
   using Api.Dto.Users;
   using Api.Mappers;
-  using Microsoft.AspNetCore.Mvc;
+    using Api.Services;
+    using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
 
   [Route("api/users")]
@@ -17,18 +19,21 @@ namespace Api.Controllers
   {
     //creation of the private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context; //similar to how it is done in python with self
-    public UsersController(ApplicationDBContext context)
+    //Injecting the passwordhashing service dependancy
+    private readonly PasswordServices _passwordService;
+    public UsersController(ApplicationDBContext context, PasswordServices passwordService)
     {
       _context = context;
+      _passwordService = passwordService;
     }
       //Dummy http get endpoint to fetch the list of users from the database - Listing all users
     [HttpGet("all")]
-    public IActionResult GetAllUsers()
+    public async Task<IActionResult> GetAllUsers()
     {
-      var userList = _context.Users.ToList()
-        .Select(s => s.ToUserDto()); //Mapping the Users model to UsersDto using the extension method
+      var userList = await _context.Users.ToListAsync();
+      var userDto =  userList.Select(s => s.ToUserDto()); //Mapping the Users model to UsersDto using the extension method
 
-        return Ok(userList);//no need to tag it here as IEnumerable as it is inferred automatically
+      return Ok(userList);//no need to tag it here as IEnumerable as it is inferred automatically
     }
     /* No need as endpoint works fine
     [HttpGet]
@@ -37,10 +42,10 @@ namespace Api.Controllers
 
     //Getting details of a specific user by their userID
     [HttpGet("uid={user_id}")]
-    public IActionResult GetUserByID([FromRoute] int user_id)
+    public async Task<IActionResult> GetUserByID([FromRoute] int user_id)
     {
       //handle edge case where uid == null or invalid
-      var user = _context.Users.Find(user_id);
+      var user = await _context.Users.FindAsync(user_id);
 
       //What to do if the user is not found ?
       if (user == null)
@@ -57,9 +62,9 @@ namespace Api.Controllers
     }
 
     [HttpGet("eid={email_id}")] 
-    public IActionResult GetUserByEmail([FromRoute] string email_id)
+    public async Task<IActionResult> GetUserByEmail([FromRoute] string email_id)
     {
-      var user = _context.Users.Find(email_id);
+      var user = await _context.Users.FindAsync(email_id);
 
       if (user == null)
       {
@@ -114,7 +119,10 @@ namespace Api.Controllers
       }
 
       //else proceed to register the user
-      var registrationModel = UserDto.ToUserRegistrationDto();
+      //first hash password before passing it into the controller
+      var hashedPassword = _passwordService.HashPassword(UserDto.Password);
+      var registrationModel = UserDto.ToUserRegistrationDto(hashedPassword);
+      
       await _context.Users.AddAsync(registrationModel);
       await  _context.SaveChangesAsync();
 
