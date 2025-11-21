@@ -4,8 +4,8 @@ namespace Api.Controllers
   using System.Collections.Generic;
   using System.Linq;
   using System.Threading.Tasks;
-    using Api.Data;
-    using Microsoft.AspNetCore.Mvc;
+  using Api.Data;
+  using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
   
   [Route("api/shoppingcarts")]
@@ -18,7 +18,7 @@ namespace Api.Controllers
     //ctor
     public ShoppingCartsController(ApplicationDBContext context)
     {
-            _context = context;
+      _context = context;
     }
 
     //Endpoints

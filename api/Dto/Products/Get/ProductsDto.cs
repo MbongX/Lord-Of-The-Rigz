@@ -11,6 +11,7 @@ namespace Api.Dto.Products
     public int? SupplierID { get; set; } 
     public string ProductName { get; set; } = string.Empty;
     public string ProductImage { get; set; } = string.Empty; 
+    public string ProductDescription { get; set;} = string.Empty;
     public decimal Price { get; set; }
     public decimal DiscountPercentage { get; set; }
     public int StockQuantity { get; set; }

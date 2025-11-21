@@ -7,8 +7,7 @@ namespace Api.Dto.Roles
     using Api.Models;
 
     public class RolesDto
-  {
-        
+  { 
     public int RoleID { get; set; }
     public string RoleName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -16,6 +15,5 @@ namespace Api.Dto.Roles
     public DateTime UpdatedDateTime { get; set; }
     public int PermissionID { get; set; } 
     public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
-    public required Permissions Permissions { get; set; } 
   }
 }
