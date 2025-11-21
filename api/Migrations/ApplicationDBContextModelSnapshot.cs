@@ -79,20 +79,24 @@ namespace Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductID"));
 
-                    b.Property<int>("CategoryID")
+                    b.Property<int?>("CategoryID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("DiscountPercentage")
-                        .HasColumnType("decimal(20,2)");
+                        .HasColumnType("decimal(3,2)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(20,2)");
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("ProductDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ProductImage")
                         .IsRequired()
@@ -185,6 +189,8 @@ namespace Api.Migrations
                     b.HasKey("ShoppingCartID");
 
                     b.HasIndex("ProductID");
+
+                    b.HasIndex("WalletAccountID");
 
                     b.ToTable("ShoppingCarts");
                 });
@@ -318,13 +324,49 @@ namespace Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Api.Models.WalletAccounts", b =>
+                {
+                    b.Property<int>("WalletAccountID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("WalletAccountID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("WalletAccountID"));
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("LastUpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalDeposits")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<decimal>("TotalSpent")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("WalletAccountID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("WalletAccounts");
+                });
+
             modelBuilder.Entity("Api.Models.Products", b =>
                 {
                     b.HasOne("Api.Models.Categories", "Category")
                         .WithMany("Products")
-                        .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CategoryID");
 
                     b.HasOne("Api.Models.Suppliers", "Suppliers")
                         .WithMany("Products")
@@ -354,7 +396,15 @@ namespace Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
+                        .WithMany()
+                        .HasForeignKey("WalletAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Product");
+
+                    b.Navigation("WalletAccount");
                 });
 
             modelBuilder.Entity("Api.Models.UserRoles", b =>
@@ -372,6 +422,17 @@ namespace Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Role");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Api.Models.WalletAccounts", b =>
+                {
+                    b.HasOne("Api.Models.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
