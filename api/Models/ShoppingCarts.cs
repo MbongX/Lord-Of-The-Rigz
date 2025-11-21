@@ -21,8 +21,8 @@ namespace Api.Models
       public decimal UnitPrice { get; set; }
       public string CartStatus { get; set; } = string.Empty;
       public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-
       //Navigation Properties
       public required Products Product { get; set; }
+      public required WalletAccounts WalletAccount { get; set; }
   }
 }

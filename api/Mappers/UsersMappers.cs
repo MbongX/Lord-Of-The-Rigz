@@ -11,6 +11,7 @@ namespace Api.Mappers
     
   public static class UsersMappers
   {
+    //Get Requests mapper
     public static UsersDto ToUserDto(this Users UsersModel)
     {
       return new UsersDto
@@ -30,9 +31,7 @@ namespace Api.Mappers
         Password = UsersModel.Password,
         AccountStatus = UsersModel.AccountStatus,
         CreatedDateTime = UsersModel.CreatedDateTime
-
         //All props inserted besides roles... as we will be ommiting it out for security reasons
-
       };
     }
     //POST endpoint mapper for facilaitating user registration
