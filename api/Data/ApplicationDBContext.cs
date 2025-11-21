@@ -29,21 +29,21 @@ namespace Api.Data
       }
     */
 
-     //using the stringly typed generic version of DbContextoptions
-     public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions)
-     {
-       //We'll leave empty for now
-     }
+    //using the stringly typed generic version of DbContextoptions
+    public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions)
+    {
+    //We'll leave empty for now
+    }
 
-     //Next we need to define our dbsets (Tables) 
-     public DbSet<Users> Users { get; set; }
-     public DbSet<UserRoles> UserRoles { get; set; }
-     public DbSet<Roles> Roles { get; set; }
-     public DbSet<Permissions> Permissions { get; set; }
-     //public DbSet<WalletAccounts> WalletAccounts { get; set; } -> no relationships yet
-     public DbSet<ShoppingCarts> ShoppingCarts { get; set; }
-     public DbSet<Products> Products { get; set; }
-     public DbSet<Suppliers> Suppliers { get; set; }
+    //Next we need to define our dbsets (Tables) 
+    public DbSet<Users> Users { get; set; }
+    public DbSet<UserRoles> UserRoles { get; set; }
+    public DbSet<Roles> Roles { get; set; }
+    public DbSet<Permissions> Permissions { get; set; }
+    //public DbSet<WalletAccounts> WalletAccounts { get; set; } -> no relationships yet
+    public DbSet<ShoppingCarts> ShoppingCarts { get; set; }
+    public DbSet<Products> Products { get; set; }
+    public DbSet<Suppliers> Suppliers { get; set; }
     public DbSet<Categories> Categories { get; set; }
   }
 }

@@ -13,7 +13,7 @@ namespace Api.Models
     [Column("ProductID")]
     public int ProductID { get; set; }
         
-    public int CategoryID { get; set; } 
+    public int? CategoryID { get; set; } 
     //FK -> Categories.CategoryID
     public int? SupplierID { get; set; } 
     //FK -> Suppliers.SupplierID || nullable to allow products without a 
@@ -21,11 +21,10 @@ namespace Api.Models
     public string ProductName { get; set; } = string.Empty;
     public string ProductImage { get; set; } = string.Empty; 
     //will use Cloudflare CDN for storing and reading images
-        
-    [Column(TypeName = "decimal(20,2)")]
+    public string ProductDescription { get; set;} = string.Empty;    
+    [Column(TypeName = "decimal(6,2)")]
     public decimal Price { get; set; }
-        
-    [Column(TypeName = "decimal(20,2)")]
+    [Column(TypeName = "decimal(3,2)")]
     public decimal DiscountPercentage { get; set; }
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; }
