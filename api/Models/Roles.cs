@@ -14,7 +14,6 @@ namespace Api.Models
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
     public DateTime UpdatedDateTime { get; set; } = DateTime.Now;
-
     //FK to Permissions
     public int PermissionID { get; set; } 
     // Non-nullable FK -> Permissions.PermissionID

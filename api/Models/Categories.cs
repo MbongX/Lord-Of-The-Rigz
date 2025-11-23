@@ -15,7 +15,6 @@ namespace Api.Models
     public int CategoryID { get; set; } //PK
     public string CategoryName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-
     //To establish to 1:* relationships with the Products entity
     public List<Products> Products { get; set; } = new List<Products>();
   }

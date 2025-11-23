@@ -7,9 +7,9 @@ namespace Api.Controllers
   using Api.Data;
   using Api.Dto.UserRoles;
   using Microsoft.AspNetCore.Mvc;
-    using Microsoft.EntityFrameworkCore;
+  using Microsoft.EntityFrameworkCore;
 
-    [Route("api/userroles")]
+  [Route("api/userroles")]
   [ApiController]
   public class UserRolesController:ControllerBase
   {
