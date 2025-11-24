@@ -18,7 +18,7 @@ namespace Api.Dto.Products.Post
     public string ProductDescription { get; set; } = string.Empty;
     [Required(ErrorMessage = "Price is required")]
     //[Range(0.01, 999999.99, ErrorMessage = "Price must be between 0.01 and 999,999.99")]
-    [Column(TypeName = "decimal(6,2)")]
+    [Column(TypeName = "decimal(10,2)")]
     public decimal Price { get; set; }
     public int StockQuantity { get; set; } = 0;
     public bool IsActive { get; set; } = false;

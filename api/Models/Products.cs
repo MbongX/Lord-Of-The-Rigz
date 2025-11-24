@@ -22,9 +22,9 @@ namespace Api.Models
     public string ProductImage { get; set; } = string.Empty; 
     //will use Cloudflare CDN for storing and reading images
     public string ProductDescription { get; set;} = string.Empty;    
-    [Column(TypeName = "decimal(6,2)")]
+    [Column(TypeName = "decimal(10,2)")]
     public decimal Price { get; set; }
-    [Column(TypeName = "decimal(3,2)")]
+    [Column(TypeName = "decimal(5,2)")]
     public decimal DiscountPercentage { get; set; }
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; }
