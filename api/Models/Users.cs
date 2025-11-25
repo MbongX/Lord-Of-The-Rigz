@@ -10,26 +10,45 @@ namespace Api.Models
   {
     [Key]
     public int UserID { get; set; }
-    [StringLength(30, MinimumLength = 2)]
+    [StringLength(60, MinimumLength = 2)]
     public string Firstname { get; set; } = string.Empty; 
-    public string Middlename { get; set; } = string.Empty;   
-    public string Lastname { get; set; } = string.Empty; 
-    public string IDPassportNumber { get; set; } = string.Empty;   
+    public string? Middlename { get; set; } = string.Empty;
+    [StringLength(60, MinimumLength = 2)]    
+    public string Lastname { get; set; } = string.Empty;
+    [Required]
+    [StringLength(13, MinimumLength = 0)]
+    public string IDNumber { get; set; } = string.Empty;
+    [Required]
+    [StringLength(13, MinimumLength = 0)]
+    public string PassportNumber { get; set; } = string.Empty;
+    [Required]
     public DateOnly DOB { get; set; }
-    /*
-    * public DateOnly? OptionalDate { get; set; } // Nullable DateOnly
-    */  
-    public string EmailAddress { get; set; } = string.Empty;    
+        /*
+        * public DateOnly? OptionalDate { get; set; } // Nullable DateOnly
+        */
+    [Required]
+    [EmailAddress]
+    public string EmailAddress { get; set; } = string.Empty;  
+    [Required]
+    [StringLength(20, MinimumLength = 6)]
     public string EthnicGroup { get; set; } = string.Empty;   
+    [Required]
+    [StringLength(6, MinimumLength = 4)]
     public string Gender { get; set; } = string.Empty;   
-    public string ContactNumber { get; set; } = string.Empty;  
+    [Required]
+    [StringLength(10)]
+    public string ContactNumber { get; set; } = string.Empty;
+    [Required]
+    [StringLength(20, MinimumLength = 8)]
     public string Username { get; set; } = string.Empty;
-    //need to introduce a workaround for char data types as they
-    //are not supported natively on Entity Framework as a primitive type
-    //For this i will use Data Annotations -> use string with a length constraint
-    //[StringLength(60, MinimumLength = 58, ErrorMessage ="git")] 
+   //need to introduce a workaround for char data types as they
+   //are not supported natively on Entity Framework as a primitive type
+   //For this i will use Data Annotations -> use string with a length constraint
+    [Required]
+    [StringLength(60, MinimumLength = 58)] 
     //i'll use this for more control over my data throughout the models ? or not 
     public string Password { get; set; } = string.Empty;
+    [Required]
     public string AccountStatus { get; set; } = "Pending Verification"; 
     // Default value assigned -> this caters for the registration endpoint    
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;

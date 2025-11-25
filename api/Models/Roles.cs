@@ -10,7 +10,9 @@ namespace Api.Models
   {
     [Key]
     public int RoleID { get; set; }
+    [Required]
     public string RoleName { get; set; } = string.Empty;
+    [Required]
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
     public DateTime UpdatedDateTime { get; set; } = DateTime.Now;

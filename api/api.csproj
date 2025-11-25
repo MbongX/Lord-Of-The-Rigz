@@ -22,4 +22,11 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dto\Suppliers\Put\" />
+    <Folder Include="Dto\WalletAccounts\Delete\" />
+    <Folder Include="Dto\WalletAccounts\Put\" />
+    <Folder Include="Dto\WalletAccounts\Post\" />
+  </ItemGroup>
+
 </Project>

@@ -97,10 +97,13 @@ namespace Api.Controllers
         .AnyAsync(u => u.Username == UserDto.Username);
       //check if ID number exists
       bool idNumberExists = await _context.Users
-        .AnyAsync(u => u.IDPassportNumber == UserDto.IDPassportNumber);
+        .AnyAsync(u => u.IDNumber == UserDto.IDNumber);
+      bool passportExists = await _context.Users
+        .AnyAsync(u => u.PassportNumber == UserDto.PassportNumber);
       //check if email address exists
       bool emailExists = await _context.Users
         .AnyAsync(u => u.EmailAddress == UserDto.EmailAddress);
+
       if (usernameExists)
       {
         return Conflict(new { message = "Username already exists. Please choose a different username." });
@@ -108,6 +111,10 @@ namespace Api.Controllers
       if (idNumberExists)
       {
         return Conflict(new { message = "ID/Passport Number already exists. Please check your details." });
+      }
+      if (passportExists)
+      {
+        return Conflict(new { message = "Passport Number already exists. Please check your details."});          
       }
       if (emailExists)
       {

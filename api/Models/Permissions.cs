@@ -13,7 +13,10 @@ namespace Api.Models
   {
     [Key]
     public int PermissionID { get; set; }
+    [Required]
     public string PermissionName { get; set; } = string.Empty;
+    [Required]
+    [StringLength(255, MinimumLength = 10)]
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
     public DateTime UpdatedDateTime { get; set; }

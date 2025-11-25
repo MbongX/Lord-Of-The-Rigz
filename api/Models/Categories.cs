@@ -13,7 +13,10 @@ namespace Api.Models
     //requires a primary key due to the absence of conventionally named primary key property.
     [Key]
     public int CategoryID { get; set; } //PK
+    [Required]
     public string CategoryName { get; set; } = string.Empty;
+    [Required]
+    [StringLength(255, MinimumLength = 10)]
     public string Description { get; set; } = string.Empty;
     //To establish to 1:* relationships with the Products entity
     public List<Products> Products { get; set; } = new List<Products>();

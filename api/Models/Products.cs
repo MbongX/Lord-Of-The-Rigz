@@ -18,15 +18,23 @@ namespace Api.Models
     public int? SupplierID { get; set; } 
     //FK -> Suppliers.SupplierID || nullable to allow products without a 
     //supplier -> or with a supplier yet to be assigned
+    [Required]
     public string ProductName { get; set; } = string.Empty;
+    [Required]
     public string ProductImage { get; set; } = string.Empty; 
     //will use Cloudflare CDN for storing and reading images
+    [Required]
+    [StringLength(255, MinimumLength = 10)]
     public string ProductDescription { get; set;} = string.Empty;    
+    [Required]
     [Column(TypeName = "decimal(10,2)")]
     public decimal Price { get; set; }
-    [Column(TypeName = "decimal(5,2)")]
+    [Required]
+    [Column(TypeName = "decimal(6,2)")]
     public decimal DiscountPercentage { get; set; }
+    [Required]
     public int StockQuantity { get; set; }
+    [Required]
     public bool IsActive { get; set; }
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
     //Navigation Properties

@@ -13,7 +13,8 @@ namespace Api.Dto.Users
     public string Firstname { get; set; } = string.Empty;
     public string Middlename { get; set; } = string.Empty;
     public string Lastname { get; set; } = string.Empty;
-    public string IDPassportNumber { get; set; } = string.Empty;
+    public string IDNumber { get; set; } = string.Empty;
+    public string PassportNumber { get; set; } = string.Empty;
     public DateOnly DOB { get; set; }
     public string EmailAddress { get; set; } = string.Empty;
     public string EthnicGroup { get; set; } = string.Empty;
