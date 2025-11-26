@@ -86,13 +86,13 @@ namespace Api.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("DiscountPercentage")
-                        .HasColumnType("decimal(3,2)");
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<string>("ProductDescription")
                         .IsRequired()

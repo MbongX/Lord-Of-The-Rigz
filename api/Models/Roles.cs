@@ -19,7 +19,7 @@ namespace Api.Models
     // Non-nullable FK -> Permissions.PermissionID
     public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
     // Navigation property to establish one-to-many relationship with permissions
-    public required Permissions Permissions { get; set; } 
+    public Permissions Permissions { get; set; } 
     // non-nullable navigation property to Permissions    
   }
 }

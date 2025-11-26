@@ -2,18 +2,18 @@ namespace Api.Controllers
 {
   using System;
   using System.Collections.Generic;
-    using System.IO.Pipes;
-    using System.Linq;
+  using System.IO.Pipes;
+  using System.Linq;
   using System.Threading.Tasks;
   using Api.Data;
-    using Api.Dto.Products.Post;
-    using Api.Dto.Products.Put;
-    using Api.Mappers;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.EntityFrameworkCore;
-    using Microsoft.Identity.Client;
+  using Api.Dto.Products.Post;
+  using Api.Dto.Products.Put;
+  using Api.Mappers;
+  using Microsoft.AspNetCore.Mvc;
+  using Microsoft.EntityFrameworkCore;
+  using Microsoft.Identity.Client;
 
-    public class ProductsController : ControllerBase
+  public class ProductsController : ControllerBase
   {
     //private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context;      
@@ -51,26 +51,46 @@ namespace Api.Controllers
       }
     }  
 
-      //Post aka Create a new product(s)
-      [HttpPost("register")]
-      public async Task<IActionResult> RegisterProduct([FromBody] ProductRegistrationDto productDto)
+    //Get Products by CatID
+    [HttpGet("cid={catId}")]
+    public async Task <IActionResult> GetProductsByCategoryID([FromRoute] int catId)
+    {
+      var productsByCategory = await _context.Products
+        .Where(p => p.CategoryID == catId)
+        .ToListAsync();
+
+      //Checking if we have data
+      if (productsByCategory == null || !productsByCategory.Any())
       {
-        //checking if Product Already Exists
-        bool productExists = await _context.Products
+        return NotFound($"No products found for Category ID : {catId}"); 
+      }
+      else
+      {
+        
+        return Ok(productsByCategory);
+      }
+    }
+
+    //Post aka Create a new product(s)
+    [HttpPost("registerproduct")]
+    public async Task<IActionResult> RegisterProduct([FromBody] ProductRegistrationDto productDto)
+    {
+      //checking if Product Already Exists
+      bool productExists = await _context.Products
         .AnyAsync(p => p.ProductName == productDto.ProductName);  
 
-        if (productExists)
-        {
-          return Conflict(new { message = "Product already exists. Please insert a new product into the catalogue/inventory."});            
-        }
+      if (productExists)
+      {
+        return Conflict(new { message = "Product already exists. Please insert a new product into the catalogue/inventory."});            
+      }
 
-        //else proceed with registering new product in the inventory/catalogue
-        var productRegistrationModel = productDto.ToProductRegistrationDto();
-        await _context.Products.AddAsync(productRegistrationModel);
-        await _context.SaveChangesAsync();
+      //else proceed with registering new product in the inventory/catalogue
+      var productRegistrationModel = productDto.ToProductRegistrationDto();
+      await _context.Products.AddAsync(productRegistrationModel);
+      await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetProductByID),
-        new {product_id = productRegistrationModel.ProductID}, productRegistrationModel.ToProductDto());
+      return CreatedAtAction(nameof(GetProductByID),
+      new {product_id = productRegistrationModel.ProductID}, productRegistrationModel.ToProductDto());
       }
 
       [HttpPut("pid={product_id}")]
@@ -97,7 +117,7 @@ namespace Api.Controllers
 
         return Ok(product.ToProductDto());
       }
-
+      //need to refactor
       [HttpDelete("pid={product_id}")]
       public IActionResult DeleteProductByID([FromRoute] int product_id)
       {
