@@ -41,6 +41,7 @@ ScaffoldingReadMe.txt
 *~
 CodeCoverage/
 .vs/
+appsettings.json
 
 # MSBuild Binary and Structured Log
 *.binlog
