@@ -40,7 +40,8 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
-.vs/
+.vs/*
+*vs/*
 
 # MSBuild Binary and Structured Log
 *.binlog
@@ -54,3 +55,4 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 .fake
+/.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
