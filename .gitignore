@@ -56,3 +56,5 @@ TestResult.xml
 nunit-*.xml
 .fake
 /.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
+/.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
+/.vs/SingularSystemsSelf-ServiceKiosk/*
