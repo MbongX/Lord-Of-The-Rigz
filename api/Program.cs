@@ -16,7 +16,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 */
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("PrimaryConnection"))
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CloudMSQLServer"))
 );
 
 var app = builder.Build();
