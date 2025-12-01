@@ -21,7 +21,8 @@ namespace Api.Models
      public DateTime CreatedDateTime { get; set; } = DateTime.Now;
      public DateTime LastUpdatedDateTime { get; set; }
      public string Description { get; set; } = string.Empty;
+
      // Navigation property to Users
-     public required Users User { get;set; }
+     public Users User { get;set; }
   }
 }
