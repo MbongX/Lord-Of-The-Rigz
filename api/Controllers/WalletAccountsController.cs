@@ -54,9 +54,12 @@ namespace Api.Controllers
     [HttpGet("uid={userId}")]
     public async Task<IActionResult> GetWalletAccountByUserID([FromRoute] int userId)
     {
-      var walletByUserId = await _context.WalletAccounts.FindAsync(userId);
+      // Get a list or a detail of walletAccount assigned to a specific userID
+      var walletByUserId = await _context.WalletAccounts
+            .Where(w => w.UserID == userId)
+            .ToList();
 
-      if (walletByUserId == null)
+      if (walletByUserId == null || walletByUserId)
       {
         return NotFound($"No Wallet Account for User : {userId}");
       }
@@ -67,12 +70,18 @@ namespace Api.Controllers
     }
 
     // POST ENDPOINTS
-    [HttpPost("assignwallet")]
-    public async Task<IActionResult> AssignWalletAccountToUser([FromBody] AssignWalletAccounDto assignWalletDto)
+    [HttpPost("uid={userId}")]
+    public async Task<IActionResult> AssignWalletAccountToUser([FromRoute] int userId, [FromBody] AssignWalletAccounDto assignWalletDto)
     {
       //first check if the user has a wallet assigned
       bool userIdExists = await _context.WalletAccounts
-        .AnyAsync(u => u.UserID == assignWalletDto);
+        .AnyAsync(u => u.UserID == userId);
+/*
+      if (userIdExists == null)
+      {
+        return NotFound();      
+      }
+      assign*/
     }
     // PUT ENDPOINTS
 
