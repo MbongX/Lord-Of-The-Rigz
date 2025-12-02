@@ -3,32 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\models\\roles.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\models\\roles.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\mappers\\suppliersmappers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\mappers\\suppliersmappers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\controllers\\supplierscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\controllers\\supplierscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\models\\shoppingcarts.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\models\\shoppingcarts.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\models\\suppliers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\models\\suppliers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\mappers\\usersmappers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\mappers\\usersmappers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\models\\permissions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\models\\permissions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\controllers\\productscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\controllers\\productscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|c:\\users\\mbmahlangu\\workspace\\seta_wil\\singularsystemsself-servicekiosk\\api\\dto\\users\\get\\usersdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CBFA08EA-AECE-205F-7B85-326FD0B81BAD}|Api\\Api.csproj|solutionrelative:api\\dto\\users\\get\\usersdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -37,35 +33,9 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 190,
-          "SelectedChildIndex": 1,
+          "DockedWidth": 88,
+          "SelectedChildIndex": 7,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "UsersDto.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Dto\\Users\\Get\\UsersDto.cs",
-              "RelativeDocumentMoniker": "Api\\Dto\\Users\\Get\\UsersDto.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Dto\\Users\\Get\\UsersDto.cs",
-              "RelativeToolTip": "Api\\Dto\\Users\\Get\\UsersDto.cs",
-              "ViewState": "AgIAABAAAAAAAAAAAAAewAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:37:07.595Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "SuppliersMappers.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Mappers\\SuppliersMappers.cs",
-              "RelativeDocumentMoniker": "Api\\Mappers\\SuppliersMappers.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Mappers\\SuppliersMappers.cs",
-              "RelativeToolTip": "Api\\Mappers\\SuppliersMappers.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAIA5wC0AAAAbAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:25:15.103Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
@@ -81,58 +51,78 @@
             {
               "$type": "Bookmark",
               "Name": "ST:128:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
-            }
-          ]
-        },
-        {
-          "DockedWidth": 275,
-          "SelectedChildIndex": 0,
-          "Children": [
+            },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "SuppliersController.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Controllers\\SuppliersController.cs",
-              "RelativeDocumentMoniker": "Api\\Controllers\\SuppliersController.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Controllers\\SuppliersController.cs",
-              "RelativeToolTip": "Api\\Controllers\\SuppliersController.cs",
-              "ViewState": "AgIAAB0AAAAAAAAAAAAIwCgAAAAKAAAAAAAAAA==",
+              "DocumentIndex": 4,
+              "Title": "Permissions.cs",
+              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Permissions.cs",
+              "RelativeDocumentMoniker": "Api\\Models\\Permissions.cs",
+              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Permissions.cs",
+              "RelativeToolTip": "Api\\Models\\Permissions.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:38:09.516Z",
+              "WhenOpened": "2025-12-02T09:28:40.77Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "Suppliers.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Suppliers.cs",
-              "RelativeDocumentMoniker": "Api\\Models\\Suppliers.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Suppliers.cs",
-              "RelativeToolTip": "Api\\Models\\Suppliers.cs",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAwwBcAAAAAAAAAAAAAAA==",
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\appsettings.json",
+              "RelativeDocumentMoniker": "Api\\appsettings.json",
+              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\appsettings.json",
+              "RelativeToolTip": "Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAClAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-12-02T09:19:06.348Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ShoppingCarts.cs",
+              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\ShoppingCarts.cs",
+              "RelativeDocumentMoniker": "Api\\Models\\ShoppingCarts.cs",
+              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\ShoppingCarts.cs",
+              "RelativeToolTip": "Api\\Models\\ShoppingCarts.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:32:22.314Z",
+              "WhenOpened": "2025-12-02T09:16:31.084Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Roles.cs",
+              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Roles.cs",
+              "RelativeDocumentMoniker": "Api\\Models\\Roles.cs",
+              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Models\\Roles.cs",
+              "RelativeToolTip": "Api\\Models\\Roles.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAADwvwoAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-02T09:15:27.364Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Program.cs",
+              "RelativeDocumentMoniker": "Api\\Program.cs",
+              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Program.cs",
+              "RelativeToolTip": "Api\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAABVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-02T08:55:00.629Z",
               "EditorCaption": ""
             }
           ]
         },
         {
-          "DockedWidth": 256,
-          "SelectedChildIndex": 2,
+          "DockedWidth": 49,
+          "SelectedChildIndex": 0,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "UsersMappers.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Mappers\\UsersMappers.cs",
-              "RelativeDocumentMoniker": "Api\\Mappers\\UsersMappers.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Mappers\\UsersMappers.cs",
-              "RelativeToolTip": "Api\\Mappers\\UsersMappers.cs",
-              "ViewState": "AgIAAB8AAAAAAAAAAAAIwDsAAAAEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:25:25.126Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Document",
               "DocumentIndex": 5,
@@ -141,22 +131,9 @@
               "RelativeDocumentMoniker": "Api\\Controllers\\ProductsController.cs",
               "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Controllers\\ProductsController.cs",
               "RelativeToolTip": "Api\\Controllers\\ProductsController.cs",
-              "ViewState": "AgIAADYAAAAAAAAAAAAIwFcAAABIAAAAAAAAAA==",
+              "ViewState": "AgIAAHYAAAAAAAAAAAASwHkAAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:43:02.971Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "UsersController.cs",
-              "DocumentMoniker": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Controllers\\UsersController.cs",
-              "RelativeDocumentMoniker": "Api\\Controllers\\UsersController.cs",
-              "ToolTip": "C:\\Users\\MbMahlangu\\Workspace\\SETA_WIL\\SingularSystemsSelf-ServiceKiosk\\Api\\Controllers\\UsersController.cs",
-              "RelativeToolTip": "Api\\Controllers\\UsersController.cs",
-              "ViewState": "AgIAAH0AAAAAAAAAAAAIwAoAAAACAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-01T12:38:32.751Z",
+              "WhenOpened": "2025-12-02T08:18:01.584Z",
               "EditorCaption": ""
             }
           ]
