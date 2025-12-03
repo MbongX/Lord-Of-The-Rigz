@@ -19,7 +19,8 @@
         TotalDeposits = WalletsAccountsModel.TotalDeposits,
         TotalSpent = WalletsAccountsModel.TotalSpent,
         CreatedDateTime = WalletsAccountsModel.CreatedDateTime,
-        LastUpdatedDateTime = WalletsAccountsModel.LastUpdatedDateTime
+        LastUpdatedDateTime = WalletsAccountsModel.LastUpdatedDateTime,
+        Description = WalletsAccountsModel.Description
       };
     }
 

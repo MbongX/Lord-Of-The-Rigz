@@ -33,7 +33,7 @@ namespace Api.Mappers
         Password = UsersModel.Password,
         AccountStatus = UsersModel.AccountStatus,
         CreatedDateTime = UsersModel.CreatedDateTime,
-        LastUpdatedDateTime = UsersModel.LastUpdatedDateTime
+        //LastUpdatedDateTime = UsersModel.LastUpdatedDateTime
     //All props inserted besides roles... as we will be ommiting it out for security reasons
   };
     }
@@ -56,7 +56,7 @@ namespace Api.Mappers
         Username = registrationDto.Username,
         Password = passwordService,
         CreatedDateTime = registrationDto.CreatedDateTime,
-        LastUpdatedDateTime= registrationDto.LastUpdatedDateTime
+        //LastUpdatedDateTime= registrationDto.LastUpdatedDateTime
         //Password = registrationDto.Password
       };
     }
@@ -78,7 +78,7 @@ namespace Api.Mappers
         Username = updateUserDto.Username,
         Password = updateUserDto.Password, //try to use a get to retrieve the password and passit on everytime the PUT endpoint is ran
         AccountStatus = updateUserDto.AccountStatus,
-        LastUpdatedDateTime = updateUserDto.LastUpdatedDateTime
+        //LastUpdatedDateTime = updateUserDto.LastUpdatedDateTime
       };
 
       //PATCH Endpoint Mapper

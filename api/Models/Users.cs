@@ -3,9 +3,6 @@ namespace Api.Models
   using System;
   using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
-  using System.ComponentModel.DataAnnotations.Schema;
-  using System.Linq;
-  using System.Threading.Tasks;
   public class Users
   {
     [Key]
@@ -46,7 +43,7 @@ namespace Api.Models
     public string AccountStatus { get; set; } = "Pending Verification"; 
     // Default value assigned -> this caters for the registration endpoint    
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-    public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
+    //public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
     //Navigation Properties {1:* relationships}
     //in this case 1 user can have many roles
     //therefore to map this out we will initialize an empty list to avoid 

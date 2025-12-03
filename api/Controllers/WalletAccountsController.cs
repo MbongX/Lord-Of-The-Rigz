@@ -57,7 +57,9 @@ namespace Api.Controllers
     public async Task<IActionResult> GetWalletAccountByUserID([FromRoute] int userId)
     {
       // Get a list or a detail of walletAccount assigned to a specific userID
-      var walletByUserId = await _context.WalletAccounts.FindAsync(userId);
+      var walletByUserId = await _context.WalletAccounts
+        .Where(uid => uid.UserID == userId)
+        .ToListAsync();
 
       if (walletByUserId == null)
       {
@@ -65,7 +67,7 @@ namespace Api.Controllers
       }
       else
       {
-        return Ok(walletByUserId.ToWalletAccountsDto());
+        return Ok(walletByUserId);
       }
     }
 
@@ -104,7 +106,7 @@ namespace Api.Controllers
       }
       //else if found we can continue with updating the user's wallet account
 
-      userWalletAccount.WalletAccountID = updateDto.UserID;
+      userWalletAccount.WalletAccountID = updateDto.WalletAccountID;
       userWalletAccount.UserID = updateDto.UserID;
       userWalletAccount.Balance = updateDto.Balance;
       userWalletAccount.TotalDeposits = updateDto.TotalDeposits;
