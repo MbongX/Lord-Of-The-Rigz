@@ -106,6 +106,7 @@ namespace Api.Controllers
       //check if email address exists
       bool emailExists = await _context.Users
         .AnyAsync(u => u.EmailAddress == UserDto.EmailAddress);
+
       if (usernameExists)
       {
         return Conflict(new { message = "Username already exists. Please choose a different username." });
