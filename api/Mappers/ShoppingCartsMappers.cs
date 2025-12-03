@@ -6,6 +6,6 @@ namespace Api.Mappers
   using System.Threading.Tasks;   
   public class ShoppingCartsMappers
   {
-        
+    
   }
 }

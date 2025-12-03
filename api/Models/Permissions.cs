@@ -17,6 +17,7 @@ namespace Api.Models
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
     public DateTime UpdatedDateTime { get; set; }
+
     //Naviation Properties
     public List<Roles> Roles { get; set; } = new List<Roles>();
   }
