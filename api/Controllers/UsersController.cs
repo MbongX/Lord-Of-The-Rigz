@@ -7,6 +7,7 @@ namespace Api.Controllers
   using System.Threading.Tasks;
   using Api.Data;
   using Api.Dto.Users;
+  using Api.Dto.Users.Put;
   using Api.Mappers;
   using Api.Services;
   using Microsoft.AspNetCore.Mvc;
@@ -81,6 +82,7 @@ namespace Api.Controllers
     }
     //Get Endpoints
     [HttpPost("register")]
+    [ActionName("Register New User")]
     /*public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
     {
       var RegistrationModel = UserDto.ToUserRegistrationDto();
@@ -97,10 +99,14 @@ namespace Api.Controllers
         .AnyAsync(u => u.Username == UserDto.Username);
       //check if ID number exists
       bool idNumberExists = await _context.Users
-        .AnyAsync(u => u.IDPassportNumber == UserDto.IDPassportNumber);
+        .AnyAsync(u => u.IDNumber == UserDto.IDNumber);
+      //check if passport number exists
+      bool passportNumberExists = await _context.Users
+        .AnyAsync(u => u.PassportNumber == UserDto.PassportNumber);
       //check if email address exists
       bool emailExists = await _context.Users
         .AnyAsync(u => u.EmailAddress == UserDto.EmailAddress);
+
       if (usernameExists)
       {
         return Conflict(new { message = "Username already exists. Please choose a different username." });
@@ -108,6 +114,10 @@ namespace Api.Controllers
       if (idNumberExists)
       {
         return Conflict(new { message = "ID/Passport Number already exists. Please check your details." });
+      }
+      if (passportNumberExists)
+      {
+        return Conflict(new { message = "Passport Number already exists. Please login" });
       }
       if (emailExists)
       {
@@ -121,6 +131,37 @@ namespace Api.Controllers
       await  _context.SaveChangesAsync();
       return CreatedAtAction(nameof(GetUserByID), 
       new { user_id = registrationModel.UserID},registrationModel.ToUserDto());
+    }
+
+    [HttpPut("userId={uid}")]
+    public async Task<IActionResult> UpdateUser([FromRoute] int uid, [FromBody] 
+      UpdateUsersDto updateDto)
+    {
+      //First find the user by their UserID
+      var userUpdate = await _context.Users.FirstOrDefaultAsync(u => u.UserID == uid);
+
+      if (userUpdate == null)
+      {
+        return NotFound($"User : {uid}, not found!\nNo update were made.");
+      }
+      //Initially the index / id should not be changed thus will need to look into using PATCH
+      userUpdate.UserID = updateDto.UserID;
+      userUpdate.Firstname = updateDto.Firstname;
+      userUpdate.Middlename = updateDto.Middlename;
+      userUpdate.Lastname = updateDto.Lastname;
+      userUpdate.IDNumber = updateDto.IDNumber;
+      userUpdate.PassportNumber = updateDto.PassportNumber;
+      userUpdate.DOB = updateDto.DOB;
+      userUpdate.EmailAddress = updateDto.EmailAddress;
+      userUpdate.EthnicGroup = updateDto.EthnicGroup;
+      userUpdate.Gender = updateDto.Gender;
+      userUpdate.ContactNumber = updateDto.ContactNumber;
+      userUpdate.Username = updateDto.Username;
+      userUpdate.Password = updateDto.Password;
+
+      await _context.SaveChangesAsync();
+
+      return Ok(userUpdate.ToUserDto());
     }
   }
 }

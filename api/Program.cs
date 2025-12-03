@@ -10,6 +10,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddControllers();
 builder.Services.AddScoped<PasswordServices>();
+
 /*
 // Register DbContext with SQL Server provider
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
