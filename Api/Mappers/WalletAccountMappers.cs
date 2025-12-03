@@ -37,18 +37,19 @@
     }
 
     // Put Request Mapper
-    public static WalletAccounts ToUpdateWalletAccountDto(this UpdateWalletAccountDto updateDto)
+    public static WalletAccounts ToUpdateWalletAccountDto(this UpdateWalletAccountDto updateWalletDto)
     {
       return new WalletAccounts
       {
-        WalletAccountID = updateDto.WalletAccountID,
-        UserID = updateDto.UserID,
-        Balance = updateDto.Balance,
-        TotalDeposits = updateDto.TotalDeposits,
-        LastUpdatedDateTime = updateDto.LastUpdatedDateTime,
-        Description = updateDto.Description
+        WalletAccountID = updateWalletDto.WalletAccountID,
+        UserID = updateWalletDto.UserID,
+        Balance = updateWalletDto.Balance,
+        TotalDeposits= updateWalletDto.TotalDeposits,
+        LastUpdatedDateTime = updateWalletDto.LastUpdatedDateTime,
+        Description = updateWalletDto.Description
       };
     }
+
     //Patch Request Mappper
   }
 }
