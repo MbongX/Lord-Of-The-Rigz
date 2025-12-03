@@ -41,7 +41,14 @@ ScaffoldingReadMe.txt
 *~
 CodeCoverage/
 .vs/*
-*vs/*
+.vs/
+Api.Test/obj/
+Api/bin/
+Api/obj/
+*/obj
+*/bin
+.vscode/
+.vscode/*
 
 # MSBuild Binary and Structured Log
 *.binlog
