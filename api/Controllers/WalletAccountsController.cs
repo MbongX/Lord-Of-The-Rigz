@@ -4,8 +4,10 @@ namespace Api.Controllers
   using System.Collections.Generic;
   using System.Linq;
   using System.Threading.Tasks;
+  using api.Dto.WalletAccounts.Get;
   using Api.Data;
-  using Api.Dto.Permissions.Post;
+  using Api.Dto.WalletAccounts.Post;
+  using Api.Dto.WalletAccounts.Put;
   using Api.Mappers;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
@@ -55,11 +57,9 @@ namespace Api.Controllers
     public async Task<IActionResult> GetWalletAccountByUserID([FromRoute] int userId)
     {
       // Get a list or a detail of walletAccount assigned to a specific userID
-      var walletByUserId = await _context.WalletAccounts
-            .Where(w => w.UserID == userId)
-            .ToList();
+      var walletByUserId = await _context.WalletAccounts.FindAsync(userId);
 
-      if (walletByUserId == null || walletByUserId)
+      if (walletByUserId == null)
       {
         return NotFound($"No Wallet Account for User : {userId}");
       }
@@ -71,21 +71,51 @@ namespace Api.Controllers
 
     // POST ENDPOINTS
     [HttpPost("uid={userId}")]
-    public async Task<IActionResult> AssignWalletAccountToUser([FromRoute] int userId, [FromBody] AssignWalletAccounDto assignWalletDto)
+    public async Task<IActionResult> AssignWalletAccountToUser([FromRoute] int userId, [FromBody] AssignWalletAccountDto assignDto)
     {
       //first check if the user has a wallet assigned
       bool userIdExists = await _context.WalletAccounts
-        .AnyAsync(u => u.UserID == userId);
-/*
-      if (userIdExists == null)
+        .AnyAsync(u => u.UserID == assignDto.UserID); //need to test
+
+      if (userIdExists)
       {
-        return NotFound();      
+        return Conflict(new { message = "User Already has a wallet assigned" });
       }
-      assign*/
+      //else
+
+      var assignWalletAccountModel = assignDto.ToAssignWalletAccountDto();
+      await _context.WalletAccounts.AddAsync(assignWalletAccountModel);
+      await _context.SaveChangesAsync();
+
+      return CreatedAtAction(nameof(GetWalletAccountByUserID),
+        new { userId = assignWalletAccountModel.UserID }, 
+        assignWalletAccountModel.ToWalletAccountsDto());
     }
     // PUT ENDPOINTS
+    [HttpPut("uid={userId}")]
+    public async Task<IActionResult> UpdateWallectAccountByUserID([FromRoute] int userId, [FromBody] UpdateWalletAccountDto updateDto)
+    {
+      //query db for such userId with a wallet before making and updates onto their wallets
+      var userWalletAccount = await _context.WalletAccounts.FirstOrDefaultAsync(wid => wid.UserID == userId);
 
+      if (userWalletAccount == null)
+      {
+        return NotFound($"Wallet update failed. User : {userId}, has no wallet account assigned!");
+      }
+      //else if found we can continue with updating the user's wallet account
 
+      userWalletAccount.WalletAccountID = updateDto.UserID;
+      userWalletAccount.UserID = updateDto.UserID;
+      userWalletAccount.Balance = updateDto.Balance;
+      userWalletAccount.TotalDeposits = updateDto.TotalDeposits;
+      userWalletAccount.TotalSpent = updateDto.TotalSpent;
+      userWalletAccount.LastUpdatedDateTime = DateTime.Now;
+      userWalletAccount.Description = updateDto.Description;
+
+      await _context.SaveChangesAsync();
+
+      return Ok(userWalletAccount.ToWalletAccountsDto());
+    }
     // DELETE ENDPOINTS
   }
 }
