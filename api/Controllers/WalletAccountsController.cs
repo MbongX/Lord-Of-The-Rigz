@@ -1,10 +1,8 @@
 namespace Api.Controllers
 {
   using System;
-  using System.Collections.Generic;
   using System.Linq;
   using System.Threading.Tasks;
-  using api.Dto.WalletAccounts.Get;
   using Api.Data;
   using Api.Dto.WalletAccounts.Post;
   using Api.Dto.WalletAccounts.Put;
