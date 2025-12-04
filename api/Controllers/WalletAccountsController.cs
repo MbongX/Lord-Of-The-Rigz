@@ -105,6 +105,12 @@ namespace Api.Controllers
     [HttpPut("uid={userId}")]
     public async Task<IActionResult> UpdateWallectAccountByUserID([FromRoute] int userId, [FromBody] UpdateWalletAccountDto updateDto)
     {
+      //Validate url and body input
+      if (userId != updateDto.UserID)
+      {
+        return BadRequest();
+      }
+      //else continue
       //query db for such userId with a wallet before making and updates onto their wallets
       var userWalletAccount = await _context.WalletAccounts.FirstOrDefaultAsync(wid => wid.UserID == userId);
 
