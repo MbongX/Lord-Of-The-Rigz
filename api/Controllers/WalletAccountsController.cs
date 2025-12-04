@@ -76,7 +76,7 @@ namespace Api.Controllers
       //first check if the param uid == body uid
       if (userId != assignDto.UserID)
       {
-        return BadRequest();
+        return BadRequest("Malformed Request");
       }
 
         //first check if the user has a wallet assigned
