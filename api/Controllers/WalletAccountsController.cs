@@ -75,15 +75,23 @@ namespace Api.Controllers
     [HttpPost("uid={userId}")]
     public async Task<IActionResult> AssignWalletAccountToUser([FromRoute] int userId, [FromBody] AssignWalletAccountDto assignDto)
     {
-      //first check if the user has a wallet assigned
-      bool userIdExists = await _context.WalletAccounts
-        .AnyAsync(u => u.UserID == assignDto.UserID); //need to test
+      //first check if the param uid == body uid
+      if (userId != assignDto.UserID)
+      {
+        return BadRequest();
+      }
+
+        //first check if the user has a wallet assigned
+        bool userIdExists = await _context.WalletAccounts
+          .AnyAsync(u => u.UserID == assignDto.UserID); //need to test
 
       if (userIdExists)
       {
         return Conflict(new { message = "User Already has a wallet assigned" });
       }
       //else
+
+      //What if there is no such user ??
 
       var assignWalletAccountModel = assignDto.ToAssignWalletAccountDto();
       await _context.WalletAccounts.AddAsync(assignWalletAccountModel);
