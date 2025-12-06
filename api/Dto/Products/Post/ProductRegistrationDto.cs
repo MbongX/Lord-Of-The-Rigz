@@ -11,8 +11,8 @@ namespace Api.Dto.Products.Post
     [Required(ErrorMessage = "Product Name is required")]
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Product Name must be between 2 and 100 characters")]
     public string ProductName { get; set; } = string.Empty;
-    [Required(ErrorMessage="Product Image is required and cannot be null/empty.")]
-    public required string ProductImage { get; set; }
+    //[Required(ErrorMessage="Product Image is required and cannot be null/empty.")]
+    //public required string ProductImage { get; set; }
     [Required(ErrorMessage = "Product Description is required")]
     [StringLength(500, MinimumLength = 20, ErrorMessage = "Product Description must be between 20 and 500 characters")]
     public string ProductDescription { get; set; } = string.Empty;
@@ -24,6 +24,6 @@ namespace Api.Dto.Products.Post
     public bool IsActive { get; set; } = false;
     public int? SupplierID { get; set; }
     public int? CategoryID { get; set; }
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+    //public DateTime CreatedDateTime { get; set; } = DateTime.Now;
   }
 }

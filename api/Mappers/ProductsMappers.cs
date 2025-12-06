@@ -12,21 +12,22 @@ namespace Api.Mappers
 
     public static class ProductsMappers
   {
-    public static ProductsDto ToProductDto(this Products ProductModel)
+    public static ProductsDto ToProductDto(this Products productModel)
     {
       //Get request Mapper
       return new ProductsDto
       {
-        ProductID = ProductModel.ProductID,
-        CategoryID = (int)ProductModel.CategoryID,
-        SupplierID = (int)ProductModel.SupplierID,
-        ProductName = ProductModel.ProductName,
-        ProductImage = ProductModel.ProductImage,
-        Price = ProductModel.Price,
-        DiscountPercentage = ProductModel.DiscountPercentage,
-        StockQuantity = ProductModel.StockQuantity,
-        IsActive = ProductModel.IsActive,
-        CreatedDateTime = ProductModel.CreatedDateTime
+        ProductID = productModel.ProductID,
+        CategoryID = (int)productModel.CategoryID,
+        SupplierID = (int)productModel.SupplierID,
+        ProductName = productModel.ProductName,
+        ProductImage = productModel.ProductImage,
+        ProductDescription = productModel.ProductDescription,
+        Price = productModel.Price,
+        DiscountPercentage = productModel.DiscountPercentage,
+        StockQuantity = productModel.StockQuantity,
+        IsActive = productModel.IsActive,
+        CreatedDateTime = productModel.CreatedDateTime
       };        
     }
     //Post endpoint mapper
@@ -37,7 +38,7 @@ namespace Api.Mappers
         CategoryID = productRegistrationDto.CategoryID,
         SupplierID = productRegistrationDto.SupplierID,
         ProductName = productRegistrationDto.ProductName,
-        ProductImage = productRegistrationDto.ProductImage,
+        //ProductImage = productRegistrationDto.ProductImage,
         ProductDescription = productRegistrationDto.ProductDescription,
         Price = productRegistrationDto.Price,
         StockQuantity = productRegistrationDto.StockQuantity,
