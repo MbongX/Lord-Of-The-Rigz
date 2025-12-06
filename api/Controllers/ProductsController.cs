@@ -9,6 +9,8 @@ namespace Api.Controllers
   using Api.Dto.Products.Post;
   using Api.Dto.Products.Put;
   using Api.Mappers;
+  using Api.Models;
+  using BunnyCDN.Net.Storage;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
   using Microsoft.Identity.Client;
@@ -17,12 +19,16 @@ namespace Api.Controllers
   {
     //private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context;
-    
+    //Inhecting Bunny lib
+    private readonly BunnyCDNStorage _bunnyStorage;
+    private readonly IConfiguration _config;
     
     // ctor with dependency injection for the database context
-    public ProductsController(ApplicationDBContext context)
+    public ProductsController(ApplicationDBContext context, BunnyCDNStorage bunnyStorage, IConfiguration config)
     {
       _context = context;
+      _bunnyStorage = bunnyStorage;
+      _config = config;
       //var categories = _context.Categories;
     }
 
@@ -95,9 +101,14 @@ namespace Api.Controllers
 
     //Post aka Create a new product(s)
     [HttpPost("register")]
-    public async Task<IActionResult> RegisterProduct([FromBody] 
-    ProductRegistrationDto productDto)
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> RegisterProduct([FromForm] 
+    ProductRegistrationDto productDto, IFormFile productImage)
     {
+      var zoneName = _config["BunnyNetCDN:StorageZoneName"];
+      var pullZoneUrl = _config["BunnyNetCDN:PullZoneUrl"];
+      var storageZoneName = _config["BunnyNetCDN:StorageZoneName"]; 
+
       //checking if Product Already Exists
       bool productExists = await _context.Products
         .AnyAsync(p => p.ProductName == productDto.ProductName);
@@ -158,8 +169,29 @@ namespace Api.Controllers
         });
       }
 
-      //else proceed with registering new product in the inventory/catalogue
+      //image checking
+      else if (productImage == null || productImage.Length == 0)
+      {
+        return BadRequest("Product image file is required!");
+      }
+
+      //let's upload the image to our cloud storage/Pull Zone
+
+      var fileName = $"{Guid.NewGuid()}_{Path.GetFileName(productImage.FileName)}";
+      using var stream = productImage.OpenReadStream();
+      await _bunnyStorage.UploadAsync(stream, $"//{storageZoneName}//{fileName}");
+
+      
+
+      //else proceed with registering new product in the inventory/catalogue && SAve product Image with CDN URL
       var productRegistrationModel = productDto.ToProductRegistrationDto();
+      //Attaching CDN Url to entity
+      //manuaully adding image url from our cdn provide
+      productRegistrationModel.ProductImage = $"{pullZoneUrl}{fileName}";
+      productRegistrationModel.CreatedDateTime = DateTime.Now;
+      //Products
+
+
       await _context.Products.AddAsync(productRegistrationModel);
       await _context.SaveChangesAsync();
 
@@ -222,7 +254,8 @@ namespace Api.Controllers
       {
         return Conflict(new { message = "Invalid category ID provided!" });
       }
-      
+
+    
       product.CategoryID = updateDto.CategoryID;
       product.SupplierID = updateDto.SupplierID;
       product.ProductName = updateDto.ProductName;

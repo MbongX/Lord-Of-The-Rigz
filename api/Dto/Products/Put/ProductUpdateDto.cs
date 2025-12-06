@@ -27,6 +27,6 @@ namespace Api.Dto.Products.Put
     public bool IsActive { get; set; } = false;
     public int? SupplierID { get; set; }
     public int? CategoryID { get; set; }
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;  
+    //public DateTime CreatedDateTime { get; set; } = DateTime.Now;  
   }
 }
