@@ -9,6 +9,8 @@ namespace Api.Controllers
   using Api.Dto.Products.Post;
   using Api.Dto.Products.Put;
   using Api.Mappers;
+  using Api.Models;
+  using BunnyCDN.Net.Storage;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
   using Microsoft.Identity.Client;
@@ -17,10 +19,17 @@ namespace Api.Controllers
   {
     //private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context;
+    //Inhecting Bunny lib
+    private readonly BunnyCDNStorage _bunnyStorage;
+    private readonly IConfiguration _config;
+    
     // ctor with dependency injection for the database context
-    public ProductsController(ApplicationDBContext context)
+    public ProductsController(ApplicationDBContext context, BunnyCDNStorage bunnyStorage, IConfiguration config)
     {
       _context = context;
+      _bunnyStorage = bunnyStorage;
+      _config = config;
+      //var categories = _context.Categories;
     }
 
     //Endpoints
@@ -29,7 +38,7 @@ namespace Api.Controllers
     public async Task<IActionResult> GetAllProducts()
     {
       var productList = await _context.Products.ToListAsync();
-      var listDto = productList.Select(s => s); //Mapping can be done here later when DTOs are created       
+      var listDto = productList.Select(s => s.ToProductDto()); //Mapping can be done here later when DTOs are created       
 
       return Ok(productList);
     }
@@ -90,39 +99,163 @@ namespace Api.Controllers
       }
     }
 
-
     //Post aka Create a new product(s)
     [HttpPost("register")]
-    public async Task<IActionResult> RegisterProduct([FromBody] ProductRegistrationDto productDto)
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> RegisterProduct([FromForm] 
+    ProductRegistrationDto productDto, IFormFile productImage)
     {
+      var zoneName = _config["BunnyNetCDN:StorageZoneName"];
+      var pullZoneUrl = _config["BunnyNetCDN:PullZoneUrl"];
+      var storageZoneName = _config["BunnyNetCDN:StorageZoneName"]; 
+
       //checking if Product Already Exists
       bool productExists = await _context.Products
-        .AnyAsync(p => p.ProductName == productDto.ProductName);  
+        .AnyAsync(p => p.ProductName == productDto.ProductName);
+      //checking if provided Category ID Exists
+      bool categoryIdExists = await _context.Categories
+        .AnyAsync(c => c.CategoryID == productDto.CategoryID);
+      //checking if provided Supplier ID Exists
+      bool supplierIdExists = await _context.Suppliers
+        .AnyAsync(s => s.SupplierID == productDto.SupplierID);
 
       if (productExists)
       {
-        return Conflict(new { message = "Product already exists. Please insert a new product into the catalogue/inventory."});            
+        return Conflict(new
+        {
+          message = "Product already exists. " +
+          "Please insert a new product into the catalogue/inventory."
+        });
+      }
+      else if (!categoryIdExists)
+      {
+        return BadRequest("Invalid Category ID provided!");
+      }
+      else if (!supplierIdExists)
+      {
+        return BadRequest("Invalid Supplier ID provided!");
+      }
+      //Checking if the Quantity, Price, SuppId and CatId != null
+      if (productDto.StockQuantity == null || productDto.StockQuantity == 0)
+      {
+        return Conflict(new
+        {
+          message = "Product stock quantity cannot be null or 0. " +
+          "Product Quantity is needed to add new Product into the catalog."
+        });
+      }
+      else if (productDto.Price == null || productDto.Price == 0)
+      {
+        return Conflict(new
+        {
+          message = "Product Price cannot be null or 0. " +
+          "Product price value is needed to add new Product into the catalog."
+        });
+      }
+      else if (productDto.SupplierID == null || productDto.SupplierID == 0)
+      {
+        return Conflict(new
+        {
+          message = "Product Supplier ID connot be null or empty. " +
+          "Product Supplier is needed to add a new Product into the catalog."
+        });
+      }
+      else if (productDto.CategoryID == null || productDto.CategoryID == 0)
+      {
+        return Conflict(new
+        {
+          message = "Product Category ID cannot be null por empty. " +
+          "Product's Category ID is needed to add a new Product into the catalog."
+        });
       }
 
-      //else proceed with registering new product in the inventory/catalogue
+      //image checking
+      else if (productImage == null || productImage.Length == 0)
+      {
+        return BadRequest("Product image file is required!");
+      }
+
+      //let's upload the image to our cloud storage/Pull Zone
+
+      var fileName = $"{Guid.NewGuid()}_{Path.GetFileName(productImage.FileName)}";
+      using var stream = productImage.OpenReadStream();
+      await _bunnyStorage.UploadAsync(stream, $"//{storageZoneName}//{fileName}");
+
+      
+
+      //else proceed with registering new product in the inventory/catalogue && SAve product Image with CDN URL
       var productRegistrationModel = productDto.ToProductRegistrationDto();
+      //Attaching CDN Url to entity
+      //manuaully adding image url from our cdn provide
+      productRegistrationModel.ProductImage = $"{pullZoneUrl}{fileName}";
+      productRegistrationModel.CreatedDateTime = DateTime.Now;
+      //Products
+
+
       await _context.Products.AddAsync(productRegistrationModel);
       await _context.SaveChangesAsync();
 
       return CreatedAtAction(nameof(GetProductByID),
-      new {product_id = productRegistrationModel.ProductID}, productRegistrationModel.ToProductDto());
+      new {product_id = productRegistrationModel.ProductID}, 
+      productRegistrationModel.ToProductDto());
       }
-
-    [HttpPut("productId={product_id}")]
-    public IActionResult UpdateProductByID([FromRoute] int product_id, [FromBody] ProductUpdateDto updateDto)
+    // PUT Endpoints - Updating endpoints
+    [HttpPut("productId={productId}")]
+    public  async Task<IActionResult> UpdateProductByID([FromRoute] int productId, 
+      [FromBody] ProductUpdateDto updateDto)
     {
-      var product = _context.Products.FirstOrDefault(x => x.ProductID == product_id);
+      //first before anythin let's verify the product id from url and the one on the body
+      // no need for that validation here
+
+      var product = await _context.Products.FirstOrDefaultAsync(x => x.ProductID == productId);
+      // Query Categories and Suppliers to check if supplied IDs are valid
+      var categories = await _context.Categories.FirstOrDefaultAsync(c => c.CategoryID == updateDto.CategoryID);
+      var suppliers = await _context.Suppliers.FirstOrDefaultAsync(s => s.SupplierID == updateDto.SupplierID);
 
       if(product == null)
       {
         return NotFound();        
       }
 
+      //let's check the body's data before insertion into the db to prevent security issues
+      //On the below we checking if the supplied Prod Name is the same as the one in the db
+
+      // -- update to switch statements for performance
+      if (updateDto.ProductName == null || updateDto.ProductName != product.ProductName)
+      {
+        return Conflict(new { message = "Product name must match the current that is being updated!" });
+      }
+      else if (updateDto.StockQuantity == null || updateDto.StockQuantity == 0)
+      {
+        return Conflict(new { messgae = "Product stock quantity cannot be updated to a null value or 0!" });
+      }
+      else if (updateDto.Price == null || updateDto.Price == 0)
+      {
+        return Conflict(new { message = "Product price cannot be updated to a null value or a value less than 1!" });
+      }
+      else if (updateDto.SupplierID == null || updateDto.SupplierID == 0)
+      {
+        return Conflict(new { message = "Product cannot be updated with a non existant Supplier, or a supplier ID of 0!" });
+      }
+      else if (suppliers == null)
+      {
+        return BadRequest("Invalid supplier provided!");
+      }
+      else if (updateDto.CategoryID == null || updateDto.CategoryID == 0)
+      {
+        return Conflict(new { message = "Product connot be updated with a non existant Category, or a category ID of 0!" });
+      }
+      else if (categories == null)
+      {
+        return BadRequest("Invalid category provided!");
+      }
+      //for now we cannot change the category of a product using PUT
+      else if (updateDto.CategoryID != updateDto.CategoryID)
+      {
+        return Conflict(new { message = "Invalid category ID provided!" });
+      }
+
+    
       product.CategoryID = updateDto.CategoryID;
       product.SupplierID = updateDto.SupplierID;
       product.ProductName = updateDto.ProductName;
@@ -133,15 +266,16 @@ namespace Api.Controllers
       product.StockQuantity = updateDto.StockQuantity;
       product.IsActive = updateDto.IsActive;
 
-      _context.SaveChanges();
+      await _context.SaveChangesAsync();
 
       return Ok(product.ToProductDto());
     }
+
     //need to refactor
     [HttpDelete("pid={product_id}")]
-    public IActionResult DeleteProductByID([FromRoute] int product_id)
+    public async Task<IActionResult> DeleteProductByID([FromRoute] int product_id)
     {
-      var product = _context.Products.FirstOrDefault(x => x.ProductID == product_id);
+      var product = await _context.Products.FirstOrDefaultAsync(x => x.ProductID == product_id);
 
       if (product == null)
       {
@@ -149,7 +283,7 @@ namespace Api.Controllers
       }
 
       _context.Products.Remove(product);
-      _context.SaveChanges();   
+      await _context.SaveChangesAsync();   
 
       return NoContent();
     } 

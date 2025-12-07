@@ -61,7 +61,7 @@ namespace Api.Controllers
         return Ok(user.ToUserDto()); //an idea i can use some form similar to polymorphism to make multiple functions that cater for Lists and Details
       }
     }
-
+    //ned to revise this endpoint
     [HttpGet("eid={email_id}")] 
     public async Task<IActionResult> GetUserByEmail([FromRoute] string email_id)
     {
@@ -80,9 +80,10 @@ namespace Api.Controllers
 
       //Sample request URL : http://localhost:5059/api/users/email/test%40email.com \-> And i intended to 
     }
+
     //Get Endpoints
     [HttpPost("register")]
-    [ActionName("Register New User")]
+    //[ActionName("Register New User")]
     /*public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
     {
       var RegistrationModel = UserDto.ToUserRegistrationDto();
@@ -134,17 +135,66 @@ namespace Api.Controllers
     }
 
     [HttpPut("userId={uid}")]
+    //[Parameter("")]
     public async Task<IActionResult> UpdateUser([FromRoute] int uid, [FromBody] 
       UpdateUsersDto updateDto)
     {
+      //check if the uid in url matches the one in body | I can omit the UserId from being populated :?
+      if (uid != updateDto.UserID)
+      {
+        return BadRequest(); //return a generic Error Code 409 i think
+      }
       //First find the user by their UserID
       var userUpdate = await _context.Users.FirstOrDefaultAsync(u => u.UserID == uid);
-
+      //check if user uses ID or Passport
+      //bool iDuser = (userUpdate.IDNumber != null || updateDto.IDNumber != 0);
       if (userUpdate == null)
       {
         return NotFound($"User : {uid}, not found!\nNo update were made.");
       }
-      //Initially the index / id should not be changed thus will need to look into using PATCH
+      //Before updating user we need to valid the json body address security concerns with the incoming data that will be persisted into the db
+      //What cannot be changed on any put request !!
+
+      bool idNumberUnchanged = await _context.Users
+        .AnyAsync(idn => idn.IDNumber == updateDto.IDNumber);
+
+      bool pNumberUnchanged = await _context.Users
+        .AnyAsync(pn => pn.Password == updateDto.PassportNumber);
+
+      bool dobunchanged = await _context.Users
+        .AnyAsync(dob => dob.DOB == updateDto.DOB);
+      
+      bool ethnicGroupUnchanged = await _context.Users
+        .AnyAsync(eg => eg.EthnicGroup == updateDto.EthnicGroup);
+
+      bool genderUnchanged = await _context.Users
+        .AnyAsync(g => g.Gender == updateDto.Gender);
+
+      bool uidUnchanged = await _context.Users
+        .AnyAsync(uid => uid.UserID == updateDto.UserID);
+
+      if (!idNumberUnchanged)
+      {
+        return BadRequest($"User's ID Number is invalid!");
+      }
+      //you can change passport Number, hmmm meaning we'll need to be strict around this as well -- I'll implement it for now
+      else if (!pNumberUnchanged)
+      {
+        return BadRequest("User's PN is invalid!");
+      }
+      else if (!dobunchanged)
+      {
+        return BadRequest("User's DOB  is invalid!");
+      }
+      if (!genderUnchanged)
+      {
+        return BadRequest("User's Gender  is invalid!");
+      }
+      if (!uidUnchanged)
+      {
+        return BadRequest("User ID is invalid!");
+      }
+        //Initially the index / id should not be changed thus will need to look into using PATCH
       userUpdate.UserID = updateDto.UserID;
       userUpdate.Firstname = updateDto.Firstname;
       userUpdate.Middlename = updateDto.Middlename;
