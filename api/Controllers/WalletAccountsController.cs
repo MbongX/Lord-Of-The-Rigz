@@ -130,6 +130,11 @@ namespace Api.Controllers
 
       return Ok(userWalletAccount.ToWalletAccountsDto());
     }
-    // DELETE ENDPOINTS
+    // DELETE ENDPOINTS -- for testing
+   // [HttpDelete("removeById={id}")]
+   // public async Task<IActionResult> RemoveCartByUserID([FromRoute] int id)
+   // { 
+      // This is the endpoint for ewmoving a 
+   // }
   }
 }

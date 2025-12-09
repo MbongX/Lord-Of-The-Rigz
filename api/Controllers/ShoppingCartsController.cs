@@ -34,7 +34,7 @@ namespace Api.Controllers
       return Ok(cartList);
     }
     //by cartId
-    [HttpGet("cartId={cartID}")]
+    [HttpGet("cartId={cartId}")]
     public async Task<IActionResult> GetShoppingCartByID([FromRoute] int cartId)
     {
       var cart = await _context.ShoppingCarts.FindAsync(cartId);
@@ -54,12 +54,12 @@ namespace Api.Controllers
     //by walletID
     [HttpGet("wid={walletId}")]
     public async Task<IActionResult> GetShoppingCartByWalletId([FromRoute] int walletId)
-    { 
+    {
       var cartByWalletId = await _context.ShoppingCarts
-        .Where(wid => wid.WalletAccountID == walletId)
+        .Where(w => w.WalletAccountID == walletId)
         .ToListAsync();
 
-      if (cartByWalletId == null || cartByWalletId.Any())
+      if (cartByWalletId == null)
       {
         return NotFound($"No Shopping Cart with wallet ID {walletId}");
       }
@@ -81,8 +81,24 @@ namespace Api.Controllers
       //  .Where(p => p.IsActive == true || p.IsActive == '1')
       //  .ToListAsync();
       //2. Wallet and Cart Id checks
+      
+      //===Pending Completion
       bool walletIdExists = await _context.ShoppingCarts
         .AnyAsync(w => w.WalletAccountID == assignDto.WalletAccountID);
+      //Get Wallet Details if incoming wallet id
+      var walletAccount = await _context.WalletAccounts.FindAsync(assignDto.WalletAccountID);
+
+      var getUserIDFromWallet = walletAccount.UserID;
+
+      //check if incoming wallet has the same user assigned ?
+      var getIncomingWalletUser = await _context.Users
+        .Where(u => u.UserID == walletAccount.UserID)
+        .ToListAsync();
+      
+      //Check if user Exists
+      bool userExists = await _context.Users
+        .AnyAsync(u => u.UserID == getUserIDFromWallet);
+      //Check if user has wallet
 
       if (walletIdExists)
       {

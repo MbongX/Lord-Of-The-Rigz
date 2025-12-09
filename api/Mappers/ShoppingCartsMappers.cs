@@ -32,14 +32,14 @@ namespace Api.Mappers
     {
       return new ShoppingCarts
       {
-        ShoppingCartID = assignDto.ShoppingCartID,
+        //ShoppingCartID = assignDto.ShoppingCartID,
         WalletAccountID = assignDto.WalletAccountID,
-        ProductID = assignDto.ProductID,
-        Quantity = assignDto.Quantity,
-        UnitPrice = assignDto.UnitPrice,
+        //ProductID = assignDto.ProductID,
+        //Quantity = assignDto.Quantity,
+        //UnitPrice = assignDto.UnitPrice,
         CartStatus = assignDto.CartStatus,
         CreatedDateTime = assignDto.CreatedDateTime,
-        AddedDateTime = assignDto.AddedDateTime,
+        //AddedDateTime = assignDto.AddedDateTime,
         UpdatedDateTime = assignDto.UpdatedDateTime
       };
     }
