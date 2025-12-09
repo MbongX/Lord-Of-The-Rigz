@@ -1,15 +1,16 @@
 namespace Api.Controllers
 {
   using System;
-  using System.Collections.Generic;
   using System.Linq;
   using System.Threading.Tasks;
   using Api.Data;
   using Api.Dto.ShoppingCarts.Post;
   using Api.Dto.ShoppingCarts.Put;
+  using Api.Mappers;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
-  
+  using Microsoft.IdentityModel.Tokens;
+
   [Route("api/shoppingcarts")]
   [ApiController]
   public class ShoppingCartsController : ControllerBase
@@ -81,11 +82,11 @@ namespace Api.Controllers
       //  .ToListAsync();
       //2. Wallet and Cart Id checks
       bool walletIdExists = await _context.ShoppingCarts
-        .AnySync(w => w.WalletID == assignDto.WalletAccountID);
+        .AnyAsync(w => w.WalletAccountID == assignDto.WalletAccountID);
 
       if (walletIdExists)
-      { 
-        return Conflict( new { message = "WalletAccount already has a shopping cart assigned!"})
+      {
+        return Conflict(new { message = "WalletAccount already has a shopping cart assigned!" });
       }
       //else if (productExists)
       //{
@@ -104,7 +105,7 @@ namespace Api.Controllers
       return CreatedAtAction(nameof(GetShoppingCartByWalletId),
         new { walletId = assignModel.WalletAccountID}, assignModel.ToShoppingCartsDto());   
     }
-  }
+  
 
   //Put Endpoints
   [HttpPut("wid={walletId}")] //or can use ShoppingCartId
@@ -113,16 +114,19 @@ namespace Api.Controllers
       //Validation Checks
       //1. product check //Breakpoint
       bool productExists = await _context.Products
-        .AnySync(p => p.ProductID == assignDto.ProductID);
+        .AnyAsync(p => p.ProductID == updateDto.ProductID);
       bool productAvailable = await _context.Products
-        .Where(p => p.IsActive == true || p.IsActive == '1')
-        .ToListAsync();
+        .AnyAsync(pa => pa.IsActive == true);
+        
+        //.Where(p => p.IsActive == true)
+        //.ToListAsync();
+
       //2. Wallet and Cart Id checks
       bool walletIdExists = await _context.ShoppingCarts
-        .AnySync(w => w.WalletID == assignDto.WalletAccountID);
+        .AnyAsync(w => w.WalletAccountID == updateDto.WalletAccountID);
       //3. Validating product being added to cart
       bool incomingProdNameExists = await _context.Products
-        .AnyAsync(ip => ip.ProductID == updateDto.ProductID)
+        .AnyAsync(ip => ip.ProductID == updateDto.ProductID);
       bool incomingProdQuantityValid = await _context.Products
         .AnyAsync(iq => iq.StockQuantity >= updateDto.Quantity);
       bool incomingProdUnitPrice = await _context.Products
@@ -134,7 +138,7 @@ namespace Api.Controllers
 
       if (walletIdExists)
       {//change to notfound()
-        return Conflict(new { message = "WalletAccount has no shopping cart assigned!" })
+        return Conflict(new { message = "WalletAccount has no shopping cart assigned!" });
       }
       else if (!productExists)
       {//change to notfound()
@@ -156,24 +160,22 @@ namespace Api.Controllers
       {
         return Conflict(new { message = "invalid Price for selected Product!" });
       }
-      else if (walletIdExists && productExists && incomingProdNameExists && incomingProdQuantityValid 
-        && incomingProdUnitPrice)
-      {
-        //perform update on cart
-        var updateCart = await _context.ShoppingCarts.FirstOrDefaultAsync(up => up.WalletAccountID == walletId);
+      //perform update on cart
+      var updateCart = await _context.ShoppingCarts.FirstOrDefaultAsync(up => up.WalletAccountID == walletId);
 
-        updateCart.ShoppingCartID = updateDto.ShoppingCartID;
-        updateCart.WalletAccountID = updateDto.WalletAccountID;
-        updateCart.ProductID = updateDto.ProductID;
-        updateCart.Quantity = updateDto.Quantity;
-        updateCart.UnitPrice = updateDto.UnitPrice;
-        updateCart.CartStatus = updateDto.CartStatus;
-        updateCart.AddedDateTime = DateTime.Now;
-        updateCart.UpdatedDateTime = DateTime.Now;
-      }
-    }
-  
-  {
-    
+      updateCart.ShoppingCartID = updateDto.ShoppingCartID;
+      updateCart.WalletAccountID = updateDto.WalletAccountID;
+      updateCart.ProductID = updateDto.ProductID;
+      updateCart.Quantity = updateDto.Quantity;
+      updateCart.UnitPrice = updateDto.UnitPrice;
+      updateCart.CartStatus = updateDto.CartStatus;
+      updateCart.AddedDateTime = updateDto.AddedDateTime;
+      updateCart.UpdatedDateTime = DateTime.Now;
+
+      await _context.SaveChangesAsync();
+
+      return Ok(updateCart.ToShoppingCartsDto());
+      
+    }   
   }
 }

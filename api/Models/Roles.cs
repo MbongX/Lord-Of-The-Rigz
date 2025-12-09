@@ -3,6 +3,7 @@ namespace Api.Models
   using System;
   using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
+  using System.ComponentModel.DataAnnotations.Schema;
   using System.Linq;
   using System.Threading.Tasks;
 
@@ -11,6 +12,7 @@ namespace Api.Models
     [Key]
     public int RoleID { get; set; }
     //FK to Permissions
+    [ForeignKey(nameof(PermissionID))]
     public int PermissionID { get; set; }
     public string RoleName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -20,7 +22,8 @@ namespace Api.Models
     // non-nullable navigation property to Permissions    
     public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
     // Navigation property to establish one-to-many relationship with permissions
-    // Non-nullable FK -> Permissions.PermissionID
+
+    [ForeignKey(nameof(PermissionID))]
     public required Permissions Permissions { get; set; }
 
   }

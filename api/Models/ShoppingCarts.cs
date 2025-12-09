@@ -24,7 +24,7 @@ namespace Api.Models
       public DateTime AddedDateTime { get; set; } = DateTime.Now;
       public DateTime UpdatedDateTime { get; set; } = DateTime.Now;
       //Navigation Properties
-      public required Products Product { get; set; }
-      public required WalletAccounts WalletAccount { get; set; }
+      public Products Product { get; set; }
+      public WalletAccounts WalletAccount { get; set; }
   }
 }

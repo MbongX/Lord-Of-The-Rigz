@@ -1,16 +1,18 @@
 namespace Api.Mappers
 {
-    using Api.Dto.Categories.Post;
-    using Api.Dto.ShoppingCarts.Put;
-    using Api.Models;
-    using System;
+  using System;
   using System.Collections.Generic;
   using System.Linq;
   using System.Threading.Tasks;   
+  using Api.Dto.Categories.Post;
+  using Api.Dto.ShoppingCarts;
+  using Api.Dto.ShoppingCarts.Post;
+  using Api.Dto.ShoppingCarts.Put;
+  using Api.Models;
   public static class ShoppingCartsMappers
   {
     //Get Request Mappers
-    public static ShoppingCarts ToShoppingCartsDto(this ShoppingCarts shoppingCartsModel)
+    public static ShoppingCartsDto ToShoppingCartsDto(this ShoppingCarts shoppingCartsModel)
     {
       return new ShoppingCartsDto
       { 
@@ -21,7 +23,6 @@ namespace Api.Mappers
         UnitPrice = shoppingCartsModel.UnitPrice,
         CartStatus = shoppingCartsModel.CartStatus,
         CreatedDateTime = shoppingCartsModel.CreatedDateTime,
-        AddedDateTime = shoppingCartsModel.AddedDateTime,
         UpdatedDateTime = shoppingCartsModel.UpdatedDateTime
       };
     }
@@ -59,5 +60,9 @@ namespace Api.Mappers
         UpdatedDateTime = updateDto.UpdatedDateTime
       };
     }
+
+    //Delete Endpoint Mappers
+
+    //Patch Endpoint Mappers
   }
 }

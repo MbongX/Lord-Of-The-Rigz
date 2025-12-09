@@ -29,6 +29,7 @@
   <ItemGroup>
     <Folder Include="Dto\Products\Delete\" />
     <Folder Include="Dto\WalletAccounts\Patch\" />
+    <Folder Include="Migrations\" />
   </ItemGroup>
 
 </Project>

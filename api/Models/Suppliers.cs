@@ -21,8 +21,8 @@ namespace Api.Models
     public string Email { get; set; } = string.Empty;
     [StringLength(255, MinimumLength = 25)]
     public string Address { get; set; } = string.Empty;
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-    public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
+    public DateTime CreatedDateTime { get; set; } = DateTime.Now; //Sneaked-In
+    public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now; //Sneaked-In
 
 
     //Navigation Properties || Links

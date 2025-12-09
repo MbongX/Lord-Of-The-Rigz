@@ -136,7 +136,7 @@ namespace Api.Controllers
         return BadRequest("Invalid Supplier ID provided!");
       }
       //Checking if the Quantity, Price, SuppId and CatId != null
-      if (productDto.StockQuantity == null || productDto.StockQuantity == 0)
+      if (productDto.StockQuantity <= 0)
       {
         return Conflict(new
         {
@@ -144,7 +144,7 @@ namespace Api.Controllers
           "Product Quantity is needed to add new Product into the catalog."
         });
       }
-      else if (productDto.Price == null || productDto.Price == 0)
+      else if (productDto.Price <= 0)
       {
         return Conflict(new
         {
@@ -225,11 +225,11 @@ namespace Api.Controllers
       {
         return Conflict(new { message = "Product name must match the current that is being updated!" });
       }
-      else if (updateDto.StockQuantity == null || updateDto.StockQuantity == 0)
+      else if (updateDto.StockQuantity <= 0)
       {
         return Conflict(new { messgae = "Product stock quantity cannot be updated to a null value or 0!" });
       }
-      else if (updateDto.Price == null || updateDto.Price == 0)
+      else if (updateDto.Price <= 0)
       {
         return Conflict(new { message = "Product price cannot be updated to a null value or a value less than 1!" });
       }
@@ -256,8 +256,8 @@ namespace Api.Controllers
       }
 
     
-      product.CategoryID = updateDto.CategoryID;
-      product.SupplierID = updateDto.SupplierID;
+      product.CategoryID = (int)updateDto.CategoryID;
+      product.SupplierID = (int)updateDto.SupplierID;
       product.ProductName = updateDto.ProductName;
       product.ProductImage = updateDto.ProductImage;
       product.ProductDescription = updateDto.ProductDescription;
