@@ -21,7 +21,7 @@ jobs:
           dotnet-version: '9.x'
 
       - name: Restore
-        run: dotnet restore ./SingularSystemsSelf-ServiceKiosk/api/api/.csproj
+        run: dotnet restore ./SingularSystemsSelf-ServiceKiosk/api/.csproj
 
       - name: Build
         run: dotnet build ./SingularSystemsSelf-ServiceKiosk/api/.csproj --configuration Release --no-restore
@@ -63,4 +63,5 @@ jobs:
           app-name: 'LordOfTheRigz'
           slot-name: 'Production'
           package: ./artifact
+
 
