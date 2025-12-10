@@ -40,19 +40,7 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
-<<<<<<< HEAD
-.vs/*
 .vs/
-Api.Test/obj/
-Api/bin/
-Api/obj/
-*/obj
-*/bin
-.vscode/
-.vscode/**
-=======
-.vs/
->>>>>>> parent of 9ace792 (update git ignore)
 
 # MSBuild Binary and Structured Log
 *.binlog
@@ -66,7 +54,3 @@ Api/obj/
 TestResult.xml
 nunit-*.xml
 .fake
-/.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
-/.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
-/.vs/SingularSystemsSelf-ServiceKiosk/*
-/.vs/SingularSystemsSelf-ServiceKiosk/DesignTimeBuild/.dtbcache.v2
