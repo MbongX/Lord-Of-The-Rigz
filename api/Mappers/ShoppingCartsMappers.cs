@@ -17,8 +17,8 @@ namespace Api.Mappers
       return new ShoppingCartsDto
       { 
         ShoppingCartID = shoppingCartsModel.ShoppingCartID,
-        WalletAccountID = shoppingCartsModel.WalletAccountID,
-        ProductID = shoppingCartsModel.ProductID,
+        WalletAccountID = (int)shoppingCartsModel.WalletAccountID,
+        ProductID = (int)shoppingCartsModel.ProductID,
         Quantity = shoppingCartsModel.Quantity,
         UnitPrice = shoppingCartsModel.UnitPrice,
         CartStatus = shoppingCartsModel.CartStatus,
@@ -34,16 +34,31 @@ namespace Api.Mappers
       {
         //ShoppingCartID = assignDto.ShoppingCartID,
         WalletAccountID = assignDto.WalletAccountID,
-        //ProductID = assignDto.ProductID,
-        //Quantity = assignDto.Quantity,
-        //UnitPrice = assignDto.UnitPrice,
+        ProductID = assignDto.ProductID,
+        Quantity = assignDto.Quantity,
+        UnitPrice = assignDto.UnitPrice,
         CartStatus = assignDto.CartStatus,
         CreatedDateTime = assignDto.CreatedDateTime,
-        //AddedDateTime = assignDto.AddedDateTime,
+        AddedDateTime = assignDto.AddedDateTime,
         UpdatedDateTime = assignDto.UpdatedDateTime
       };
     }
 
+    public static ShoppingCarts ToAddToShoppingCartDto(this AddToShoppingCart addDto)
+    {
+      return new ShoppingCarts
+      {
+        //ShoppingCartID = assignDto.ShoppingCartID,
+        WalletAccountID = addDto.WalletAccountID,
+        ProductID = addDto.ProductID,
+        Quantity = addDto.Quantity,
+        UnitPrice = addDto.UnitPrice,
+        CartStatus = addDto.CartStatus,
+        //CreatedDateTime = addDto.CreatedDateTime,
+        AddedDateTime = addDto.AddedDateTime,
+        UpdatedDateTime = addDto.UpdatedDateTime
+      };
+    }
     //Put Endpoint Mappers
     public static ShoppingCarts ToUpdateShoppingCartDto(this UpdateShoppingCartDto updateDto)
     {
@@ -62,6 +77,7 @@ namespace Api.Mappers
     }
 
     //Delete Endpoint Mappers
+    //public static ShoppingCarts ToRemoveProductFromCartDto(this )
 
     //Patch Endpoint Mappers
   }

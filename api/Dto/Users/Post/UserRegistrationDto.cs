@@ -16,7 +16,7 @@ namespace Api.Dto.Users
       "Firstname must be between 2 and 30 characters")]
     public string Firstname { get; set; } = string.Empty;
 
-    [StringLength(60, MinimumLength = 3, ErrorMessage = 
+    [StringLength(60, MinimumLength = 0, ErrorMessage = 
       "Middlename cannot exceed 30 characters")]
     public string? Middlename { get; set; } = string.Empty;
 
@@ -56,12 +56,12 @@ namespace Api.Dto.Users
     [Required(ErrorMessage ="Username is required")]
     [StringLength(20, MinimumLength = 5, ErrorMessage = "Username must be between 5 and" +
       " 20 characters")]
-    [RegularExpression(
-      @"^(?=.{8,20}$)(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':""\\|,.<>\/?])
-      (?!.*\s).*$", ErrorMessage =
-      "At least 1 uppercase letter,\nAt least 1 lowercase letter,\nAt least 1 digit," +
-      "\nAt least 1 special character,\nNo whitespace"
-      )] //need to work more on the regex pattern here
+    //[RegularExpression(
+    //  @"^(?=.{8,20}$)(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':""\\|,.<>\/?])
+    //  (?!.*\s).*$", ErrorMessage =
+    //  "At least 1 uppercase letter,\nAt least 1 lowercase letter,\nAt least 1 digit," +
+    //  "\nAt least 1 special character,\nNo whitespace"
+    //  )] //need to work more on the regex pattern here
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage ="Password is required")]
