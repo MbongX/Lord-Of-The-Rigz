@@ -40,6 +40,7 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
+<<<<<<< HEAD
 .vs/*
 .vs/
 Api.Test/obj/
@@ -49,6 +50,9 @@ Api/obj/
 */bin
 .vscode/
 .vscode/**
+=======
+.vs/
+>>>>>>> parent of 9ace792 (update git ignore)
 
 # MSBuild Binary and Structured Log
 *.binlog
