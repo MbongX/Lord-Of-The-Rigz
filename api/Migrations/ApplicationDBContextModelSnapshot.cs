@@ -161,29 +161,28 @@ namespace api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShoppingCartID"));
 
-                    b.Property<DateTime>("AddedDateTime")
+                    b.Property<DateTime?>("AddedDateTime")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CartStatus")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ProductID")
+                    b.Property<int?>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int?>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("UnitPrice")
+                    b.Property<decimal?>("UnitPrice")
                         .HasColumnType("decimal(20,2)");
 
-                    b.Property<DateTime>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("WalletAccountID")
+                    b.Property<int?>("WalletAccountID")
                         .HasColumnType("int");
 
                     b.HasKey("ShoppingCartID");
@@ -415,15 +414,11 @@ namespace api.Migrations
                 {
                     b.HasOne("Api.Models.Products", "Product")
                         .WithMany("ShoppingCarts")
-                        .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ProductID");
 
                     b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
                         .WithMany()
-                        .HasForeignKey("WalletAccountID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WalletAccountID");
 
                     b.Navigation("Product");
 
