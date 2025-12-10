@@ -11,8 +11,8 @@ namespace Api.Services
     public string HashPassword(string password)
     {
       var hash = BCrypt.HashPassword(password, _workFactor);
-      Console.WriteLine($"Generated Hash: {hash}");
-      Console.WriteLine($"PasswordHash Length: {hash.Length}");
+      //Console.WriteLine($"Generated Hash: {hash}");
+      //Console.WriteLine($"PasswordHash Length: {hash.Length}");
       return BCrypt.HashPassword(password, _workFactor);        
     }
 

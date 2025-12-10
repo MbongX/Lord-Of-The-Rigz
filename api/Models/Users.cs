@@ -9,7 +9,7 @@ namespace Api.Models
     public int UserID { get; set; }
     [StringLength(60, MinimumLength = 3)]
     public string Firstname { get; set; } = string.Empty; 
-    [StringLength(60, MinimumLength = 3)]
+    [StringLength(60, MinimumLength = 0)]
     public string? Middlename { get; set; } = string.Empty;
     [StringLength(60, MinimumLength = 3)]
     public string Lastname { get; set; } = string.Empty;

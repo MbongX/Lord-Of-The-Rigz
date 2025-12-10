@@ -2,6 +2,7 @@ namespace Api.Controllers
 {
   using System;
   using System.Linq;
+  using System.Security.Cryptography;
   using System.Threading.Tasks;
   using Api.Data;
   using Api.Dto.WalletAccounts.Post;
@@ -112,13 +113,19 @@ namespace Api.Controllers
       //query db for such userId with a wallet before making and updates onto their wallets
       var userWalletAccount = await _context.WalletAccounts.FirstOrDefaultAsync(wid => wid.UserID == userId);
 
+      var noConflictsInBody = await _context.WalletAccounts
+        .Where(a => a.WalletAccountID == updateDto.WalletAccountID)
+        .ToListAsync();
+
       if (userWalletAccount == null)
       {
         return NotFound($"Wallet update failed. User : {userId}, has no wallet account assigned!");
       }
       //else if found we can continue with updating the user's wallet account
-
-      userWalletAccount.WalletAccountID = updateDto.WalletAccountID;
+      if (noConflictsInBody == null || noConflictsInBody.ToList().Count == 0)
+      { 
+      }
+      //userWalletAccount.WalletAccountID = updateDto.WalletAccountID;
       userWalletAccount.UserID = updateDto.UserID;
       userWalletAccount.Balance = updateDto.Balance;
       userWalletAccount.TotalDeposits = updateDto.TotalDeposits;
