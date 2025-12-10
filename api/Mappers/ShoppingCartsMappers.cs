@@ -22,7 +22,7 @@ namespace Api.Mappers
         Quantity = (int)shoppingCartsModel.Quantity,
         UnitPrice = (decimal)shoppingCartsModel.UnitPrice,
         CartStatus = (string)shoppingCartsModel.CartStatus,
-        CreatedDateTime = shoppingCartsModel.CreatedDateTime,
+        CreatedDateTime = (DateTime)shoppingCartsModel.CreatedDateTime,
         UpdatedDateTime = (DateTime)shoppingCartsModel.UpdatedDateTime
       };
     }
@@ -38,7 +38,7 @@ namespace Api.Mappers
         //Quantity = assignDto.Quantity,
         //UnitPrice = assignDto.UnitPrice,
         CartStatus = assignDto.CartStatus,
-        CreatedDateTime = assignDto.CreatedDateTime,
+        CreatedDateTime = (DateTime)assignDto.CreatedDateTime,
         //AddedDateTime = assignDto.AddedDateTime,
         //UpdatedDateTime = assignDto.UpdatedDateTime
       };

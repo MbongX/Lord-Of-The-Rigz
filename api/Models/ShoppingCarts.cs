@@ -20,7 +20,7 @@ namespace Api.Models
       [Column(TypeName = "decimal(20,2)")]
       public decimal? UnitPrice { get; set; }
       public string? CartStatus { get; set; } = string.Empty;
-      public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+      public DateTime? CreatedDateTime { get; set; } = DateTime.Now;
       public DateTime? AddedDateTime { get; set; } = DateTime.Now;
       public DateTime? UpdatedDateTime { get; set; } = DateTime.Now;
       //Navigation Properties
