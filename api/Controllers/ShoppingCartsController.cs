@@ -213,7 +213,7 @@ namespace Api.Controllers
 
       //[Note : Later wrap the above into a service as it is repeated on the other PUT endpoint]
 
-      if (walletIdExists)
+      if (!walletIdExists)
       {//change to notfound()
         return Conflict(new { message = "WalletAccount has no shopping cart assigned!" });
       }
@@ -233,14 +233,14 @@ namespace Api.Controllers
       {
         return Conflict(new { message = "Product quantity exceeds available amount!" });
       }
-      else if (productExists && incomingProdNameExists && incomingProdQuantityValid && incomingProdUnitPrice)
+      else if (productExists && incomingProdNameExists && incomingProdQuantityValid && !incomingProdUnitPrice)
       {
         return Conflict(new { message = "invalid Price for selected Product!" });
       }
       //perform update on cart
       var updateCart = await _context.ShoppingCarts.FirstOrDefaultAsync(up => up.WalletAccountID == walletId);
 
-      updateCart.ShoppingCartID = updateDto.ShoppingCartID;
+      //updateCart.ShoppingCartID = updateDto.ShoppingCartID;
       updateCart.WalletAccountID = updateDto.WalletAccountID;
       updateCart.ProductID = updateDto.ProductID;
       updateCart.Quantity = updateDto.Quantity;

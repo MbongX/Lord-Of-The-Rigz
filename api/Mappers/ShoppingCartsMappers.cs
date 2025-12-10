@@ -64,7 +64,7 @@ namespace Api.Mappers
     {
       return new ShoppingCarts
       {
-        ShoppingCartID = updateDto.ShoppingCartID,
+        //ShoppingCartID = updateDto.ShoppingCartID,
         WalletAccountID = updateDto.WalletAccountID,
         ProductID = updateDto.ProductID,
         Quantity = updateDto.Quantity,
