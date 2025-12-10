@@ -34,3 +34,8 @@ Tuesday 09 December 2025
 -- Researched on Database transactions and logging and this will be ideal to implement within the shopping API when the user checks out
 -- Researched on Authorization, Authentification and Access control -- will be using Auth0
 -- 
+
+Wednesday 10 Dedc 2025
+
+-- Code Review On changes 
+-- Based on the current Endpoints.... Can i plug in the db transactions and logger ??
