@@ -257,28 +257,31 @@ namespace Api.Controllers
     //Patch Endpoints -- Extra Feature if time is available
 
     //Delete Endpoints
-    [HttpDelete("prodId={pid}")]
-    public async Task<IActionResult> RemoveProductFromCart([FromRoute] int pid, RemoveProductFromCartDto removeDto)
+    [HttpDelete("target-cart={cid}")]
+    public async Task<IActionResult> RemoveProductFromCart([FromRoute] int cid, RemoveProductFromCartDto removeDto)
     {
       //bool cartIdExists = await _context.ShoppingCarts
       //  .AnyAsync(c => c.ShoppingCartID == pid);
 
       //validating if id from url == id from body
-      bool prodIdValiid = (pid == removeDto.ProductID);
+      //bool cartIdValid = (cid == removeDto.ProductID);
+
+      bool cartIdExists = await _context.ShoppingCarts
+        .AnyAsync(x => x.ShoppingCartID == cid);
 
       bool productExistsInCatalog = await _context.Products
         .AnyAsync(c => c.ProductID == removeDto.ProductID);
 
-      //if (!cartIdExists)
-      //{
-      //  return BadRequest("Invalid Shopping Cart ID.");
-      //}
+      if (!cartIdExists)
+      {
+        return BadRequest("Invalid Shopping Cart ID.");
+      }
       if (!productExistsInCatalog)
       {
         return BadRequest("Invalid Product ID in request body.");
       }
-
-      var productToRemove = await _context.ShoppingCarts.FirstOrDefaultAsync(pr => pr.ShoppingCartID == pid && pr.ProductID == removeDto.ProductID);
+      
+      var productToRemove = await _context.ShoppingCarts.FirstOrDefaultAsync(pr => pr.ShoppingCartID == cid && pr.ProductID == removeDto.ProductID);
 
       if (productToRemove == null)
       {
