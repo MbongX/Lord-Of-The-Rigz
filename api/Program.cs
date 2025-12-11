@@ -4,16 +4,66 @@ using Api.Services;
 using Azure.Identity;
 using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using BunnyCDN.Net.Storage;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 //using BunnyCDNStorage;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+//Adding Auth0, for authorization, Authentification and access control
+var auth0 = builder.Configuration.GetSection("Auth0");
+var domain = auth0["Domain"];
+var audience = auth0["Audience"];
+
+//Authentication
+builder.Services.AddAuthentication(options =>
+{
+  options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+  options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+  options.Authority = $"https://{domain}/";
+  options.Audience = audience;
+  options.TokenValidationParameters = new TokenValidationParameters
+  {
+    ValidateIssuer = true,
+    ValidIssuer = $"https://{domain}/",
+    ValidateAudience = true,
+    ValidAudience = audience,
+    NameClaimType = "sub"
+  };
+});
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddSwaggerGen(c => 
+{
+  c.SwaggerDoc("v1", new OpenApiInfo { Title = "Lord Of The Rigz Api", Version = "v1"});
+
+  c.AddSecurityDefinition("bearerAuth", new OpenApiSecurityScheme
+  {
+    Type = SecuritySchemeType.Http,
+    Scheme = "bearer",
+    BearerFormat = "JWT",
+    In = ParameterLocation.Header,
+    Description = "Enter: Bearer <JWT token>"
+  });
+  c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+    {
+      new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "bearerAuth"} },
+      new string[] { }
+    }
+  });
+});
+
 builder.Services.AddControllers();
 builder.Services.AddScoped<PasswordServices>();
+
 //Adding BunnyNetStorage as a singleton service
 builder.Services.AddSingleton<BunnyCDNStorage>(
   new BunnyCDNStorage(
@@ -22,6 +72,7 @@ builder.Services.AddSingleton<BunnyCDNStorage>(
     config["BunnyNetCDN:MainReplicationRegion"]
   )
 );
+
 
 /*
 // Register DbContext with SQL Server provider
@@ -58,5 +109,9 @@ app.MapGet("/api", (IConfiguration config) =>
 });
 */
 app.UseHttpsRedirection();
+//Auth0
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 app.Run(); 
