@@ -12,17 +12,19 @@ namespace Api.Models
   {
       [Key]
       public int ShoppingCartID { get; set; }
-      public int WalletAccountID { get; set; } 
+      public int? WalletAccountID { get; set; } 
       //FK -> WalletAccounts.WalletAccountIS
       //public int UserID { get; set; } //FK -> Users.UserID | No longer needed
-      public int ProductID { get; set; } //FK ->Products.ProductID
-      public int Quantity { get; set; }
+      public int? ProductID { get; set; } //FK ->Products.ProductID
+      public int? Quantity { get; set; }
       [Column(TypeName = "decimal(20,2)")]
-      public decimal UnitPrice { get; set; }
-      public string CartStatus { get; set; } = string.Empty;
-      public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+      public decimal? UnitPrice { get; set; }
+      public string? CartStatus { get; set; } = string.Empty;
+      public DateTime? CreatedDateTime { get; set; } = DateTime.Now;
+      public DateTime? AddedDateTime { get; set; } = DateTime.Now;
+      public DateTime? UpdatedDateTime { get; set; } = DateTime.Now;
       //Navigation Properties
-      public required Products Product { get; set; }
-      public required WalletAccounts WalletAccount { get; set; }
+      public Products Product { get; set; }
+      public WalletAccounts WalletAccount { get; set; }
   }
 }

@@ -5,7 +5,9 @@
     //private readonly string _
     public VaultServices()
     {
-      
+      {
+      { }
+      }
     }
   }
 }

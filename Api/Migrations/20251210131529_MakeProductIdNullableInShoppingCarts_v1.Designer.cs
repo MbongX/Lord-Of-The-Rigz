@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Api.Migrations
+namespace api.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20251201102903_init")]
-    partial class init
+    [Migration("20251210131529_MakeProductIdNullableInShoppingCarts_v1")]
+    partial class MakeProductIdNullableInShoppingCarts_v1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -82,7 +82,7 @@ namespace Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductID"));
 
-                    b.Property<int?>("CategoryID")
+                    b.Property<int>("CategoryID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDateTime")
@@ -112,17 +112,14 @@ namespace Api.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
-                    b.Property<int?>("SupplierID")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SuppliersSupplierID")
+                    b.Property<int>("SupplierID")
                         .HasColumnType("int");
 
                     b.HasKey("ProductID");
 
                     b.HasIndex("CategoryID");
 
-                    b.HasIndex("SuppliersSupplierID");
+                    b.HasIndex("SupplierID");
 
                     b.ToTable("Products");
                 });
@@ -145,9 +142,6 @@ namespace Api.Migrations
                     b.Property<int>("PermissionID")
                         .HasColumnType("int");
 
-                    b.Property<int>("PermissionsPermissionID")
-                        .HasColumnType("int");
-
                     b.Property<string>("RoleName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -157,7 +151,7 @@ namespace Api.Migrations
 
                     b.HasKey("RoleID");
 
-                    b.HasIndex("PermissionsPermissionID");
+                    b.HasIndex("PermissionID");
 
                     b.ToTable("Roles");
                 });
@@ -170,23 +164,28 @@ namespace Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShoppingCartID"));
 
+                    b.Property<DateTime?>("AddedDateTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CartStatus")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ProductID")
+                    b.Property<int?>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int?>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("UnitPrice")
+                    b.Property<decimal?>("UnitPrice")
                         .HasColumnType("decimal(20,2)");
 
-                    b.Property<int>("WalletAccountID")
+                    b.Property<DateTime?>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WalletAccountID")
                         .HasColumnType("int");
 
                     b.HasKey("ShoppingCartID");
@@ -208,11 +207,13 @@ namespace Api.Migrations
 
                     b.Property<string>("Address")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("ContactPerson")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
@@ -221,13 +222,18 @@ namespace Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("LastUpdatedDateTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Phone")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("SupplierName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.HasKey("SupplierID");
 
@@ -310,9 +316,6 @@ namespace Api.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("nvarchar(13)");
 
-                    b.Property<DateTime>("LastUpdatedDateTime")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Lastname")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -384,11 +387,15 @@ namespace Api.Migrations
                 {
                     b.HasOne("Api.Models.Categories", "Category")
                         .WithMany("Products")
-                        .HasForeignKey("CategoryID");
+                        .HasForeignKey("CategoryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Api.Models.Suppliers", "Suppliers")
                         .WithMany("Products")
-                        .HasForeignKey("SuppliersSupplierID");
+                        .HasForeignKey("SupplierID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Category");
 
@@ -399,7 +406,7 @@ namespace Api.Migrations
                 {
                     b.HasOne("Api.Models.Permissions", "Permissions")
                         .WithMany("Roles")
-                        .HasForeignKey("PermissionsPermissionID")
+                        .HasForeignKey("PermissionID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -410,15 +417,11 @@ namespace Api.Migrations
                 {
                     b.HasOne("Api.Models.Products", "Product")
                         .WithMany("ShoppingCarts")
-                        .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ProductID");
 
                     b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
                         .WithMany()
-                        .HasForeignKey("WalletAccountID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WalletAccountID");
 
                     b.Navigation("Product");
 

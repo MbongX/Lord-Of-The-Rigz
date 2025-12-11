@@ -11,7 +11,8 @@ namespace Api.Dto.ShoppingCarts
     public int ProductID { get; set; } 
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
-    public string CartStatus { get; set; } = string.Empty;
+    public string CartStatus { get; set; }
     public DateTime CreatedDateTime { get; set; }
+    public DateTime UpdatedDateTime { get; set; }
   }
 }
