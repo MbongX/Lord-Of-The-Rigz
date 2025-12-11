@@ -33,7 +33,8 @@ builder.Configuration.AddAzureKeyVault(
   new Uri("https://xd-datavalut.vault.azure.net/"),
   new DefaultAzureCredential(),
   new AzureKeyVaultConfigurationOptions()
-  );*/
+  );
+*/
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SecondaryConnection"))
 );

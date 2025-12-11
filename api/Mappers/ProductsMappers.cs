@@ -35,8 +35,8 @@ namespace Api.Mappers
     {
       return new Products
       {
-        CategoryID = productRegistrationDto.CategoryID,
-        SupplierID = productRegistrationDto.SupplierID,
+        CategoryID = (int)productRegistrationDto.CategoryID,
+        SupplierID = (int)productRegistrationDto.SupplierID,
         ProductName = productRegistrationDto.ProductName,
         //ProductImage = productRegistrationDto.ProductImage,
         ProductDescription = productRegistrationDto.ProductDescription,

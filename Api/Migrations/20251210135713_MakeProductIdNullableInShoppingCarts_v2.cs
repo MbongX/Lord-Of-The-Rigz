@@ -2,10 +2,10 @@
 
 #nullable disable
 
-namespace Api.Migrations
+namespace api.Migrations
 {
     /// <inheritdoc />
-    public partial class RoleModelUpdateOnFKReference_v4 : Migration
+    public partial class MakeProductIdNullableInShoppingCarts_v2 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

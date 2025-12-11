@@ -42,7 +42,7 @@
     {
       return new WalletAccounts
       {
-        WalletAccountID = updateDto.WalletAccountID,
+        //WalletAccountID = updateDto.WalletAccountID,
         UserID = updateDto.UserID,
         Balance = updateDto.Balance,
         TotalDeposits = updateDto.TotalDeposits,
