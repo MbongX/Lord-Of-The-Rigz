@@ -39,3 +39,7 @@ Wednesday 10 Dedc 2025
 
 -- Code Review On changes 
 -- Based on the current Endpoints.... Can i plug in the db transactions and logger ??
+
+Thursday 11 Dec 2025
+link to UI design (minimal)
+https://lord-of-the-rigz.design.webflow.com/?mode=edit&workflow=canvas
