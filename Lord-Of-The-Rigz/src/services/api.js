@@ -1,20 +1,22 @@
 import axios from 'axios';
 
-const API_URL = ''; //.Net URL
+const API_URL = 'http://localhost:5059/api'; //.Net URL
 
-const api = axios.create({
+const Api = axios.create({
   baseURL: API_URL,
+  timeout: 5000,
   headers: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    'Accept': '*/*'
   }
 });
 
 //Endpoint for file uploads
 export const productAPI = {
-  getAllProducts: () => api.get('/api/products'),
-  getProductById: (id) => api.get(`/api/products/${id}`),
+  getAllProducts: () => Api.get('/products/all'),
+  getProductById: (id) => Api.get(`/products/pid=${id}`),
   uploadProduct: (formData) =>
-    api.post('/api/products/upload', formData, {
+    Api.post('/products/upload', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -22,4 +24,4 @@ export const productAPI = {
 };
 
 
-export default api;
+export default Api;

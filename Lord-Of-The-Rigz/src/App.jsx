@@ -4,7 +4,13 @@ import './App.css'
 
 function App() {
 
-  return <Products />;
+  return (
+    <>
+    <h1>Products</h1>
+    <Products />
+    </>
+    
+  )
   
 }
 

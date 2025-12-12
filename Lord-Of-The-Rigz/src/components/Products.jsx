@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { productAPI } from '../services/api';
+import { productAPI } from '../services/Api';
 import './Products.css';
 
 export default function Products() {
@@ -16,7 +16,8 @@ export default function Products() {
       setLoading(true);
       setError('');
       const response = await productAPI.getAllProducts();
-      setProducts(response.data);
+      console.log(response.data);
+      setProducts(response.data.products);
     } catch (err) {
       setError('Failed to load products');
       console.error('Error:', err);
@@ -62,15 +63,15 @@ export default function Products() {
               )}
 
               <div className="product-info">
-                <h3 className="product-name">{product.name}</h3>
-                <p className="product-id">ID: {product.id}</p>
+                <h3 className="product-name">{product.ProductName}</h3>
+                <p className="product-id">ID: {product.ProductId}</p>
                 <p className="product-price">
-                  R{product.price?.toFixed(2) || '0.00'}
+                  R{product.ProductPrice?.toFixed(2) || '0.00'}
                 </p>
 
                 <button
                   className="add-to-cart-btn"
-                  onClick={() => handleAddToCart(product.id)}
+                  onClick={() => handleAddToCart(product.ProductId)}
                 >
                   Add to Cart
                 </button>

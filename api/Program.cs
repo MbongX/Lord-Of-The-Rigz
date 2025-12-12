@@ -1,17 +1,44 @@
 using Microsoft.EntityFrameworkCore;
 using Api.Data;
 using Api.Services;
+using Amazon;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Amazon.Runtime;
 using Azure.Identity;
 using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using BunnyCDN.Net.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Identity;
+using Api.Services.Storage;
+
+
 //using BunnyCDNStorage;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 // Add services to the container.
+
+// Add CORS
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("AllowReact", policy =>
+  {
+    policy.WithOrigins("https://localhost:5173") // This is my react dev endpoint
+      .AllowAnyHeader()
+      .AllowAnyMethod();
+  });
+  options.AddPolicy("AllowFrontEnd",
+    policy =>
+    {
+      policy.WithOrigins("http://localhost:5174")
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    }
+    );
+});
 
 builder.Services.AddEndpointsApiExplorer();
 //Adding Auth0, for authorization, Authentification and access control
@@ -73,6 +100,30 @@ builder.Services.AddSingleton<BunnyCDNStorage>(
   )
 );
 
+//CloudFlare R2 DI
+var r2Section = builder.Configuration.GetSection("CloudflareR2");
+
+var credentials = new BasicAWSCredentials(
+  r2Section["AccessKeyId"],
+  r2Section["SecretAccessKey"]
+  );
+
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+  {
+    return new AmazonS3Client(
+      credentials, new AmazonS3Config
+      {
+        ServiceURL = $"https://{r2Section["AccountId"]}.r2.cloudflarestorage.com",
+        ForcePathStyle = true , //required for R2
+        AuthenticationRegion = "auto", //required for R2,
+        //UseHttp = false,
+           
+      }
+    );
+  });
+
+//Registering CF S3 Services
+builder.Services.AddScoped<CloudflareR2Services>();
 
 /*
 // Register DbContext with SQL Server provider
@@ -90,16 +141,7 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SecondaryConnection"))
 );
 
-// Add CORS
-builder.Services.AddCors(options =>
-{
-  options.AddPolicy("AllowReact", policy =>
-  {
-    policy.WithOrigins("http:localhost:3000") // This is my react dev endpoint
-      .AllowAnyHeader()
-      .AllowAnyMethod();
-  });
-});
+
 
 var app = builder.Build();
 
@@ -117,7 +159,9 @@ app.MapGet("/api", (IConfiguration config) =>
   return Results.Ok(connection);
 });
 */
+
 app.UseHttpsRedirection();
+app.UseCors("AllowFrontEnd");
 //Auth0
 app.UseAuthentication();
 app.UseAuthorization();

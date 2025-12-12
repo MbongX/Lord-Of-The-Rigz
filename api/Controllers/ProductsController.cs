@@ -5,6 +5,8 @@ namespace Api.Controllers
   using System.IO.Pipes;
   using System.Linq;
   using System.Threading.Tasks;
+  using Amazon.S3;
+  using Amazon.S3.Model;
   using Api.Data;
   using Api.Dto.Products.Post;
   using Api.Dto.Products.Put;
@@ -15,19 +17,21 @@ namespace Api.Controllers
   using Microsoft.EntityFrameworkCore;
   using Microsoft.Identity.Client;
 
+  [Route("api/products")]
+  [ApiController]
   public class ProductsController : ControllerBase
   {
     //private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context;
     //Inhecting Bunny lib
-    private readonly BunnyCDNStorage _bunnyStorage;
+    private readonly IAmazonS3 _r2Client;
     private readonly IConfiguration _config;
     
     // ctor with dependency injection for the database context
-    public ProductsController(ApplicationDBContext context, BunnyCDNStorage bunnyStorage, IConfiguration config)
+    public ProductsController(ApplicationDBContext context, IAmazonS3 r2Client, IConfiguration config)
     {
       _context = context;
-      _bunnyStorage = bunnyStorage;
+      _r2Client = r2Client;
       _config = config;
       //var categories = _context.Categories;
     }
@@ -35,6 +39,7 @@ namespace Api.Controllers
     //Endpoints
     //all
     [HttpGet("all")]
+
     public async Task<IActionResult> GetAllProducts()
     {
       var productList = await _context.Products.ToListAsync();
@@ -105,9 +110,8 @@ namespace Api.Controllers
     public async Task<IActionResult> RegisterProduct([FromForm] 
     ProductRegistrationDto productDto, IFormFile productImage)
     {
-      var zoneName = _config["BunnyNetCDN:StorageZoneName"];
-      var pullZoneUrl = _config["BunnyNetCDN:PullZoneUrl"];
-      var storageZoneName = _config["BunnyNetCDN:StorageZoneName"]; 
+      var bucketName = _config["CloudFlareR2:BucketName"];
+      var publicUrl = _config["CloudFlareR2:PublicBucketUrl"];
 
       //checking if Product Already Exists
       bool productExists = await _context.Products
@@ -177,20 +181,31 @@ namespace Api.Controllers
 
       //let's upload the image to our cloud storage/Pull Zone
 
-      var fileName = $"{Guid.NewGuid()}_{Path.GetFileName(productImage.FileName)}";
-      using var stream = productImage.OpenReadStream();
-      await _bunnyStorage.UploadAsync(stream, $"//{storageZoneName}//{fileName}");
 
-      
+
+      var fileName = $"{Guid.NewGuid()}_{productImage.FileName}";
+
+      using var stream = productImage.OpenReadStream();
+
+      var uploadRequest = new PutObjectRequest
+      {
+        BucketName = bucketName,
+        Key = fileName,
+        InputStream = stream,
+        ContentType = productImage.ContentType,
+        AutoCloseStream = true,
+        DisablePayloadSigning = true
+      };
+
+      await _r2Client.PutObjectAsync(uploadRequest);
 
       //else proceed with registering new product in the inventory/catalogue && SAve product Image with CDN URL
       var productRegistrationModel = productDto.ToProductRegistrationDto();
       //Attaching CDN Url to entity
       //manuaully adding image url from our cdn provide
-      productRegistrationModel.ProductImage = $"{pullZoneUrl}{fileName}";
+      productRegistrationModel.ProductImage = $"{publicUrl}/{fileName}";
       productRegistrationModel.CreatedDateTime = DateTime.Now;
       //Products
-
 
       await _context.Products.AddAsync(productRegistrationModel);
       await _context.SaveChangesAsync();
@@ -255,7 +270,6 @@ namespace Api.Controllers
         return Conflict(new { message = "Invalid category ID provided!" });
       }
 
-    
       product.CategoryID = (int)updateDto.CategoryID;
       product.SupplierID = (int)updateDto.SupplierID;
       product.ProductName = updateDto.ProductName;
