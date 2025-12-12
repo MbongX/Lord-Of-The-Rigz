@@ -90,7 +90,16 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SecondaryConnection"))
 );
 
-
+// Add CORS
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("AllowReact", policy =>
+  {
+    policy.WithOrigins("http:localhost:3000") // This is my react dev endpoint
+      .AllowAnyHeader()
+      .AllowAnyMethod();
+  });
+});
 
 var app = builder.Build();
 
