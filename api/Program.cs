@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Api.Services.Storage;
+using Microsoft.Extensions.Configuration;
 
 
 //using BunnyCDNStorage;
@@ -101,26 +102,38 @@ builder.Services.AddSingleton<BunnyCDNStorage>(
 );
 
 //CloudFlare R2 DI
-var r2Section = builder.Configuration.GetSection("CloudflareR2");
+var r2Section = builder.Configuration.GetSection("CloudFlareR2");
 
-var credentials = new BasicAWSCredentials(
-  r2Section["AccessKeyId"],
-  r2Section["SecretAccessKey"]
-  );
+var accountId = r2Section["AccountId"];
+var accessKeyId = r2Section["AccessKeyId"];
+var secretAccessKey = r2Section["SecretAccessKey"];
+var region = r2Section["Region"] ?? "auto";
+
+if (string.IsNullOrWhiteSpace(accessKeyId) || string.IsNullOrWhiteSpace(secretAccessKey))
+{
+  throw new InvalidOperationException("CloudFlareR2: AccessKeyId and SecretAccessKey must be configured.");
+}
+
+if (string.IsNullOrWhiteSpace(accountId))
+{
+  throw new InvalidOperationException("CloudFlareR2: AccountId must be configured.");
+}
+
+var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
 
 builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+  var s3Config = new AmazonS3Config
   {
-    return new AmazonS3Client(
-      credentials, new AmazonS3Config
-      {
-        ServiceURL = $"https://{r2Section["AccountId"]}.r2.cloudflarestorage.com",
-        ForcePathStyle = true , //required for R2
-        AuthenticationRegion = "auto", //required for R2,
-        //UseHttp = false,
-           
-      }
-    );
-  });
+    ServiceURL = $"https://{accountId}.r2.cloudflarestorage.com",
+    ForcePathStyle = true,           // required for R2 account endpoint
+    AuthenticationRegion = region,   // Cloudflare recommends "auto"
+    UseHttp = false
+    
+  };
+
+  return new AmazonS3Client(credentials, s3Config);
+});
 
 //Registering CF S3 Services
 builder.Services.AddScoped<CloudflareR2Services>();
