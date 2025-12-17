@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gaming Tech - Checkout</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d006f9",
+                        "background-light": "#f8f5f8",
+                        "background-dark": "#1f0f23",
+                        "surface-dark": "#2a162e",
+                        "border-dark": "#43214a",
+                        "text-secondary": "#c28ecc"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Space Grotesk", "Noto Sans", sans-serif;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f0f23;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #43214a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d006f9;
+        }
+    </style>
+</head>
+<body class="relative flex h-auto min-h-screen w-full flex-col bg-background-light dark:bg-background-dark dark:text-white overflow-x-hidden font-display">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border-dark px-10 py-3 bg-background-dark sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-white">
+<div class="size-8 text-primary">
+<svg class="w-full h-full" fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path></svg>
+</div>
+<h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">GAMING TECH</h2>
+</div>
+<nav class="hidden md:flex items-center gap-9">
+<a class="text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Shop</a>
+<a class="text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Components</a>
+<a class="text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Peripherals</a>
+<a class="text-white hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Support</a>
+</nav>
+</div>
+<div class="flex flex-1 justify-end gap-8">
+<label class="hidden lg:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+<div class="text-text-secondary flex border-none bg-border-dark items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-[24px]">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-0 border-none bg-border-dark focus:border-none h-full placeholder:text-text-secondary px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal" placeholder="Search gear..." value=""/>
+</div>
+</label>
+<div class="flex gap-2">
+<button class="flex items-center justify-center overflow-hidden rounded-lg h-10 bg-border-dark hover:bg-primary transition-colors text-white w-10">
+<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+</button>
+<button class="flex items-center justify-center overflow-hidden rounded-lg h-10 bg-border-dark hover:bg-primary transition-colors text-white w-10">
+<span class="material-symbols-outlined text-[20px]">person</span>
+</button>
+</div>
+</div>
+</header>
+<div class="layout-container flex h-full grow flex-col">
+<!-- Breadcrumbs / Stepper -->
+<div class="px-4 md:px-10 lg:px-40 flex justify-center py-5 border-b border-border-dark/30">
+<div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
+<div class="flex flex-wrap items-center gap-2 md:gap-4 p-4 justify-center md:justify-start">
+<a class="text-primary text-base font-bold leading-normal flex items-center gap-2" href="#">
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-black text-xs">1</span>
+                        Cart
+                    </a>
+<span class="material-symbols-outlined text-border-dark text-sm">chevron_right</span>
+<a class="text-text-secondary hover:text-white transition-colors text-base font-medium leading-normal" href="#">Shipping</a>
+<span class="material-symbols-outlined text-border-dark text-sm">chevron_right</span>
+<a class="text-text-secondary hover:text-white transition-colors text-base font-medium leading-normal" href="#">Payment</a>
+<span class="material-symbols-outlined text-border-dark text-sm">chevron_right</span>
+<span class="text-text-secondary text-base font-medium leading-normal opacity-50">Review</span>
+</div>
+</div>
+</div>
+<div class="px-4 md:px-10 lg:px-40 flex flex-1 justify-center py-8">
+<div class="layout-content-container flex flex-col lg:flex-row gap-10 max-w-[1200px] flex-1">
+<!-- LEFT COLUMN: Cart Items -->
+<div class="flex flex-col gap-6 flex-[2]">
+<!-- Heading -->
+<div class="flex flex-col gap-3 pb-4 border-b border-border-dark">
+<h1 class="text-white text-4xl font-black leading-tight tracking-[-0.033em] uppercase drop-shadow-[0_0_10px_rgba(208,6,249,0.3)]">Your Arsenal</h1>
+<p class="text-text-secondary text-base font-normal leading-normal">Review your gear before deployment. 3 items in cart.</p>
+</div>
+<!-- Cart List -->
+<div class="flex flex-col gap-4">
+<!-- Item 1 -->
+<div class="group relative flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-background-dark border border-border-dark hover:border-primary/50 transition-all rounded-xl p-4 shadow-lg">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg w-24 sm:w-20 shrink-0 border border-border-dark" data-alt="Black sleek gaming mouse with RGB lighting on dark background" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBWZGcMEYDpMv3jqpvo5rMIB8ONbUWFCmUmRP2dDR1e2PbH5LgLL1Q4aFy0ub7vOG4NqOBv9BAWYlACpC5Ilfked8dQMkGvgXh7le1V_1nsT-52U63qXyxD2jgTgLYAhJp_9ulUaHfU_bJZEGird-ZFcfTVKuvyyEELrpm9F8Xdy5fN8TpepfTYqPX9b6n0LDhrai-2xRwiwsvsS_kDYirfE1DON0vBzWuvkLjSMeP5saiDyOWjFA88OYkn39tLHhjiWUtQHyKI3co");'>
+</div>
+<div class="flex flex-col flex-1 gap-1">
+<div class="flex justify-between items-start">
+<p class="text-white text-lg font-bold leading-normal line-clamp-1 group-hover:text-primary transition-colors">Pro-Aim Mouse X1</p>
+<button class="text-text-secondary hover:text-red-500 transition-colors sm:hidden">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+<p class="text-text-secondary text-sm font-normal leading-normal">Wireless • RGB • Matte Black</p>
+<p class="text-white font-medium mt-1">$89.99</p>
+</div>
+<div class="flex items-center gap-6 mt-4 sm:mt-0 w-full sm:w-auto justify-between sm:justify-end">
+<div class="flex items-center gap-3 text-white bg-surface-dark rounded-lg p-1 border border-border-dark">
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<input class="text-base font-medium leading-normal w-8 p-0 text-center bg-transparent focus:outline-0 border-none" type="number" value="1"/>
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<button class="text-text-secondary hover:text-red-500 transition-colors hidden sm:block">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="group relative flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-background-dark border border-border-dark hover:border-primary/50 transition-all rounded-xl p-4 shadow-lg">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg w-24 sm:w-20 shrink-0 border border-border-dark" data-alt="Mechanical gaming keyboard with glowing colorful keys" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBYkiDJbgmSHwF-LZWSIrKSZCwPyQwS23CxkwVXD9I2SwpGo7chQ_OVVz2RWPnfo2Ef1jQF8Lx620SE3uOYI7N-cExZGlH1ga5ETylISi4oiBnYpBurGF56UP4GuEhXpjVKBWact4FDxUN9vws4qVdCm-bdZPW_KWLOLB3SiPXj4_U58nDLiHwhj0F162PCGtA65I46FPWI3agMEwsBzu1cgc-JcC1TxG4itnndu9nFjn_1_HGrD2pFfaz25bOMJffgLZvaNYnZUrE");'>
+</div>
+<div class="flex flex-col flex-1 gap-1">
+<div class="flex justify-between items-start">
+<p class="text-white text-lg font-bold leading-normal line-clamp-1 group-hover:text-primary transition-colors">MechBoard 3000</p>
+<button class="text-text-secondary hover:text-red-500 transition-colors sm:hidden">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+<p class="text-text-secondary text-sm font-normal leading-normal">Cherry MX Red • TKL Layout</p>
+<p class="text-white font-medium mt-1">$149.00</p>
+</div>
+<div class="flex items-center gap-6 mt-4 sm:mt-0 w-full sm:w-auto justify-between sm:justify-end">
+<div class="flex items-center gap-3 text-white bg-surface-dark rounded-lg p-1 border border-border-dark">
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<input class="text-base font-medium leading-normal w-8 p-0 text-center bg-transparent focus:outline-0 border-none" type="number" value="1"/>
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<button class="text-text-secondary hover:text-red-500 transition-colors hidden sm:block">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="group relative flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-background-dark border border-border-dark hover:border-primary/50 transition-all rounded-xl p-4 shadow-lg">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg w-24 sm:w-20 shrink-0 border border-border-dark" data-alt="Professional gaming headset resting on a stand" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBI9gwEYz_-Psl_MLXSHtJ0WdbpmSB8cikFBYssX0cCjbcMflEiSCNIqnHyCZDk3lraGidNvl2K75ASecByfKRZwKU2Zbia7tjupV_QWHVz0HtjvRn4_JzVnyOC6L0xRzjP0Dn_BVZkExJux3U3d4UlsBFSQNzmfkPpV9LjFavFHOru1V1T2dwmZMgfCJTCrfbS1Bml-u1vyAU6quL_64MSGM7-nKKdOyHKUqQ9Loaw0E9pbvx8-lyM-W2DKO5iOvA9SeXsiYr8nY0");'>
+</div>
+<div class="flex flex-col flex-1 gap-1">
+<div class="flex justify-between items-start">
+<p class="text-white text-lg font-bold leading-normal line-clamp-1 group-hover:text-primary transition-colors">VoidSurround Headset</p>
+<button class="text-text-secondary hover:text-red-500 transition-colors sm:hidden">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+<p class="text-text-secondary text-sm font-normal leading-normal">7.1 Surround • Noise Canceling</p>
+<p class="text-white font-medium mt-1">$79.99</p>
+</div>
+<div class="flex items-center gap-6 mt-4 sm:mt-0 w-full sm:w-auto justify-between sm:justify-end">
+<div class="flex items-center gap-3 text-white bg-surface-dark rounded-lg p-1 border border-border-dark">
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<input class="text-base font-medium leading-normal w-8 p-0 text-center bg-transparent focus:outline-0 border-none" type="number" value="1"/>
+<button class="text-base font-medium leading-normal flex h-8 w-8 items-center justify-center rounded bg-border-dark hover:bg-primary transition-colors cursor-pointer text-white">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<button class="text-text-secondary hover:text-red-500 transition-colors hidden sm:block">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Recommended Add-ons -->
+<div class="mt-8">
+<h3 class="text-white text-xl font-bold mb-4 uppercase tracking-wide flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">bolt</span> Tactical Upgrades
+                        </h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Addon Card 1 -->
+<div class="flex items-center gap-3 p-3 rounded-lg border border-border-dark bg-surface-dark hover:bg-border-dark/50 transition-colors group cursor-pointer">
+<div class="w-16 h-16 rounded bg-cover bg-center shrink-0 border border-border-dark/50" data-alt="RGB mousepad with glowing edges" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAbBtmd8is6mnUMEVA7LAExBdKDd1b4AlnFJwvJvuqL9uQMJmhvONauhyLQGBZ51_zZ96mFQEAMEO0qV6Rg_EfMPLl49a9f0TjVBSkBqqdcqJV2UVvqThX70pVNvXQeh9BJ-9IRPDRwNNcxWsuOVBrXsBtXzHNjkKhrw0i3TkRcfRCQlIPB96vR2nf055SnRsNIJ-HeaZ10WxvV32gsFHszlJUKk8eEllKS_3lDXHEpCBSl8pP9kO8k2d76pHXRseG4W4a-sBznY4U')"></div>
+<div class="flex flex-col flex-1">
+<p class="text-white font-bold text-sm">Extended RGB Pad</p>
+<p class="text-primary text-xs font-bold">$24.99</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-border-dark flex items-center justify-center text-white group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<!-- Addon Card 2 -->
+<div class="flex items-center gap-3 p-3 rounded-lg border border-border-dark bg-surface-dark hover:bg-border-dark/50 transition-colors group cursor-pointer">
+<div class="w-16 h-16 rounded bg-cover bg-center shrink-0 border border-border-dark/50" data-alt="Blue ethernet cable coiled up" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD3pRMrE_sBHvaLukM1I_59wAErmugUoMWyUjjdiiTkK4BHR4yxb0llWGokWM2O-AYMZ8lAgZeVqpnJZ8LF2dId9lld8nT-BYKEbwsFogaJT0j-3d2vAlqiKN48wf0PnRP-YNKKXwpy3TLj2pq6MtU9nKY1ot2nCrk8MU78Xyw1p_uEjLsKtv_Ym49PQ9eE4a1gd1Xs3Rr1b0q4GJCwTTMK2WZRJH0Yr7ZGkrjgF-yF-tzdUPskaX6esiZB0pmtUq3RwWSxya7R0W8')"></div>
+<div class="flex flex-col flex-1">
+<p class="text-white font-bold text-sm">Cat8 Speed Cable</p>
+<p class="text-primary text-xs font-bold">$12.99</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-border-dark flex items-center justify-center text-white group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Summary -->
+<div class="flex flex-col flex-1 min-w-[320px]">
+<div class="sticky top-24 flex flex-col gap-6">
+<div class="bg-surface-dark border border-border-dark rounded-xl p-6 shadow-2xl relative overflow-hidden">
+<!-- Decorative glow -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<h2 class="text-white text-2xl font-bold uppercase tracking-tight mb-6 relative z-10">Mission Summary</h2>
+<div class="flex flex-col gap-3 pb-6 border-b border-border-dark/50">
+<div class="flex justify-between items-center text-text-secondary">
+<span>Subtotal</span>
+<span class="text-white font-medium">$318.98</span>
+</div>
+<div class="flex justify-between items-center text-text-secondary">
+<span>Shipping</span>
+<span class="text-primary text-sm font-bold bg-primary/10 px-2 py-0.5 rounded">CALCULATED NEXT STEP</span>
+</div>
+<div class="flex justify-between items-center text-text-secondary">
+<span>Tax estimate</span>
+<span class="text-white font-medium">$25.52</span>
+</div>
+</div>
+<div class="py-6 flex justify-between items-end">
+<span class="text-text-secondary text-lg font-medium">Total</span>
+<div class="flex flex-col items-end">
+<span class="text-3xl font-black text-white leading-none tracking-tight">$344.50</span>
+<span class="text-xs text-text-secondary mt-1">USD</span>
+</div>
+</div>
+<!-- Promo Code -->
+<div class="mb-6">
+<label class="text-xs font-bold text-text-secondary uppercase mb-2 block tracking-wider">Discount Code</label>
+<div class="flex gap-2">
+<div class="relative flex-1">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">sell</span>
+</div>
+<input class="w-full bg-background-dark border border-border-dark text-white text-sm rounded-lg focus:ring-primary focus:border-primary block pl-10 p-2.5 placeholder-text-secondary/50 font-mono" placeholder="ENTER_CODE" type="text"/>
+</div>
+<button class="bg-border-dark hover:bg-white hover:text-black text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors border border-border-dark">
+                                        APPLY
+                                    </button>
+</div>
+</div>
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-lg shadow-[0_0_20px_rgba(208,6,249,0.4)] transition-all transform active:scale-[0.98] uppercase tracking-wider flex items-center justify-center gap-2 group">
+                                Proceed to Shipping
+                                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<!-- Trust Badges -->
+<div class="mt-6 flex flex-col gap-3 items-center">
+<div class="flex items-center justify-center gap-1 text-text-secondary text-xs">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>Encrypted &amp; Secure Checkout</span>
+</div>
+<div class="flex gap-4 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+<span class="material-symbols-outlined text-3xl text-white" title="Credit Card">credit_card</span>
+<span class="material-symbols-outlined text-3xl text-white" title="Wallet">account_balance_wallet</span>
+<span class="material-symbols-outlined text-3xl text-white" title="Bank">account_balance</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>

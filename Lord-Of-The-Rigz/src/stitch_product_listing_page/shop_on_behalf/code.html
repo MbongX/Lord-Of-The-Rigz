@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shop on Behalf - Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d006f9",
+                        "background-light": "#f8f5f8",
+                        "background-dark": "#1f0f23",
+                        "surface-dark": "#301835",
+                        "surface-border": "#43214a",
+                        "surface-highlight": "#602f6a"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #201023; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #43214a; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #602f6a; 
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-hidden h-screen flex flex-col">
+<!-- Top Navigation -->
+<header class="flex-none flex items-center justify-between whitespace-nowrap border-b border-solid border-b-gray-200 dark:border-b-[#43214a] bg-white dark:bg-[#201023] px-6 py-3 z-20">
+<div class="flex items-center gap-4 text-slate-900 dark:text-white">
+<div class="size-8 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-3xl">sports_esports</span>
+</div>
+<h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">Admin Portal</h2>
+</div>
+<div class="hidden lg:flex flex-1 justify-center gap-8">
+<div class="flex items-center gap-9">
+<a class="text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Dashboard</a>
+<a class="text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Users</a>
+<a class="text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Orders</a>
+<a class="text-primary text-sm font-bold leading-normal border-b-2 border-primary pb-1" href="#">Shop on Behalf</a>
+<a class="text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Settings</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-primary text-white text-sm font-bold hover:bg-opacity-90 transition-all shadow-[0_0_15px_rgba(208,6,249,0.3)]">
+<span class="truncate">Logout</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 ring-2 ring-primary/50" data-alt="Admin profile picture placeholder" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCXmjXdaoVLPWL6QJjgtsMM4WFoe_u_wrFmpGfvFQa1dxivnl-cTCZzj6JwOTxHxoUFYq3Y1a9v4ZkqzJimeDMtDwmeJiTF5KfZafjom66OsxqUDafWHCMIjf40dpKffj8oupBHvgZrlN4NFNx7c3FgvfrT3n8GZpIg28T4cS3MUU1psFoZUDYTeAqBiBwt4KL-DPkI5PZF5v2-FgoSp1PMK5g9bXz-3LWYiKgfz31WlD1anJgoXxLFrR1bmPZAHWtj-kJzic89ERo");'></div>
+</div>
+</header>
+<!-- Main Layout -->
+<div class="flex flex-1 overflow-hidden">
+<!-- Left Content: User Context & Product Catalog -->
+<main class="flex-1 flex flex-col overflow-y-auto min-w-0 bg-background-light dark:bg-background-dark relative">
+<!-- Sticky Context Bar -->
+<div class="sticky top-0 z-10 bg-white/95 dark:bg-[#201023]/95 backdrop-blur-md border-b border-gray-200 dark:border-[#43214a] px-6 py-4 shadow-sm">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Shop on Behalf</h1>
+<div class="flex items-center gap-2 text-sm text-slate-500 dark:text-[#c28ecc]">
+<span class="material-symbols-outlined text-base">security</span>
+<span>Admin Mode Active</span>
+</div>
+</div>
+<!-- Active Customer Context Card -->
+<div class="flex items-center gap-3 bg-purple-50 dark:bg-[#301835] border border-purple-200 dark:border-[#602f6a] rounded-lg p-2 pr-4 shadow-sm w-full md:w-auto">
+<div class="size-10 rounded-md bg-primary/20 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<span class="text-xs uppercase tracking-wider text-slate-500 dark:text-[#c28ecc] font-semibold">Active Context</span>
+<span class="text-sm font-bold text-slate-900 dark:text-white truncate">Marcus "Phoenix" Reed (ID: #8821)</span>
+</div>
+<button class="ml-auto text-xs font-bold text-primary hover:text-white hover:bg-primary px-3 py-1 rounded transition-colors">
+                            CHANGE
+                        </button>
+</div>
+</div>
+</div>
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto w-full">
+<!-- Filters & Search -->
+<div class="flex flex-col gap-4">
+<!-- Search Row -->
+<div class="flex flex-wrap gap-4 items-center">
+<div class="relative flex-1 min-w-[280px]">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#c28ecc]">
+<span class="material-symbols-outlined">search</span>
+</span>
+<input class="w-full h-12 pl-12 pr-4 bg-white dark:bg-[#301835] border border-gray-200 dark:border-[#602f6a] rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder-slate-400 dark:placeholder-[#c28ecc]/50 transition-all shadow-sm" placeholder="Search products by Name, SKU, or Tag..." type="text"/>
+</div>
+<div class="flex items-center gap-2 bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#602f6a] p-1">
+<button class="p-2 rounded hover:bg-gray-100 dark:hover:bg-[#43214a] text-primary" title="Grid View">
+<span class="material-symbols-outlined">grid_view</span>
+</button>
+<button class="p-2 rounded hover:bg-gray-100 dark:hover:bg-[#43214a] text-slate-400 dark:text-[#c28ecc]" title="List View">
+<span class="material-symbols-outlined">view_list</span>
+</button>
+</div>
+</div>
+<!-- Category Chips -->
+<div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+<button class="px-4 py-1.5 rounded-full bg-primary text-white text-sm font-medium whitespace-nowrap shadow-[0_0_10px_rgba(208,6,249,0.3)]">All Items</button>
+<button class="px-4 py-1.5 rounded-full bg-white dark:bg-[#43214a] border border-gray-200 dark:border-transparent text-slate-700 dark:text-white text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-[#602f6a] transition-colors">GPUs &amp; Components</button>
+<button class="px-4 py-1.5 rounded-full bg-white dark:bg-[#43214a] border border-gray-200 dark:border-transparent text-slate-700 dark:text-white text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-[#602f6a] transition-colors">Peripherals</button>
+<button class="px-4 py-1.5 rounded-full bg-white dark:bg-[#43214a] border border-gray-200 dark:border-transparent text-slate-700 dark:text-white text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-[#602f6a] transition-colors">Consoles</button>
+<button class="px-4 py-1.5 rounded-full bg-white dark:bg-[#43214a] border border-gray-200 dark:border-transparent text-slate-700 dark:text-white text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-[#602f6a] transition-colors">Merch</button>
+<button class="px-4 py-1.5 rounded-full bg-white dark:bg-[#43214a] border border-gray-200 dark:border-transparent text-slate-700 dark:text-white text-sm font-medium whitespace-nowrap hover:bg-gray-50 dark:hover:bg-[#602f6a] transition-colors">Digital Codes</button>
+</div>
+</div>
+<!-- Product Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-20">
+<!-- Product Card 1 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                42 IN STOCK
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Futuristic gaming graphics card with neon lighting" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuArTNbk-5h9CAoCt8apPEsny8qk_kZ0uWZX-ywzfr37m1_RGX941tsXfVyR2gRB262XPBeDO8Ixc8g5O7nBb6BIqkXq3sxnGlYbfjimnuXy8roLa8EiEgWV7fxzxnXUrrDspXsbTK91XvqS5fkrognyslvOoK0TAmdVVlk7sGaZCRDFkz_edP-lVSNvIMU-CgbNv91xX68jvWFby6mAcxc6n3gAf-o_gALsCVQD7Cbq_V1o81VA3ZFoGiwYo6CKToRZTSJR1VZHZYg");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">NVIDIA GeForce RTX 4090 Founder's Edition</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: NV-4090-FE</p>
+<span class="text-lg font-bold text-primary">$1,599.00</span>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                LOW STOCK (3)
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Mechanical gaming keyboard with RGB lighting" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBNQtOgX3BuxEs0wVeJZuhBL34s3vT2LMyTposI3ekMrM_d46EaU76qboTAVzNNSUZ1ZUscCqv_4nu4lhvjh9o39m256s0CfpxQ5RRf1FqmhtvnU25uTDHq53fRII3Iw2cJNbB9CVTQjI-sJdWUzOAtez2sxhUPE86DCGntZRtPMvs3H2rQo2bqOWFZwHAolhNmJ9hxBIJiIvGtXs-iTIGpL0Gj-9uSAe2S2RKUZHT_nzZ6sIo3SJfBsnJg8BswyutZk6I3tQygZdo");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">Razer Huntsman Elite Mechanical Keyboard</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: RZ-HUNTS-EL</p>
+<span class="text-lg font-bold text-primary">$199.99</span>
+</div>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                150+ IN STOCK
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="High performance gaming mouse" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA8diY_J-0zuS3c-2Uqji0KGVMEzc6jbZvz0ncM-_2eZ9N7mtpCnKQjsBeZXFeYjVHicF-cYHSA01HfBTKgmP8uZCtpCtUQgrVXd_DTrhwaIM6rRULSLdII6fQCtN2ksqj1M3udD0l6WqVIYv0l7krGWFMmS1NNKDBCqsWz8TUFz9QzuDy7E7-6CFVsUYsxDpTRRlWTCLChowuB7se9xnWUTtLMjg6PbRcp6jGFaMDOvIqiObfSr97ktg_KtF_VDmBgBJnnU5C3dq8");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">Logitech G Pro X Superlight</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: LG-GPRO-SL</p>
+<span class="text-lg font-bold text-primary">$149.99</span>
+</div>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                BACKORDER
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Next generation gaming console white" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAarhi9LEMR6x6HUTLttdp54WtB9QkATPz2o4DMa7CXD5xTJBiVu-__yWWmM7Zp43bOyOSyt1Iz5KtWkDxeC57T9cpExsLfNTV-79TqghTCAmhq9cs7ewyY4jHS3GlWv07kputypM-gRv63R_744EO_qDMtdA-5ZlY3PWIWW2nXonv5e9EKGQZOTkwKFwXgL30xPTaFBnL9n2LVkcgIh2qMc7CfuvevD5qPVKEl6xo2hWoxY68GkLC_VfHqcMqIR3amZi7SB07CLI0");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">PlayStation 5 Console - Disc Edition</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: PS5-DISC</p>
+<span class="text-lg font-bold text-primary">$499.99</span>
+</div>
+</div>
+</div>
+<!-- Product Card 5 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                8 IN STOCK
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Curved ultrawide gaming monitor displaying nebula" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBzMGq6igpE7XBn9VIXQBNFOtlQ0qqDEHoAh3o0-0eFajxNKV5bdbccXJA9mz3Ei3RockQzpKG1jM6FGsWLrpf5VlI8xW__8TYzvMgl_IcwZSfraOA8q6w_m9nhoYT6i_s68nQ_d2t16D1skrRSbAWsLDszL8EekzXwpEfQCVpD7y1AgbXxC5FV1oY53qSlJwXJmSHlb5ahjGj_Qngfd4juy5W2k2u6BNBP4E-m85398RHfAaUnrkH3LrCSJB_dpLaOFOcKfg9sUhg");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">Alienware 34 Curved OLED Monitor</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: AW-3423DW</p>
+<span class="text-lg font-bold text-primary">$1,199.99</span>
+</div>
+</div>
+</div>
+<!-- Product Card 6 -->
+<div class="group bg-white dark:bg-[#301835] rounded-lg border border-gray-200 dark:border-[#43214a] overflow-hidden hover:border-primary dark:hover:border-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(208,6,249,0.15)] flex flex-col">
+<div class="relative aspect-[4/3] bg-gray-100 dark:bg-[#1f0f23] overflow-hidden">
+<div class="absolute top-2 left-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2 py-1 rounded backdrop-blur-sm">
+                                48 IN STOCK
+                            </div>
+<div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="High fidelity gaming headset on stand" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAUlAwlmJhyBN0S06Q_eABGdcnz8RpZWu6e82HJ6GduteW3Tptn3ZTPZalpqyJ-0sV8cdZeq2wdGdGUpaI0CH_Bs8vcOB9a-TaAc4OSpLz5sa2-zjl6wlhSrXahVQ7U7yhwA-H__koD8UNj6U5EyuZB70jno7wqN63_1YG8L2uOZp2jqLSW6sjEJpEv0bgp8YAi9uyxUScSHimop-TuzEfFs5g4J8wZpQEHi0CBZDlRShuUnzE7aZPyfXNtEZJu76VNO_uyXHuFVz8");'></div>
+<button class="absolute bottom-3 right-3 bg-primary text-white size-10 rounded-full flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#b005d5]">
+<span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+</button>
+</div>
+<div class="p-4 flex flex-col gap-2 flex-1">
+<div class="flex justify-between items-start">
+<h3 class="text-slate-900 dark:text-white font-bold leading-tight line-clamp-2">SteelSeries Arctis Nova Pro</h3>
+</div>
+<div class="flex items-baseline justify-between mt-auto pt-2">
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: SS-ANP-WL</p>
+<span class="text-lg font-bold text-primary">$349.99</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar: Admin Cart -->
+<aside class="w-[400px] flex-none flex flex-col border-l border-gray-200 dark:border-[#43214a] bg-white dark:bg-[#201023] shadow-2xl relative z-20 transition-transform">
+<!-- Cart Header -->
+<div class="p-5 border-b border-gray-200 dark:border-[#43214a] flex items-center justify-between bg-gray-50 dark:bg-[#251329]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">shopping_cart</span>
+<h2 class="text-lg font-bold text-slate-900 dark:text-white">Admin Cart</h2>
+</div>
+<div class="text-xs font-medium px-2 py-1 rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-500/30">
+                    Draft Order #20293
+                </div>
+</div>
+<!-- Cart Context Info -->
+<div class="p-4 bg-primary/5 border-b border-primary/20">
+<div class="flex flex-col gap-1">
+<span class="text-xs font-bold text-primary uppercase tracking-wider">Cart Assigned To</span>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-slate-500 dark:text-[#c28ecc]">person</span>
+<span class="text-sm font-medium text-slate-900 dark:text-white">Marcus "Phoenix" Reed</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-slate-500 dark:text-[#c28ecc]">location_on</span>
+<span class="text-xs text-slate-500 dark:text-[#c28ecc] truncate">124 Gaming Blvd, Tech City, CA 90210</span>
+</div>
+</div>
+</div>
+<!-- Cart Items (Scrollable) -->
+<div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+<!-- Cart Item 1 -->
+<div class="flex gap-3 p-3 rounded-lg bg-gray-50 dark:bg-[#301835] border border-gray-200 dark:border-[#602f6a] relative group">
+<div class="w-16 h-16 rounded bg-gray-200 dark:bg-[#1f0f23] bg-cover bg-center shrink-0" data-alt="NVIDIA GeForce RTX 4090 thumbnail" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBKshESQYGDTk6JuE3nYdtPZeaMFQ2gnG_vkLtgfSZJurtFQjTX24fyCtjlReYzGPwQWNR-Y86A5Og8Q5aZw9CWp9x7wFGRqv-KAbMy3M9eFtEwqEGnBijRctRpph9ZjfG3sij33xmtrfNykDXXbMwKujE-AOWrQqwcfqG6e3I9IvlXrJx0BSNeWvxfp3R3cm45KbCz8wSoAH2YRY2A-9VYP0YtLHYdFat_-qD1JCxKYjC-1F-BtoA9N2duWY1771Rbk4cXhWkkMAM");'></div>
+<div class="flex flex-col flex-1 min-w-0 justify-between">
+<div>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">RTX 4090 Founder's Ed.</h4>
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: NV-4090-FE</p>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex items-center border border-gray-300 dark:border-[#602f6a] rounded bg-white dark:bg-[#201023]">
+<button class="px-2 py-0.5 hover:bg-gray-100 dark:hover:bg-[#43214a] text-slate-500 dark:text-white text-xs">-</button>
+<span class="px-1 text-xs font-medium text-slate-900 dark:text-white">1</span>
+<button class="px-2 py-0.5 hover:bg-gray-100 dark:hover:bg-[#43214a] text-slate-500 dark:text-white text-xs">+</button>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">$1,599.00</span>
+</div>
+</div>
+<button class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-[10px] block">close</span>
+</button>
+</div>
+<!-- Cart Item 2 -->
+<div class="flex gap-3 p-3 rounded-lg bg-gray-50 dark:bg-[#301835] border border-gray-200 dark:border-[#602f6a] relative group">
+<div class="w-16 h-16 rounded bg-gray-200 dark:bg-[#1f0f23] bg-cover bg-center shrink-0" data-alt="Razer Huntsman Elite thumbnail" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuC8e4_qeWL8BotPcoiHj5xXboCWVANvAXm_9zO1dRBJAlRLB2EM0X7OV75QFWDZN3NbYAN8r8XHu9ihxpl7cvDtAmmKbI-nZlko4_hOGT6WEy9cQ3N4gWB_2iz63f1GbKBh-2hdvFaoUkwhSYqrFn9hKoI8mokGLqib1Er2ra1bqoNaDeqo7dUuqIyLqzVOJJPrcFH-cufyUO3QIA27KJf4eJ2mvfmXfkBhHoDD__tfqW2wlppGYCKopGZl4Ej9vLWMj3_lQ5JbAJY");'></div>
+<div class="flex flex-col flex-1 min-w-0 justify-between">
+<div>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">Razer Huntsman Elite</h4>
+<p class="text-xs text-slate-500 dark:text-[#c28ecc]">SKU: RZ-HUNTS-EL</p>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex items-center border border-gray-300 dark:border-[#602f6a] rounded bg-white dark:bg-[#201023]">
+<button class="px-2 py-0.5 hover:bg-gray-100 dark:hover:bg-[#43214a] text-slate-500 dark:text-white text-xs">-</button>
+<span class="px-1 text-xs font-medium text-slate-900 dark:text-white">2</span>
+<button class="px-2 py-0.5 hover:bg-gray-100 dark:hover:bg-[#43214a] text-slate-500 dark:text-white text-xs">+</button>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">$399.98</span>
+</div>
+</div>
+<button class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-[10px] block">close</span>
+</button>
+</div>
+<!-- Admin Override Section -->
+<div class="mt-4 pt-4 border-t border-dashed border-gray-300 dark:border-[#602f6a]">
+<div class="flex items-center justify-between mb-2 cursor-pointer group">
+<span class="text-xs font-bold text-slate-500 dark:text-[#c28ecc] uppercase group-hover:text-primary transition-colors">Admin Overrides</span>
+<span class="material-symbols-outlined text-sm text-slate-500 dark:text-[#c28ecc]">expand_more</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<label class="text-xs text-slate-600 dark:text-gray-300">Discount Injection</label>
+<input class="w-20 text-right px-2 py-1 text-xs bg-white dark:bg-[#201023] border border-gray-300 dark:border-[#602f6a] rounded text-red-500 focus:border-red-500 focus:ring-0" placeholder="-$0.00" type="text"/>
+</div>
+<div class="flex items-center justify-between">
+<label class="text-xs text-slate-600 dark:text-gray-300">Bypass Shipping Fee</label>
+<div class="relative inline-block w-8 mr-2 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 checked:right-0 checked:border-primary" id="toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-gray-300 dark:bg-[#602f6a] cursor-pointer" for="toggle"></label>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<label class="text-xs text-slate-600 dark:text-gray-300">Ignore Stock Limits</label>
+<div class="relative inline-block w-8 mr-2 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 checked:right-0 checked:border-primary" id="stock-toggle" name="stock-toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-gray-300 dark:bg-[#602f6a] cursor-pointer" for="stock-toggle"></label>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer / Totals -->
+<div class="p-5 border-t border-gray-200 dark:border-[#43214a] bg-gray-50 dark:bg-[#251329]">
+<div class="flex justify-between items-center mb-1 text-sm">
+<span class="text-slate-500 dark:text-[#c28ecc]">Subtotal</span>
+<span class="text-slate-900 dark:text-white">$1,998.98</span>
+</div>
+<div class="flex justify-between items-center mb-1 text-sm">
+<span class="text-slate-500 dark:text-[#c28ecc]">Tax (Est.)</span>
+<span class="text-slate-900 dark:text-white">$159.92</span>
+</div>
+<div class="flex justify-between items-center mb-4 text-xl font-bold">
+<span class="text-slate-900 dark:text-white">Total</span>
+<span class="text-primary">$2,158.90</span>
+</div>
+<div class="grid grid-cols-2 gap-3 mb-3">
+<button class="flex items-center justify-center gap-2 py-2.5 rounded-lg border border-primary text-primary hover:bg-primary/10 transition-colors text-sm font-bold">
+<span class="material-symbols-outlined text-sm">save</span>
+                        Save Quote
+                    </button>
+<button class="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition-colors text-sm font-bold">
+<span class="material-symbols-outlined text-sm">terminal</span>
+                        Manual Entry
+                    </button>
+</div>
+<button class="w-full py-3 rounded-lg bg-primary hover:bg-[#b005d5] text-white font-bold shadow-lg shadow-primary/25 transition-all flex items-center justify-center gap-2">
+<span>Place Order</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</aside>
+</div>
+<!-- Mobile view toggle for cart (only visible on small screens - simplified for logic) -->
+<div class="lg:hidden fixed bottom-4 right-4 z-50">
+<button class="size-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute -top-1 -right-1 size-5 bg-red-500 rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-[#201023]">3</span>
+</button>
+</div>
+<style>
+    /* Custom Toggle Switch Styles */
+    .toggle-checkbox:checked {
+        right: 0;
+        border-color: #d006f9;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+        background-color: #d006f9;
+    }
+    </style>
+</body></html>
