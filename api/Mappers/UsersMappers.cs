@@ -1,15 +1,9 @@
 namespace Api.Mappers
 {
-  using System;
-  using System.Collections.Generic;
-  using System.Linq;
-  using System.Threading.Tasks;
   using Api.Dto.Users;
   using Api.Dto.Users.Put;
   using Api.Models;
-  using Api.Services;
-  using Microsoft.Identity.Client;
-    
+
   public static class UsersMappers
   {
     //Get Requests mapper

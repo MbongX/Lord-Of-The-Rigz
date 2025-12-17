@@ -10,8 +10,6 @@ namespace Api.Controllers
   using Api.Mappers;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
-  using Microsoft.Identity.Client;
-  using Microsoft.IdentityModel.Tokens;
 
   [Route("api/shoppingcarts")]
   [ApiController]

@@ -1,27 +1,29 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5059/api'; //.Net URL
+// this will be for regular http endpoints
+//export const apiHttp = axios.create({
+//  baseURL : import.meta.env.VITE_API_BASE_URL_HTTP || 'http://localhost:5059/api',
+//  headers: {
+//    'Content-Type': 'application/json',
+//  },
+//});
 
-const Api = axios.create({
-  baseURL: API_URL,
-  timeout: 5000,
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': '*/*'
-  }
+// This will be for secure HTTPS endpointsa
+//export const apiHTTPS = axios.create({
+//  baseURL : import.meta.env.VITE_API_BASE_URL_HTTPS || 'https://localhost:7130/api',
+//  headers : {
+//    'Content-Type' : 'application/json',
+//  },
+//});
+
+//changing to using one single client
+export const api = axios.create({
+    baseURL : import.meta.env.VITE_API_BASE_URL || 'http:localhost:5059/api',
+    headers : {
+        'Content-Type' : 'application/json',
+    },
 });
 
-//Endpoint for file uploads
-export const productAPI = {
-  getAllProducts: () => Api.get('/products/all'),
-  getProductById: (id) => Api.get(`/products/pid=${id}`),
-  uploadProduct: (formData) =>
-    Api.post('/products/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    }) 
-};
 
-
-export default Api;
+// Default export for backward compatibility
+export default api;

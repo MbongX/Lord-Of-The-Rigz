@@ -4,8 +4,6 @@ namespace Api.Models
   using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
   using System.ComponentModel.DataAnnotations.Schema;
-  using System.Linq;
-  using System.Threading.Tasks;
 
   public class Products
   {
@@ -29,7 +27,7 @@ namespace Api.Models
     public decimal DiscountPercentage { get; set; }
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; }
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+    public DateTime CreatedDateTime { get; set; } = DateTime.Now; // need a lastupdated field :(
     //Navigation Properties
     // Starting off with the category relationship | 
     // since the foreign key linking to the categories entity is already present 

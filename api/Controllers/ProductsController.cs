@@ -1,21 +1,17 @@
+using Api.Dto.Products.Patch;
+using Api.Services.Storage.Interfaces;
+
 namespace Api.Controllers
 {
   using System;
-  using System.Collections.Generic;
-  using System.IO.Pipes;
   using System.Linq;
   using System.Threading.Tasks;
-  using Amazon.S3;
-  using Amazon.S3.Model;
   using Api.Data;
   using Api.Dto.Products.Post;
   using Api.Dto.Products.Put;
   using Api.Mappers;
-  using Api.Models;
-  using BunnyCDN.Net.Storage;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
-  using Microsoft.Identity.Client;
 
   [Route("api/products")]
   [ApiController]
@@ -23,16 +19,17 @@ namespace Api.Controllers
   {
     //private readonly variable to hold the reference to the database context
     private readonly ApplicationDBContext _context;
-    //Inhecting Bunny lib
-    private readonly IAmazonS3 _r2Client;
-    private readonly IConfiguration _config;
+    //Inheriting Bunny lib/Amazon S3
+    //private readonly IAmazonS3 _r2Client;
+    //private readonly IConfiguration _config;
+    private readonly ICloudflareR2Services _r2StorageServices;
     
     // ctor with dependency injection for the database context
-    public ProductsController(ApplicationDBContext context, IAmazonS3 r2Client, IConfiguration config)
+    public ProductsController(ApplicationDBContext context, ICloudflareR2Services r2StorageServices)
     {
       _context = context;
-      _r2Client = r2Client;
-      _config = config;
+      _r2StorageServices = r2StorageServices;
+      //_config = config;
       //var categories = _context.Categories;
     }
 
@@ -98,7 +95,7 @@ namespace Api.Controllers
       {
         return NotFound($"No Products found under Supplirt : {supplierID}!");
       }
-      else 
+      else
       {
         return Ok(productsBySupplier);
       }
@@ -110,8 +107,12 @@ namespace Api.Controllers
     public async Task<IActionResult> RegisterProduct([FromForm] 
     ProductRegistrationDto productDto, IFormFile productImage)
     {
-      var bucketName = _config["CloudFlareR2:BucketName"];
-      var publicUrl = _config["CloudFlareR2:PublicBucketUrl"];
+      /*
+       * bucketName was only used in the PutObjectRequest → now handled inside R2StorageService.
+       * publicUrl was only used to build the final image URL → now returned directly from _storageService.UploadAsync().
+       */
+      // var bucketName = _config["CloudFlareR2:BucketName"];
+      // var publicUrl = _config["CloudFlareR2:PublicBucketUrl"];
 
       //checking if Product Already Exists
       bool productExists = await _context.Products
@@ -156,7 +157,7 @@ namespace Api.Controllers
           "Product price value is needed to add new Product into the catalog."
         });
       }
-      else if (productDto.SupplierID == null || productDto.SupplierID == 0)
+      else if (productDto.SupplierID is null or 0)
       {
         return Conflict(new
         {
@@ -164,7 +165,7 @@ namespace Api.Controllers
           "Product Supplier is needed to add a new Product into the catalog."
         });
       }
-      else if (productDto.CategoryID == null || productDto.CategoryID == 0)
+      else if (productDto.CategoryID is null or 0)
       {
         return Conflict(new
         {
@@ -178,42 +179,54 @@ namespace Api.Controllers
       {
         return BadRequest("Product image file is required!");
       }
-
-      //let's upload the image to our cloud storage/Pull Zone
-
-
-
-      var fileName = $"{Guid.NewGuid()}_{productImage.FileName}";
-
-      using var stream = productImage.OpenReadStream();
-
-      var uploadRequest = new PutObjectRequest
+      // Checking MIME Type
+      else if (!productImage.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
       {
-        BucketName = bucketName,
-        Key = fileName,
-        InputStream = stream,
-        ContentType = productImage.ContentType,
-        AutoCloseStream = true,
-        DisablePayloadSigning = true
-      };
-
-      await _r2Client.PutObjectAsync(uploadRequest);
-
-      //else proceed with registering new product in the inventory/catalogue && SAve product Image with CDN URL
-      var productRegistrationModel = productDto.ToProductRegistrationDto();
-      //Attaching CDN Url to entity
-      //manuaully adding image url from our cdn provide
-      productRegistrationModel.ProductImage = $"{publicUrl}/{fileName}";
-      productRegistrationModel.CreatedDateTime = DateTime.Now;
-      //Products
-
-      await _context.Products.AddAsync(productRegistrationModel);
-      await _context.SaveChangesAsync();
-
-      return CreatedAtAction(nameof(GetProductByID),
-      new {product_id = productRegistrationModel.ProductID}, 
-      productRegistrationModel.ToProductDto());
+        return BadRequest("Only image uploads are allowed!");
       }
+
+      try
+      {
+        //open stream
+
+        //let's upload the image to our cloud storage/Pull Zone
+        await using var stream = productImage.OpenReadStream();
+        // Generate unique key: products/{productId}/{timestamp}_{filename}
+        // Note: productId doesn't exist yet, so I'll guid or timestamp
+        var safeFileName = Path.GetFileName(productImage.FileName);
+        var objectKey = $"products/{Guid.NewGuid()}_{safeFileName}";
+
+        //upload to R2 via ICloudflareR2Services
+        var imageUrl = await _r2StorageServices.UploadAsync(
+          stream,
+          productImage.ContentType,
+          objectKey
+        );
+
+        //Proceed with registering new product in the inventory/catalogue && Save product Image with CDN URL
+        var productRegistrationModel = productDto.ToProductRegistrationDto();
+        //Attaching CDN Url to entity
+        //manuaully adding image url from our cdn provide
+        productRegistrationModel.ProductImage = imageUrl; //using returned
+        productRegistrationModel.CreatedDateTime = DateTime.Now;
+
+        //Products
+        await _context.Products.AddAsync(productRegistrationModel);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetProductByID),
+          new {product_id = productRegistrationModel.ProductID},
+          productRegistrationModel.ToProductDto());
+      }
+      catch (Exception ex)
+      {
+        // Note to future optimizations
+        // Log the error if logging is set up
+        // _logger.LogError($"Image upload failed: {ex.Message}");
+        return StatusCode(500, new {message = "Image upload failed.", error = ex.Message});
+      }
+    }
+
     // PUT Endpoints - Updating endpoints
     [HttpPut("productId={productId}")]
     public  async Task<IActionResult> UpdateProductByID([FromRoute] int productId, 
@@ -248,7 +261,7 @@ namespace Api.Controllers
       {
         return Conflict(new { message = "Product price cannot be updated to a null value or a value less than 1!" });
       }
-      else if (updateDto.SupplierID == null || updateDto.SupplierID == 0)
+      else if (updateDto.SupplierID is null or 0)
       {
         return Conflict(new { message = "Product cannot be updated with a non existant Supplier, or a supplier ID of 0!" });
       }
@@ -256,7 +269,7 @@ namespace Api.Controllers
       {
         return BadRequest("Invalid supplier provided!");
       }
-      else if (updateDto.CategoryID == null || updateDto.CategoryID == 0)
+      else if (updateDto.CategoryID is null or 0)
       {
         return Conflict(new { message = "Product connot be updated with a non existant Category, or a category ID of 0!" });
       }
@@ -273,7 +286,7 @@ namespace Api.Controllers
       product.CategoryID = (int)updateDto.CategoryID;
       product.SupplierID = (int)updateDto.SupplierID;
       product.ProductName = updateDto.ProductName;
-      product.ProductImage = updateDto.ProductImage;
+      //product.ProductImage = updateDto.ProductImage;
       product.ProductDescription = updateDto.ProductDescription;
       product.Price = updateDto.Price;
       product.DiscountPercentage = updateDto.DiscountPercentage;
@@ -300,6 +313,75 @@ namespace Api.Controllers
       await _context.SaveChangesAsync();   
 
       return NoContent();
-    } 
+    }
+
+    //Patch Endpoint
+    [HttpPatch("productImage")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UpdateProductImage([FromForm] ProductImageUpdateDto imageUpdateDto, IFormFile productImage)
+    {
+
+      //validations
+      //is url id == form id ?
+      //if (productId != imageUpdateDto.ProductId)
+      //{
+      //  return BadRequest("Invalid Request!");
+      //}
+
+
+      //check if product ID exists
+      bool prodIdExists = await _context.Products
+        .AnyAsync(x => x.ProductID == imageUpdateDto.ProductId);
+
+      switch (prodIdExists)
+      {
+        case false:
+          return BadRequest("Invalid product provided!");
+        case true when (productImage == null || productImage.Length == 0):
+          return BadRequest("Image file is required!");
+        case true when (productImage != null || productImage.Length != 0) &&
+                       (!productImage.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)):
+          return BadRequest("Only image files are allowed!");
+      }
+
+      //else get product to update
+      var productToUpdate = await _context.Products.FirstOrDefaultAsync(p => p.ProductID == imageUpdateDto.ProductId);
+
+      //delete old image first
+      if (!string.IsNullOrWhiteSpace(productToUpdate.ProductImage))
+      {
+        var oldObjectKey = _r2StorageServices.ExtractObjectKeyFromUrl(productToUpdate.ProductImage);
+
+        //deleting old image from storage
+        if (!string.IsNullOrWhiteSpace(oldObjectKey))
+        {
+          await _r2StorageServices.DeleteAsynce(oldObjectKey);
+        }
+      }
+
+      //upload new image
+      await using var stream = productImage.OpenReadStream();
+      var safeFileName = Path.GetFileName(productImage.FileName);
+      var objectKey = $"products/{Guid.NewGuid()}_{safeFileName}";
+
+      //obtain new url for uploaded Image
+      var imageUrl = await _r2StorageServices.UploadAsync (
+        stream,
+        productImage.ContentType,
+        objectKey
+      );
+
+      //Mapping using mappers
+      var productImageToUpdate = imageUpdateDto.ToProductImageUpdateDto();
+      //assign new url for uploaded image
+      productImageToUpdate.ProductImage = imageUrl;
+
+      // Update existing product
+      productToUpdate.ProductImage = productImageToUpdate.ProductImage;
+      await _context.SaveChangesAsync();
+
+      //return updated product
+      return Ok(productToUpdate.ToProductDto());
+    }
   }
 }

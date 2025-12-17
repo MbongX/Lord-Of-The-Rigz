@@ -1,13 +1,7 @@
 namespace Api.Dto.Users
 {
   using System;
-  using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
-  using System.ComponentModel.DataAnnotations.Schema;
-  using System.Diagnostics.Metrics;
-  using System.Linq;
-  using System.Threading.Tasks;
-  using static System.Runtime.InteropServices.JavaScript.JSType;
 
   public class UserRegistrationDto
   {

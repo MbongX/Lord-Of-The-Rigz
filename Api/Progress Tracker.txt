@@ -43,3 +43,6 @@ Wednesday 10 Dedc 2025
 Thursday 11 Dec 2025
 link to UI design (minimal)
 https://lord-of-the-rigz.design.webflow.com/?mode=edit&workflow=canvas
+
+link to mock UI
+https://stitch.withgoogle.com/projects/2893871458917552411?pli=1
