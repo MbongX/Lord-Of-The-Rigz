@@ -1,4 +1,7 @@
+import { useCartContext } from '../../context/CartContext';
+import './ProductCard.css';
 
+/* dummy implementation for testing prodImage
 function ProductCard() {
   return(
       <>
@@ -10,5 +13,77 @@ function ProductCard() {
       </>
     );
 }
+*/
+
+const ProductCard = ({ product }) => {
+  const { addToCart } = useCartContext(); // pending implementation
+  const {
+    ProductID,
+    ProductName,
+    ProductDesciption,
+    Price,
+    ProductImage,
+    ProdcutCategory,
+    Quantity
+  } = product;
+
+  const formattedPrice = Price != null
+  ? Price.toLocaleString('en-ZA', {
+    style: 'currency'
+  })
+  : 'N/A';
+
+  const handleAddToCart = () => {
+    addToCart({
+        ProductID,
+        ProductName,
+        ProductImage,
+        ProductDesciption,
+        Price,
+        Quantity: 1
+    });
+  };
+
+  //return
+  return (
+    <div className = "product-card shadow-sm border">
+      <div className = "product-card-image-wrapper">
+        {ProductImage ? (
+          <img src = {ProductImage} alt = {ProductName} className = "product-card-image" />
+        ) : (
+          <div className = "product-card-image-placeholder flex-center text-muted">
+            No Image
+          </div>  
+        )}
+      </div>
+
+      <div className = "product-card-body">
+        <h3 className = "product-card-title">{ProductName}</h3>
+
+        {ProdcutCategory && (
+            <p className = "product-card-category text-sm text-muted">
+                {ProdcutCategory}
+            </p>
+        )}
+        {ProductDesciption && (
+            <p className = "product-card-description text-sm">
+                {ProductDesciption.length > 100
+                  ?  `${ProductDesciption.slice(0, 100)}...`
+                  :  ProductDesciption}
+            </p>
+        )}
+
+        <div className = "product-card-footer">
+          <span className = "product-card-price">
+            {formattedPrice}
+          </span>
+          <button className = "btn btn-primary btn-sm" onClick = {handleAddToCart}>
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default ProductCard;

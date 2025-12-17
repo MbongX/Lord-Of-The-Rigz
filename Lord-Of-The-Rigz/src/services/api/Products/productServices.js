@@ -1,4 +1,4 @@
-import api from 'api';
+import api from "../../api.js";
 // This will be a collection of functions that handle all communications between my React app and Products endpoints from .Net backend => I can think of it as a translator between my React components and API
 
 /*
@@ -31,6 +31,7 @@ export const productServices = { //think of it as a class
       return response.data
   },
 
+  // Posts
   registerNewProduct: async (productData, imageFile) => {
     const formData = new FormData()
     formData.append(
@@ -42,6 +43,8 @@ export const productServices = { //think of it as a class
     {
       formData.append('ProductImage', imageFile)
     }
+
+    //Posts 
     //making the request to the endpoint with the necessary data
     const response = await api.post('/products/register', formData, {
         headers: {'Content-Type': 'multipart/form-data'},
@@ -50,11 +53,13 @@ export const productServices = { //think of it as a class
     return response.data;
   },
 
+  // Puts
   updateProduct: async (pid, productData) => {
       const response = await api.put('/products/productId=${pid}', productData);
       return response.data;
   },
-
+  
+  //Patchs
   updateProductImage: async (pid, imageFile) => {
     const formData = new FormData();
 
@@ -75,9 +80,12 @@ export const productServices = { //think of it as a class
     return response.data;
   },
 
+  //Deletes
   //deleting endpoint
   deleteProductByID: async (pid) => {
       const response = await api.delete(`products/pid=${pid}`);
       return response.data;
   },
 };
+
+export default productServices;

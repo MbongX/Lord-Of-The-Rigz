@@ -14,19 +14,19 @@ export const useProductContext = () => {
 export const ProductProvider = ({children}) => {
   const [products,setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [err, setErr] = useState(null);
 
   const getAllProducts = useCallback(async () => {
       try
       {
         setLoading(true);
-        setError(null);
+        setErr(null);
         const data = await productServices.getAllProducts()
         setProducts(data);
       }
       catch (err)
       {
-        setError(err.message || 'Failed to fetch products');
+        setErr(err.message || 'Failed to fetch products');
         console.error('Error fetching products: ', err);
       }
       finally
@@ -34,5 +34,95 @@ export const ProductProvider = ({children}) => {
         setLoading(false);
       }
   }, []);
+ 
+  const getProductById = useCallback(async (id) => {
+    try 
+    {
+      setLoading(true);
+      setErr(null);
 
+      const data = await productServices.getProductById(id);
+      return data;
+    }
+    catch (err) 
+    {
+      setErr(err.message || 'Failed to fetch product');
+      console.error('Error fetching product: ', err);
+      return null;
+    }
+    finally
+    {
+      setLoading(false);
+    }
+  }, []);
+
+  const registerProduct = useCallback(async (productData) => {
+    try 
+    {
+      setErr(false);
+      //setLoading(true) => No need since we are registering a new product
+
+      const data = await productServices.registerProduct(productData);
+      setProducts([...products, data]);
+      return data;
+    }
+    catch (err)
+    {
+      setErr(err.message || 'Failed to register new product');
+      console.error('Error creating product : ', err);
+      return null;
+    }
+  }, [products]);
+
+  const updateProduct = useCallback(async (id, productData) => {
+    try
+    {
+      setErr(null);
+
+      const data = await productServices.updateProduct(id, productData);
+      setProducts(products.map(p => p.ProductID === id ? data : p));
+      return data;
+    }
+    catch (err)
+    {
+      setErr(err.message || 'Failed to update product');
+      console.error('Error updating product : ', err);
+      return null;
+    }
+  }, [products]);
+
+  //patch endpoint missing ??
+
+  const deleteProduct = useCallback(async (id) => {
+    try
+    {
+    setErr(null);
+    await productServices.deleteProduct(id);
+    setProducts(products.filter(p => p.ProductID !== id));
+    return true;
+    }
+    catch (err)
+    {
+      setErr(err.message || 'Failed to delete product');
+      console.error('Error deleting product : ', err);
+      return false;
+    }
+  }, [products])
+
+  const value = {
+    products,
+    loading,
+    err,
+    getAllProducts,
+    getProductById,
+    registerProduct,
+    updateProduct,
+    deleteProduct,
+  };
+
+  return (
+    <ProductContext.Provider value={value}>
+      {children}
+    </ProductContext.Provider>
+  );
 };
