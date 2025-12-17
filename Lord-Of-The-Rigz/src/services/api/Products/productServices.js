@@ -66,7 +66,7 @@ export const productServices = { //think of it as a class
     //Add DTO to Form as JSON BLob
     formData.append(
         'imageUpdateDto',
-        new Blob([JSON.stringify({ProductID: pid})], {type: 'application/json'})
+        new Blob([JSON.stringify({productID: pid})], {type: 'application/json'})
     );
 
     // Add image file to form

@@ -17,13 +17,13 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = useCallback((product) => {
     setCart(prevCart => {
-      const exisitingItem = prevCart.find(item => item.ProductID === product.ProductID);
+      const exisitingItem = prevCart.find(item => item.productID === product.productID);
 
       if (exisitingItem) 
       {
       //if prod exists in cart => increase quantity
       return prevCart.map(item => 
-        item.ProductID === product.ProductID
+        item.productID === product.productID
         ? { ...item, quantity: item.quantity + (product.quantity || 1) }
         : item
         )
@@ -37,7 +37,7 @@ export const CartProvider = ({ children }) => {
   }, []);
 
   const removeFromCart = useCallback((ProductID) => {
-    setCart(prevCart => prevCart.filter(item => item.ProductID !== ProductID))
+    setCart(prevCart => prevCart.filter(item => item.productID !== ProductID))
   }, []);
 
   const updateQuantity = useCallback((ProductID, quantity)  => {
@@ -49,7 +49,7 @@ export const CartProvider = ({ children }) => {
     {
       setCart(prevCart => 
         prevCart.map(item =>
-          item.ProductID === ProductID
+          item.productID === ProductID
             ? { ...item, quantity }
             : item
         )

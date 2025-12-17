@@ -9,7 +9,7 @@ const Products = () => {
 
     useEffect( () => {
         getAllProducts()
-    }, []);
+    }, [getAllProducts]);
 
     if (loading) 
     {
@@ -29,11 +29,11 @@ const Products = () => {
       ); 
     }
 
-    if (!products || products.length === 0) 
+    if (!Array.isArray(products) || products.length === 0)
     {
       return (
         <div className = "product-empty text-center">
-          <div className = "text-muted">No producrs available.</div>
+          <div className = "text-muted">No products available.</div>
         </div> //remove inline style
       );
     }
@@ -43,7 +43,7 @@ const Products = () => {
           <h2>Our Products</h2>
           <div className = "products-grid">
             {products.map(product => (
-                <ProductCard key = {product.ProductID} product={product} />
+                <ProductCard key = {product.productID} product={product} />
             ))}
           </div>
         </div>

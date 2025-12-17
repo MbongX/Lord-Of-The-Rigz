@@ -17,25 +17,21 @@ export const ProductProvider = ({children}) => {
   const [err, setErr] = useState(null);
 
   const getAllProducts = useCallback(async () => {
-      try
-      {
-        setLoading(true);
-        setErr(null);
-        const data = await productServices.getAllProducts()
-        setProducts(data);
-      }
-      catch (err)
-      {
-        setErr(err.message || 'Failed to fetch products');
-        console.error('Error fetching products: ', err);
-      }
-      finally
-      {
-        setLoading(false);
-      }
+    try {
+      setLoading(true);
+      setErr(null);
+      const data = await productServices.getAllProducts();
+      console.log('getAllProducts result:', data);
+      setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
+    } catch (err) {
+      setErr(err.message || 'Failed to fetch products');
+      console.error('Error fetching products: ', err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
  
-  const getProductById = useCallback(async (id) => {
+  const getProductsById = useCallback(async (id) => {
     try 
     {
       setLoading(true);
@@ -56,7 +52,7 @@ export const ProductProvider = ({children}) => {
     }
   }, []);
 
-  const registerProduct = useCallback(async (productData) => {
+  const registerNewProduct = useCallback(async (productData) => {
     try 
     {
       setErr(false);
@@ -80,7 +76,7 @@ export const ProductProvider = ({children}) => {
       setErr(null);
 
       const data = await productServices.updateProduct(id, productData);
-      setProducts(products.map(p => p.ProductID === id ? data : p));
+      setProducts(products.map(p => p.productID === id ? data : p));
       return data;
     }
     catch (err)
@@ -93,12 +89,12 @@ export const ProductProvider = ({children}) => {
 
   //patch endpoint missing ??
 
-  const deleteProduct = useCallback(async (id) => {
+  const deleteProductByID = useCallback(async (id) => {
     try
     {
     setErr(null);
     await productServices.deleteProduct(id);
-    setProducts(products.filter(p => p.ProductID !== id));
+    setProducts(products.filter(p => p.productID !== id));
     return true;
     }
     catch (err)
@@ -114,10 +110,10 @@ export const ProductProvider = ({children}) => {
     loading,
     err,
     getAllProducts,
-    getProductById,
-    registerProduct,
+    getProductById: getProductsById,
+    registerProduct: registerNewProduct,
     updateProduct,
-    deleteProduct,
+    deleteProduct: deleteProductByID,
   };
 
   return (
