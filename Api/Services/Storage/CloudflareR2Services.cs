@@ -1,72 +1,98 @@
-﻿using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using Amazon.S3;
+﻿using Amazon.S3;
 using Amazon.S3.Model;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using Api.Options;
+using Api.Services.Storage.Interfaces;
 
 namespace Api.Services.Storage
 {
-  public class CloudflareR2Services
+  public class CloudflareR2Services:ICloudflareR2Services
   {
     private readonly IAmazonS3 _s3;
+    private readonly R2Options _options;
     private readonly string _bucket;
     private readonly string? _accountId;
     private readonly string? _publicBucketUrl;
 
-    public CloudflareR2Services(IAmazonS3 s3, IConfiguration config)
+    public CloudflareR2Services(IOptions<R2Options> options)
     {
-      _s3 = s3 ?? throw new ArgumentNullException(nameof(s3));
-      _bucket = config["CloudFlareR2:BucketName"] 
-                ?? throw new InvalidOperationException("CloudFlareR2:BucketName is not configured.");
-      _accountId = config["CloudFlareR2:AccountId"];
-      _publicBucketUrl = config["CloudFlareR2:PublicBucketUrl"];
-    }
+      // Extract the actual R2Options object
+      _options = options.Value;
 
-    // Uploads an image and returns the object key (not a full URL).
-    public async Task<string> UploadImageAsync(IFormFile image, CancellationToken cancellationToken = default)
-    {
-      if (image == null) throw new ArgumentNullException(nameof(image));
-      var extension = Path.GetExtension(image.FileName);
-      var key = $"images/{Guid.NewGuid()}{extension}";
-
-      using var stream = image.OpenReadStream();
-
-      var put = new PutObjectRequest
+      var config = new AmazonS3Config
       {
-        BucketName = _bucket,
-        Key = key,
-        InputStream = stream,
-        ContentType = image.ContentType,
-        AutoCloseStream = true
-        // NOTE: Do not disable payload signing here. Let the client sign requests.
+        ServiceURL = _options.ServiceUrl,
+        ForcePathStyle = true,
+        //SignatureVersion = "v4" or use AWSConfigS3.UseSignatureVersion4 = true ->
+        //At the top of your R2StorageService.cs file, or in a static constructor
+        // Modern AWS SDK defaults to SigV4, so no need to set it explicitly
+        // AWSConfigsS3.UseSignatureVersion4 = true;  // Optional, but already default
       };
 
-      await _s3.PutObjectAsync(put, cancellationToken).ConfigureAwait(false);
-
-      return key;
+      _s3 = new AmazonS3Client(
+        _options.AccessKeyId,
+        _options.SecretAccessKey,
+        config
+      );
     }
 
-    // Returns a public URL for the uploaded object. Uses configured PublicBucketUrl if provided,
-    // otherwise builds the standard account-based R2 URL: https://{accountId}.r2.cloudflarestorage.com/{bucket}/{key}
-    public string GetPublicUrl(string key)
+    public async Task<string> UploadAsync(Stream stream, string contentType, string fileName, CancellationToken ct = default)
     {
-      if (string.IsNullOrWhiteSpace(key)) throw new ArgumentNullException(nameof(key));
+      var objectKey = fileName;
 
-      if (!string.IsNullOrWhiteSpace(_publicBucketUrl))
+      var request = new PutObjectRequest
       {
-        return $"{_publicBucketUrl.TrimEnd('/')}/{key}";
+        BucketName = _options.BucketName,
+        Key = objectKey,
+        InputStream = stream,
+        ContentType = contentType,
+        DisablePayloadSigning = true
+      };
+
+      var response = await _s3.PutObjectAsync(request, ct);
+      //this return an intern url
+      //var url = $"{_options.ServiceUrl}/{_options.BucketName}/{objectKey}";
+
+      //the below will return a public R2 URL instead of Internal S3 endpoint
+      var publicUrl = $"https://pub-{_options.PublicHash}.r2.dev/{objectKey}";
+      return publicUrl;
+    }
+
+    public async Task DeleteAsynce(string inputKey, CancellationToken ct = default)
+    {
+      var request = new DeleteObjectRequest
+      {
+        BucketName = _options.BucketName,
+        Key = inputKey
+      };
+
+      await _s3.DeleteObjectAsync(request, ct);
+    }
+
+    //Patch helper method for getting ObjectKey from Url
+    public string? ExtractObjectKeyFromUrl(string imageUrl)
+    {
+      if (string.IsNullOrWhiteSpace(imageUrl))
+      {
+        return null;
       }
 
-      if (!string.IsNullOrWhiteSpace(_accountId))
+      try
       {
-        return $"https://{_accountId}.r2.cloudflarestorage.com/{_bucket}/{key}";
-      }
+        var uri = new Uri(imageUrl);
+        var path = uri.AbsolutePath.TrimStart('/');
+        // path is "<bucket>/products/abc.jpg"
+        // Remove "<bucket>/" to get "products/abc.jpg"
+        var bucketPrefix = _options.BucketName + "/";
+        if (path.StartsWith(bucketPrefix, StringComparison.OrdinalIgnoreCase))
+          return path.Substring(bucketPrefix.Length);
 
-      // Fallback if account id isn't configured (less preferred)
-      return $"https://r2.cloudflarestorage.com/{_bucket}/{key}";
+        return path; // fallback
+      }
+      catch
+      {
+        return null;
+      }
     }
   }
 }

@@ -1,6 +1,5 @@
 ﻿namespace Api.Mappers
 {
-  using System.Runtime.CompilerServices;
   using api.Dto.WalletAccounts.Get;
   using Api.Dto.WalletAccounts.Post;
   using Api.Dto.WalletAccounts.Put;

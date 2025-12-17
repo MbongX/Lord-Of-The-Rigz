@@ -1,10 +1,6 @@
 namespace Api.Mappers
 {
   using System;
-  using System.Collections.Generic;
-  using System.Linq;
-  using System.Threading.Tasks;   
-  using Api.Dto.Categories.Post;
   using Api.Dto.ShoppingCarts;
   using Api.Dto.ShoppingCarts.Post;
   using Api.Dto.ShoppingCarts.Put;

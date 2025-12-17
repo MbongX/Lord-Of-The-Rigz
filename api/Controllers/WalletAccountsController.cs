@@ -2,7 +2,6 @@ namespace Api.Controllers
 {
   using System;
   using System.Linq;
-  using System.Security.Cryptography;
   using System.Threading.Tasks;
   using Api.Data;
   using Api.Dto.WalletAccounts.Post;

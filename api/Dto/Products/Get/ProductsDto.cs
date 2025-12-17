@@ -1,9 +1,7 @@
 namespace Api.Dto.Products
 {
   using System;
-  using System.Collections.Generic;
-  using System.Linq;
-  using System.Threading.Tasks;
+
   public class ProductsDto
   {  
     public int ProductID { get; set; }    
