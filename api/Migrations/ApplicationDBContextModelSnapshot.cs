@@ -167,7 +167,7 @@ namespace api.Migrations
                     b.Property<string>("CartStatus")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime?>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("ProductID")

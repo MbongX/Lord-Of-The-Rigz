@@ -302,17 +302,17 @@ namespace Api.Controllers
     [HttpDelete("pid={product_id}")]
     public async Task<IActionResult> DeleteProductByID([FromRoute] int product_id)
     {
-      var product = await _context.Products.FirstOrDefaultAsync(x => x.ProductID == product_id);
+      var productToDelte = await _context.Products.FirstOrDefaultAsync(x => x.ProductID == product_id);
 
-      if (product == null)
+      if (productToDelte == null)
       {
         return NotFound();        
       }
 
-      _context.Products.Remove(product);
+      _context.Products.Remove(productToDelte);
       await _context.SaveChangesAsync();   
 
-      return NoContent();
+      return Ok("Product removed successfully");
     }
 
     //Patch Endpoint
