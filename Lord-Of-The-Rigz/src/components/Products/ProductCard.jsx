@@ -32,7 +32,7 @@ const ProductCard = ({ product }) => {
     };
 
     return (
-        <div className="product-card shadow-sm border">
+        <div className="product-card">
             <div className="product-card-image-wrapper">
                 {productImage ? (
                     <img
@@ -69,7 +69,7 @@ const ProductCard = ({ product }) => {
             {formattedPrice}
           </span>
                     <button
-                        className="btn btn-primary btn-sm"
+                        className="btn"
                         onClick={handleAddToCart}
                     >
                         Add to Cart

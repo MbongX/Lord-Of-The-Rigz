@@ -1,5 +1,4 @@
-using Api.Dto.Products.Patch;
-using Api.Services.Storage.Interfaces;
+
 
 namespace Api.Controllers
 {
@@ -9,7 +8,9 @@ namespace Api.Controllers
   using Api.Data;
   using Api.Dto.Products.Post;
   using Api.Dto.Products.Put;
+  using Api.Dto.Products.Patch;
   using Api.Mappers;
+  using Api.Services.Storage.Interfaces;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
 
@@ -71,7 +72,7 @@ namespace Api.Controllers
         .ToListAsync();
 
       //Checking if we have data
-      if (productsByCategory == null || !productsByCategory.Any())
+      if (productsByCategory == null || productsByCategory.Count == 0)
       {
         return NotFound($"No products found for Category ID : {catId}");
       }
