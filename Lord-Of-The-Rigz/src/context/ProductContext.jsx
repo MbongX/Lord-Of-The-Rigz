@@ -1,5 +1,5 @@
 import {createContext,useContext,useState,useCallback} from "react";
-import productServices from "../services/api/Products/productServices.js";
+import productServices from "../services/Api/Products/productServices.js";
 
 const ProductContext = createContext();
 

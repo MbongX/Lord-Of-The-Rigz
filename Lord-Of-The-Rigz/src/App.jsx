@@ -7,6 +7,7 @@ import StorefrontPage from './pages/StorefrontPage'
 import AdminPage from './pages/Admin/AdminPage.jsx'
 import Products from "./components/Products/Products.jsx";
 import './App.css'
+import RegisterProduct from "./pages/Admin/InventoryManagement/RegisterProduct.jsx";
 
 function AppLayout() {
     const location = useLocation();
@@ -24,6 +25,7 @@ function AppLayout() {
                     <Route path="/" element={<StorefrontPage />} />
                     <Route path="/admin/*" element={<AdminPage />} />
                     <Route path="/Products" element={<Products />} />
+                    <Route path='/admin/AddProducts' element={<RegisterProduct />} />
                 </Routes>
             </main>
 

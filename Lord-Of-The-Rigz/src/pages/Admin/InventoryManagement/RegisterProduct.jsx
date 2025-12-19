@@ -1,10 +1,11 @@
 import React, {useState} from 'react';
-import productServices from "../services/api/Products/productServices.js";
+import "./RegisterProduct.css";
 import {useProductContext} from "../../../context/ProductContext.jsx";
 
-const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
+
 
 const RegisterProduct = () => {
+    const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
     const [form, setForm] = useState({
         ProductName: "",
         Category: "",
@@ -12,9 +13,14 @@ const RegisterProduct = () => {
         Description: "",
         Quantity: "",
         Price: "",
-        isActive: false,
+        isActive: true,
         Image: null,
     });
+
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        setForm({ ...form, Image:file});
+    };
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -45,77 +51,111 @@ const RegisterProduct = () => {
             <h2>Register Product</h2>
 
             {'//Form'}
-            <form onSubmit={handleSubmit} className="register-product-form">
-                {' Product Name '}
+            <form onSubmit={handleSubmit} className="product-form">
+
                 <label>
-                    Product name
+                    Product Name
                     <input
                         type="text"
                         name="ProductName"
-                        value={form.name}
+                        value={form.ProductName}
                         onChange={handleChange}
                         required
                     />
+
                 </label>
-                {'Product Category -> this will be fetched from the db as id\'s and display through using arrays and a dropdown' }
+                <br/>
                 <label>
                     Category Name
                      <input
                         type="text"
                         name="CategoryID"
                         value={form.name}
-                        onchange={handleChange}
+                        onChange={handleChange}
                         required
                      />
                 </label>
-
+                     <br/>
                 <label>
                     Supplier Name
                     <input
                       type="text"
                       name="SupplierID"
-                      value={form.name}
+                      value={form.Supplier}
                       onChange={handleChange}
                       required
                     />
                 </label>
-
+                    <br/>
                 <label>
                     Product Image
                     <input
                       type="file"
+                      accept="image/*"
                       name="ProductImage"
-                      onChange={handleChange}
+                      onChange={handleImageUpload}
                       required
                     />
                 </label>
-
+                {form.Image && (
+                    <img
+                       src={URL.createObjectURL(form.Image)}
+                       alt="preview"
+                       className="preview-image"
+                    />
+                )}
+                    <br/>
                 <label>
                     Product Description
                     <input
                       type="text"
                       name="ProductDescription"
+                      value={form.Description}
+                      onChange={handleChange}
+                      required
+                    />
+                </label>
+                    <br/>
+                <label>
+                    Price
+                    <input
+                      type="number"
+                      name="Price"
+                      value={form.Price}
+                      onChange={handleChange}
+                      required
+                    />
+                </label>
+                    <br/>
+                <label>
+                    Quantity
+                    <input
+                      type="number"
+                      name="StockQuanity"
+                      value={form.Quantity}
+                      onChange={handleChange}
+                      required
+                    />
+                </label>
+                    <br/>
+                <label>
+                    Availability
+                    <input
+                      type="radio"
+                      name="isActive"
+                      value={form.isActive}
                       onChange={handleChange}
                       required
                     />
                 </label>
 
-                <label>
-                    Price
-                    <input
-                    type="number"
-                    name="Price"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                    />
-                </label>
-
-                <label>
-
-                </label>
+                <br/>
+                <br/>
+                <button type="Submit" className="submit-btn" onSubmit={handleSubmit}>Submit</button>
             </form>
         </div>
     );
 
 };
+
+export default RegisterProduct;

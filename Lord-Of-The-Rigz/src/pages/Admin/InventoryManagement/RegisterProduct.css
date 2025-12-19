@@ -1,0 +1,38 @@
+.register-product {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.product-form label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+}
+
+.checkbox-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.preview-image {
+    width: 120px;
+    height: auto;
+    margin-top: 8px;
+    border-radius: 6px;
+}
+
+.submit-btn {
+    padding: 12px;
+    background: #001529;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}

@@ -4,6 +4,12 @@ import { ReactComponent as InventoryIcon } from "/src/assets/icons/Admin/Invento
 import { ReactComponent as UsersIcon } from "/src/assets/icons/Admin/user-management-sidenav-ico.svg";
 import { ReactComponent as OrdersIcon } from "/src/assets/icons/Admin/orders-sidenav-icon.svg";
 import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
+import { WalletMinimal } from "lucide-react";
+import { UserRoundCog } from 'lucide-react';
+
+
+
+
 
 const AdminPage = () => {
     const [collapsed, setCollapsed] = useState(false);
@@ -34,15 +40,27 @@ const AdminPage = () => {
                 <ul className="sider-menu">
                     <li className="menu-item">
                        <InventoryIcon className="menu-icon" />
-                        <span className="menu-label">Product Management</span>
+                        <span className="menu-label">Product Purchase</span>
                     </li>
                     <li className="menu-item">
                         <UsersIcon className="menu-icon" />
-                        <span className="menu-label">User Management</span>
+                        <span className="menu-label">Product Management</span>
                     </li>
                     <li className="menu-item">
-                        <OrdersIcon className="menu-icon" />
-                        <span className="menu-label">Order Management</span>
+                        <WalletMinimal size={20} />
+                        <span className="menu-label">Wallet</span>
+                    </li>
+                    <li className="menu-item">
+                        <UsersIcon className="menu-icon" />
+                        <span className="menu-label">Order History</span>
+                    </li>
+                    <li className="menu-item">
+                        <UsersIcon className="menu-icon" />
+                        <span className="menu-label">Supplier Management</span>
+                    </li>
+                    <li className="menu-item">
+                        <UserRoundCog size={20} />
+                        <span className="menu-label">User Management</span>
                     </li>
                 </ul>
             </aside>

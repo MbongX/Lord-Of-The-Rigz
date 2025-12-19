@@ -1,4 +1,4 @@
-import api from "../../api.js";
+import api from "../api.js";
 // This will be a collection of functions that handle all communications between my React app and Products endpoints from .Net backend => I can think of it as a translator between my React components and API
 
 /*
