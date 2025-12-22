@@ -1,24 +1,35 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useProductContext} from "../../../context/ProductContext.jsx";
+import {useCategoryContext} from "../../../context/CategoryContext.jsx";
+import {useSupplierContext} from "../../../context/SupplierContext.jsx";
 import {rules,validateForm} from "../../../services/ValidationServices/validationServices.js";
 import Modal from "../../../components/Common/Modal.jsx";
 import "./RegisterProduct.css"
+import toast from "react-hot-toast";
 
 
 
 const RegisterProduct = () => {
-    const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
+    const {products, getAllProducts,registerNewProduct, loading:prodLoading, err:prodErr} = useProductContext();
+    const {categories,loading:catLoading,err:catErr,getAllCategories} = useCategoryContext();
+    const {supplier,loading:supLoading,err:supErr,getAllSuppliers} = useSupplierContext();
     const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({
-        ProductName: "",
-        CategoryName: "",
-        SupplierName: "",
+        productName: "",
+        categoryID: "",
+        SupplierId: "",
         Description: "",
         Quantity: "",
         Price: "",
         isActive: true,
         Image: null,
     });
+
+    useEffect(() => {
+      //fetch categories and suppliers when page loads
+      getAllCategories();
+      getAllSuppliers();
+    }, [getAllSuppliers,getAllSuppliers]);
 
     const [errors, setErrors] = useState({});
 
@@ -27,16 +38,20 @@ const RegisterProduct = () => {
         setForm({...form, Image: file});
     };
 
-    const handleChange = (e) => {
+    const handleChange = async (e) => {
         const {name, value, type, checked} = e.target;
 
         setForm({
             ...form,
-            [name]: type === "checkbox" ? checked : value,
+            [name]: type === "checkbox"
+                ? checked
+                : value === "SupplierId" || name === "CategoryName"
+                ? Number(value)  //cast to int
+                : value,
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         // Run validations
@@ -54,14 +69,40 @@ const RegisterProduct = () => {
 
         // Build formdata for backend
         const data = new FormData();
-        Object.Keys(form).forEach((key) => {
+        Object.keys(form).forEach((key) => {
             data.append(key, form[key]);
         });
 
         console.log("submitting product:", form);
         //call api endpoint
         //productServices.
+        try
+        {
+          const result = await registerNewProduct(data);
 
+          if (result)
+          {
+            toast.success("✅ Product registered successfully!");
+            setForm({
+              ProductName: "",
+              CategoryName: "",
+              SupplierId: "",
+              Description: "",
+              Quantity: "",
+              Price: "",
+              isActive: true,
+              Image: null,
+            });
+          }
+          else
+          {
+            toast.error("❌ Failed to register product. Please try again.");
+          }
+        }
+        catch(error)
+        {
+            toast.error(`❌ Error: ${error.message}`);
+        }
     };
 
 
@@ -76,7 +117,7 @@ const RegisterProduct = () => {
                     <input
                         type="text"
                         name="ProductName"
-                        value={form.ProductName}
+                        value={form.productName}
                         onChange={handleChange}
                         required
                     />
@@ -85,24 +126,48 @@ const RegisterProduct = () => {
                 <br/>
                 <label>
                     Category Name
-                     <input
-                        type="text"
-                        name="CategoryName"
-                        value={form.CategoryName}
-                        onChange={handleChange}
-                        required
-                     />
+                    {catLoading ? (
+                        <p>Loading categories ...</p>
+                    ) : catErr ? (
+                        <p className="error">{catErr}</p>
+                    ) : (
+                        <select
+                          name="CategoryName"
+                          value={form.CategoryID}
+                          onChange={handleChange}
+                          required
+                        >
+                          <option value={0}>Select category</option>
+                          {categories.map((cat) => (
+                              <option key={cat.categoryID } value={cat.categoryID}>
+                                {cat.categoryName}
+                              </option>
+                          ))}
+                        </select>
+                    )}
                 </label>
                 <br/>
                 <label>
                     Supplier Name
-                    <input
-                      type="text"
-                      name="SupplierName"
-                      value={form.SupplierName}
-                      onChange={handleChange}
-                      required
-                    />
+                    {supLoading ? (
+                        <p>Loading suppliers ...</p>
+                    ) : supErr ? (
+                        <p className="error">{supErr}</p>
+                    ) : (
+                        <select
+                          name="SupplierId"
+                          value={form.supplierId}
+                          onChange={handleChange}
+                          required
+                        >
+                          <option value={0}>Select Supplier</option>
+                          {supplier.map((sup, idx) => (
+                              <option key={sup.supplierID || idx} value={sup.supplierID}>
+                                {sup.supplierName}
+                              </option>
+                          ))}
+                        </select>
+                    )}
                 </label>
                 <br/>
                 <label>
@@ -110,7 +175,6 @@ const RegisterProduct = () => {
                     <input
                       type="file"
                       name="Image"
-                      value={form.Image}
                       accept="image/*"
                       onChange={handleImageUpload}
                     />
@@ -156,6 +220,16 @@ const RegisterProduct = () => {
                     />
                 </label>
                 <br/>
+                <label>
+                  Status
+                  <input
+                    type="radio"
+                    name="isActive"
+                    checked={form.isActive}
+                    readOnly
+                  />
+                  Active
+                </label>
                 <button
                     type="submit"
                     className="submit-btn">

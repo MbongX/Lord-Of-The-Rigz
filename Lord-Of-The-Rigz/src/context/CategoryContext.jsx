@@ -3,7 +3,7 @@ import {categoriesServices} from "../services/api/Categories/categoriesServices.
 
 const CategoryContext = createContext();
 
-export const useProductContext = () => {
+export const useCategoryContext = () => {
 
   const context = useContext(CategoryContext);
   if(!context)
@@ -40,7 +40,7 @@ export const CategoryProvider = ({children}) => {
   // Optionally -> I can auto load categories when provider mounts
   useEffect(() => {
     getAllCategories();
-  }, [getAllCategories()]);
+  }, [getAllCategories]);
 
   const getCategoryById = useCallback(async (id) => {
     try

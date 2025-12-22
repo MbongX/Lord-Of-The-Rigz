@@ -11,11 +11,11 @@ export const rules = {
         isActive: true,
         Image: null,*/
     product: {
-        ProductName: [
+        productName: [
           //validation rules or checker here
-          (v) => v && (v.trim() && (v.length() > 0)) !== "" ? null : "Product Name is required",
-          (v) => v && v.length() > 1 ? null : "Product Name should be greater than 2 characters long",
-          (v) => v && (v.trim()).length() < 100 ? null : "Product Name should be less than 100",
+          (v) => v && (v.trim() && (v.length > 0)) !== "" ? null : "Product Name is required",
+          (v) => v && v.length > 1 && v.trim().length < 101 ? null : "Product Name should be greater than 2 and less than 100 characters long",
+          (v) => v && (v.trim()).length < 100 ? null : "Product Name should be less than 100",
         ],
         Category: [
           (v) => v && v.trim() !== "" ? null : "Category is required",
@@ -35,7 +35,7 @@ export const rules = {
             (v) => v > 100 ? null : "Quantity cannot be greater than 100",
         ],
         Price: [
-            (v) => v === 0?
+            (v) => v > 0 && v < 499999 ? null : "Price range must greater than 0 and less than 500 000",
         ],
     },
 };

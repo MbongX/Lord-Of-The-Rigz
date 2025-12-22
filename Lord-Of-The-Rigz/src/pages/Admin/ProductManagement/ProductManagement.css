@@ -1,0 +1,35 @@
+.productManagement-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-direction: column;
+}
+
+.productManagement-container .btn-addProd {
+    float:right;
+    border-radius: 29px;
+    padding: 15px;
+    margin: 12px;
+    border: 1px solid rgba(27, 13, 236, 0.95);
+    box-shadow: 2px 2px 0px rgba(109, 106, 173, 0.95);
+
+}
+
+.productManagement-header {
+  display: flex;
+  font-size: 42px;
+  padding: 16px;
+  margin: 16px;
+
+}
+
+.product-table, th {
+  border-bottom: 1px solid Blue;
+  border-collapse: collapse;
+  padding: 20px;
+}
+tr:hover {
+    background-color: lightgray;
+}
+

@@ -31,7 +31,7 @@ export const ProductProvider = ({children}) => {
     }
   }, []);
  
-  const getProductsById = useCallback(async (id) => {
+   const getProductsById = useCallback(async (id) => {
     try 
     {
       setLoading(true);
@@ -52,13 +52,13 @@ export const ProductProvider = ({children}) => {
     }
   }, []);
 
-  const registerNewProduct = useCallback(async (productData) => {
+  const registerProduct = useCallback(async (productData) => {
     try 
     {
       setErr(false);
       //setLoading(true) => No need since we are registering a new product
 
-      const data = await productServices.registerProduct(productData);
+      const data = await productServices.registerNewProduct(productData);
       setProducts([...products, data]);
       return data;
     }
@@ -94,7 +94,7 @@ export const ProductProvider = ({children}) => {
     {
     setErr(null);
     await productServices.deleteProduct(id);
-    setProducts(products.filter(p => p.productID !== id));
+    setProducts(products.filter(p => p.productID === id));
     return true;
     }
     catch (err)
@@ -111,7 +111,7 @@ export const ProductProvider = ({children}) => {
     err,
     getAllProducts,
     getProductById: getProductsById,
-    registerProduct: registerNewProduct,
+    registerNewProduct: registerProduct,
     updateProduct,
     deleteProduct: deleteProductByID,
   };

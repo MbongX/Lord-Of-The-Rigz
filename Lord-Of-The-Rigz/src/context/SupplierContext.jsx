@@ -16,7 +16,7 @@ export const useSupplierContext = () => {
 };
 
 export const SupplierProvider = ({children}) => {
-  const [supplier, setSupplier] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState(null);
 
@@ -28,12 +28,12 @@ export const SupplierProvider = ({children}) => {
       setErr(null);
 
       const data = await suppliersServices.getAllSuppliers();
-      setSupplier(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
+      setSuppliers(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
     }
     catch (error)
     {
       setErr(error.message || "Failed to fetch suppliers");
-      console.error("Error fetching suppliers");
+      console.error("Error fetching suppliers : ", error);
     }
     finally
     {
@@ -47,8 +47,97 @@ export const SupplierProvider = ({children}) => {
       setLoading(true);
       setErr(null);
 
-
+      const data = await suppliersServices.getSupplierById(id);
+      return data;
     }
-  },[supplier]);
+    catch (error)
+    {
+      setErr(error.message || "Failed to fetch suppliers");
+      console.error("Error fetching suppliers : ", error);
+      return null;
+    }
+    finally
+    {
+      setLoading(false);
+    }
+  },[]);
 
+  const registerNewSupplier = useCallback(async (registerSupplerData) => {
+    try
+    {
+      //setLoading(true);
+      setErr(null);
+
+      const data = await suppliersServices.registerNewSupplier(registerSupplerData);
+      setSuppliers([...suppliers, data]);
+      return data;
+    }
+    catch (error)
+    {
+      setErr(error.message || "Failed to register supplier");
+      console.error("Error registering suppliers : ", error);
+      return null;
+    }
+    finally
+    {
+      setLoading(false);
+    }
+  }, [suppliers]);
+
+  const updateSupplierById = useCallback(async (id,updateSupplierData) => {
+    try
+    {
+      //setLoading(true);
+      setErr(null);
+
+      const data = await suppliersServices.updateSupplierById(id, updateSupplierData);
+      setSuppliers(suppliers.map(c => c.SupplierID === id ? data : c));
+      return data;
+    }
+    catch (error)
+    {
+      setErr(error.message || "Failed to update supplier");
+      console.error("Error updating suppliers : ", error);
+      return null;
+    }
+    finally
+    {
+      setLoading(false);
+    }
+  },[suppliers]);
+
+  const removeSupplierById = useCallback(async (id) =>{
+    try
+    {
+      //setLoading(true);
+      setErr(null);
+      await suppliersServices.removeSupplierById(id);
+      setSuppliers(suppliers.filter((s) => s.SupplierID !== id));
+      return true; //successful removal
+    }
+    catch (error)
+    {
+      setErr(error.message || "Failed to remove supplier");
+      console.error("Error removing suppliers : ", error);
+      return false;
+    }
+
+  },[suppliers]);
+
+  const value = {
+    supplier: suppliers,
+    loading,
+    err,
+    getAllSuppliers,
+    getSupplierById,
+    registerNewSupplier,
+    updateSupplierById,
+    removeSupplierById,
+  };
+
+  return (
+      <SupplierContext.Provider value={value}>
+        {children}
+      </SupplierContext.Provider>
+  );
 };

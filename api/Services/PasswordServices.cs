@@ -11,7 +11,12 @@ namespace Api.Services
       //Console.WriteLine($"PasswordHash Length: {hash.Length}");
       return BCrypt.HashPassword(password, _workFactor);        
     }
-
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="password"></param>
+    /// <param name="hashedPassword"></param>
+    /// <returns></returns>
     public bool verifyPassword(string password, string hashedPassword)
     {
       return BCrypt.Verify(password, hashedPassword);        

@@ -20,15 +20,24 @@ namespace Api.Controllers
     }
 
     //Get
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
     [HttpGet("all")]
     public async Task<IActionResult> GetAllProducts()
     {
+      
       var catList = await _context.Categories.ToListAsync();
       var catListDto = catList.Select(c => c.ToCategoryDto());
 
       return Ok(catList);
     }
-
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="cid"></param>
+    /// <returns></returns>
     //get by CatId
     [HttpGet("cid={cid}")]
     public async Task<IActionResult> GetCategoryById([FromRoute] int cid)

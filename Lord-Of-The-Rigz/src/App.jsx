@@ -1,13 +1,14 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
-import { ProductProvider } from './context/ProductContext'
-import { CartProvider } from './context/CartContext'
 import Header from './components/Common/Header'
 import Footer from './components/Common/Footer'
-import StorefrontPage from './pages/StorefrontPage'
+import {StorefrontPage} from './pages/StorefrontPage'
 import AdminPage from './pages/Admin/AdminPage.jsx'
 import Products from "./components/Products/Products.jsx";
 import './App.css'
 import RegisterProduct from "./pages/Admin/InventoryManagement/RegisterProduct.jsx";
+import {AppProviders} from "./context/AppProviders.jsx"
+import ProductManagement from "./pages/Admin/ProductManagement/ProductManagement.jsx";
+import { Toaster } from "react-hot-toast";
 
 function AppLayout() {
     const location = useLocation();
@@ -26,6 +27,7 @@ function AppLayout() {
                     <Route path="/admin/*" element={<AdminPage />} />
                     <Route path="/Products" element={<Products />} />
                     <Route path="/admin/AddProduct" element={<RegisterProduct />} />
+                    <Route path="/admin/ProductManagement" element={<ProductManagement />} />
                 </Routes>
             </main>
 
@@ -38,11 +40,10 @@ function App() {
     return (
         <>
           <Router>
-                <ProductProvider>
-                    <CartProvider>
-                        <AppLayout />
-                    </CartProvider>
-                </ProductProvider>
+            <AppProviders>
+                <AppLayout />
+                <Toaster position="top-right" reverseOrder={false} />
+            </AppProviders>
           </Router>
         </>
 
