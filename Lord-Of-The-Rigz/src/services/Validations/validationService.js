@@ -11,7 +11,7 @@ export const rules = {
         isActive: true,
         Image: null,*/
     product: {
-        productName: [
+        ProductName: [
           //validation rules or checker here
           (v) => v && (v.trim() && (v.length > 0)) !== "" ? null : "Product Name is required",
           (v) => v && v.length > 1 && v.trim().length < 101 ? null : "Product Name should be greater than 2 and less than 100 characters long",
@@ -23,7 +23,7 @@ export const rules = {
         Supplier: [
           (v) => v && v.trim() && v.length() !== "" ? null : "Supplier is required",
         ],
-        Description: [
+        ProductDescription: [
           (v) => v && v.trim() !== "" ? null : "Description is required",
           (v) => ((v && v.trim() !== "") && (v && (v.trim()).length < 19)) ? null : "Description should be less than 20 characters long",
           (v) => ((v && v.trim() !== "") && (v && (v.trim()).length > 500)) ? null : "Description should be less than 500 characters long",

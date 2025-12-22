@@ -1,7 +1,7 @@
 export const rules = {
     //rules definition
     product: {
-      productName:[
+      ProductName:[
         (v) => v && v.trim() !== "" ? null : "Product nam is required",
        // (v) => (v.trim() !== "") && (v.length > 2 && v.lengt < 101) ? null : "Product Name must be between 2 and 100 characters"
       ],
@@ -9,13 +9,13 @@ export const rules = {
           (v) => v && String(v).trim() !== "" ? null : "Category is required",
           (v) => Number(v) > 0 ? null : "Invalid category selection",
       ],
-      SupplierId: [
+      SupplierID: [
           (v) => v && String(v).trim() !== "" ? null : "Supplier is required",
       ],
       Image: [
 
       ],
-      Description: [
+      ProductDescription: [
         (v) => v && v.trim() !== "" ? null : "Product description is required",
         (v) => (v && v.trim() !== "") && (v.length >= 20 && v.length < 501) ? null : "Product Description must be between 20 and 500 characters"
       ],

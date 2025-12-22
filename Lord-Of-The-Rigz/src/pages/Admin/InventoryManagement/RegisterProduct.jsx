@@ -15,10 +15,10 @@ const RegisterProduct = () => {
     const {supplier,loading:supLoading,err:supErr,getAllSuppliers} = useSupplierContext();
     const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({
-        productName: "",
-        categoryID: "",
-        SupplierId: "",
-        Description: "",
+        ProductName: "",
+        CategoryID: "",
+        SupplierID: "",
+        ProductDescription: "",
         Quantity: "",
         Price: "",
         isActive: true,
@@ -117,7 +117,7 @@ const RegisterProduct = () => {
                     <input
                         type="text"
                         name="ProductName"
-                        value={form.productName}
+                        value={form.ProductName}
                         onChange={handleChange}
                         required
                     />
@@ -132,14 +132,14 @@ const RegisterProduct = () => {
                         <p className="error">{catErr}</p>
                     ) : (
                         <select
-                          name="CategoryName"
+                          name="CategoryID"
                           value={form.CategoryID}
                           onChange={handleChange}
                           required
                         >
                           <option value={0}>Select category</option>
                           {categories.map((cat) => (
-                              <option key={cat.categoryID } value={cat.categoryID}>
+                              <option key={cat.CategoryID } value={cat.CategoryID}>
                                 {cat.categoryName}
                               </option>
                           ))}
@@ -155,8 +155,8 @@ const RegisterProduct = () => {
                         <p className="error">{supErr}</p>
                     ) : (
                         <select
-                          name="SupplierId"
-                          value={form.supplierId}
+                          name="SupplierID"
+                          value={form.SupplierID}
                           onChange={handleChange}
                           required
                         >
@@ -192,7 +192,7 @@ const RegisterProduct = () => {
                     <input
                       type="text"
                       name="Description"
-                      value={form.Description}
+                      value={form.ProductDescription}
                       onChange={handleChange}
                       required
                     />
