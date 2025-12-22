@@ -21,7 +21,7 @@ export const ProductProvider = ({children}) => {
       setLoading(true);
       setErr(null);
       const data = await productServices.getAllProducts();
-      console.log('getAllProducts result:', data);
+      //console.log('getAllProducts result:', data);
       setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
     } catch (err) {
       setErr(err.message || 'Failed to fetch products');

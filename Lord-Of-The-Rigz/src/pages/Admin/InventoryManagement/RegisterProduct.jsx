@@ -1,15 +1,18 @@
 import React, {useState} from 'react';
-import "./RegisterProduct.css";
 import {useProductContext} from "../../../context/ProductContext.jsx";
+import {rules,validateForm} from "../../../services/ValidationServices/validationServices.js";
+import Modal from "../../../components/Common/Modal.jsx";
+import "./RegisterProduct.css"
 
 
 
 const RegisterProduct = () => {
     const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
+    const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({
         ProductName: "",
-        Category: "",
-        Supplier: "",
+        CategoryName: "",
+        SupplierName: "",
         Description: "",
         Quantity: "",
         Price: "",
@@ -17,9 +20,11 @@ const RegisterProduct = () => {
         Image: null,
     });
 
+    const [errors, setErrors] = useState({});
+
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
-        setForm({ ...form, Image:file});
+        setForm({...form, Image: file});
     };
 
     const handleChange = (e) => {
@@ -34,7 +39,20 @@ const RegisterProduct = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        //Build formdata for backend
+        // Run validations
+        const newErrors = validateForm(form, rules.product);
+        setErrors(newErrors);
+
+        // Check if errors exists before submissions, else stop
+        if (newErrors && Object.keys(newErrors).length > 0)
+        {
+          //console.warn("Validation failed:", newErrors);
+          //return;
+          setShowModal(true);
+          return;
+        }
+
+        // Build formdata for backend
         const data = new FormData();
         Object.Keys(form).forEach((key) => {
             data.append(key, form[key]);
@@ -46,13 +64,13 @@ const RegisterProduct = () => {
 
     };
 
+
+
     return (
         <div className="register-product">
             <h2>Register Product</h2>
 
-            {'//Form'}
             <form onSubmit={handleSubmit} className="product-form">
-
                 <label>
                     Product Name
                     <input
@@ -69,93 +87,95 @@ const RegisterProduct = () => {
                     Category Name
                      <input
                         type="text"
-                        name="CategoryID"
-                        value={form.name}
+                        name="CategoryName"
+                        value={form.CategoryName}
                         onChange={handleChange}
                         required
                      />
                 </label>
-                     <br/>
+                <br/>
                 <label>
                     Supplier Name
                     <input
                       type="text"
-                      name="SupplierID"
-                      value={form.Supplier}
+                      name="SupplierName"
+                      value={form.SupplierName}
                       onChange={handleChange}
                       required
                     />
                 </label>
-                    <br/>
+                <br/>
                 <label>
                     Product Image
                     <input
                       type="file"
+                      name="Image"
+                      value={form.Image}
                       accept="image/*"
-                      name="ProductImage"
                       onChange={handleImageUpload}
-                      required
                     />
                 </label>
                 {form.Image && (
                     <img
-                       src={URL.createObjectURL(form.Image)}
-                       alt="preview"
-                       className="preview-image"
+                      src={URL.createObjectURL(form.Image)}
+                      alt="preview"
+                      className="preview-image"
                     />
                 )}
-                    <br/>
+                <br/>
                 <label>
                     Product Description
                     <input
                       type="text"
-                      name="ProductDescription"
+                      name="Description"
                       value={form.Description}
                       onChange={handleChange}
                       required
                     />
                 </label>
-                    <br/>
+                <br/>
                 <label>
                     Price
                     <input
-                      type="number"
-                      name="Price"
-                      value={form.Price}
-                      onChange={handleChange}
-                      required
+                    type="number"
+                    name="Price"
+                    value={form.Price}
+                    onChange={handleChange}
+                    required
                     />
                 </label>
-                    <br/>
+                <br/>
                 <label>
                     Quantity
                     <input
                       type="number"
-                      name="StockQuanity"
+                      name="Quantity"
                       value={form.Quantity}
                       onChange={handleChange}
                       required
                     />
                 </label>
-                    <br/>
-                <label>
-                    Availability
-                    <input
-                      type="radio"
-                      name="isActive"
-                      value={form.isActive}
-                      onChange={handleChange}
-                      required
-                    />
-                </label>
-
                 <br/>
-                <br/>
-                <button type="Submit" className="submit-btn" onSubmit={handleSubmit}>Submit</button>
+                <button
+                    type="submit"
+                    className="submit-btn">
+                    Save Product
+                </button>
             </form>
+
+            <Modal
+                isOpen={showModal}
+                onClose={() => setShowModal(false)}
+                title="Validation Errors"
+                >
+                <ul>
+                  {Object.values(errors).map((err,idx) => (
+                      <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+            </Modal>
         </div>
     );
-
 };
 
 export default RegisterProduct;

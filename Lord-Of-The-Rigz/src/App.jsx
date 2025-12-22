@@ -25,7 +25,7 @@ function AppLayout() {
                     <Route path="/" element={<StorefrontPage />} />
                     <Route path="/admin/*" element={<AdminPage />} />
                     <Route path="/Products" element={<Products />} />
-                    <Route path='/admin/AddProducts' element={<RegisterProduct />} />
+                    <Route path="/admin/AddProduct" element={<RegisterProduct />} />
                 </Routes>
             </main>
 
