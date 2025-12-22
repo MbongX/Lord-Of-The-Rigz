@@ -1,20 +1,30 @@
 import React, {useState} from 'react';
-import productServices from "../services/api/Products/productServices.js";
 import {useProductContext} from "../../../context/ProductContext.jsx";
+import {rules,validateForm} from "../../../services/ValidationServices/validationServices.js";
+import Modal from "../../../components/Common/Modal.jsx";
+import "./RegisterProduct.css"
 
-const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
 
 const RegisterProduct = () => {
+    const {products, getAllProducts,registerNewProduct, loading, err} = useProductContext();
+    const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({
         ProductName: "",
-        Category: "",
-        Supplier: "",
+        CategoryName: "",
+        SupplierName: "",
         Description: "",
         Quantity: "",
         Price: "",
-        isActive: false,
+        isActive: true,
         Image: null,
     });
+
+    const [errors, setErrors] = useState({});
+
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        setForm({...form, Image: file});
+    };
 
     const handleChange = (e) => {
         const {name, value, type, checked} = e.target;
@@ -28,7 +38,20 @@ const RegisterProduct = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        //Build formdata for backend
+        // Run validations
+        const newErrors = validateForm(form, rules.product);
+        setErrors(newErrors);
+
+        // Check if errors exists before submissions, else stop
+        if (newErrors && Object.keys(newErrors).length > 0)
+        {
+          //console.warn("Validation failed:", newErrors);
+          //return;
+          setShowModal(true);
+          return;
+        }
+
+        // Build formdata for backend
         const data = new FormData();
         Object.Keys(form).forEach((key) => {
             data.append(key, form[key]);
@@ -40,82 +63,117 @@ const RegisterProduct = () => {
 
     };
 
+
+
     return (
         <div className="register-product">
             <h2>Register Product</h2>
 
-            {'//Form'}
-            <form onSubmit={handleSubmit} className="register-product-form">
-                {' Product Name '}
+            <form onSubmit={handleSubmit} className="product-form">
                 <label>
                     Product name
                     <input
                         type="text"
                         name="ProductName"
-                        value={form.name}
+                        value={form.ProductName}
                         onChange={handleChange}
                         required
                     />
                 </label>
-                {'Product Category -> this will be fetched from the db as id\'s and display through using arrays and a dropdown' }
+                <br/>
                 <label>
                     Category Name
                      <input
                         type="text"
-                        name="CategoryID"
-                        value={form.name}
-                        onchange={handleChange}
+                        name="CategoryName"
+                        value={form.CategoryName}
+                        onChange={handleChange}
                         required
                      />
                 </label>
-
+                <br/>
                 <label>
                     Supplier Name
                     <input
                       type="text"
-                      name="SupplierID"
-                      value={form.name}
+                      name="SupplierName"
+                      value={form.SupplierName}
                       onChange={handleChange}
                       required
                     />
                 </label>
-
+                <br/>
                 <label>
                     Product Image
                     <input
                       type="file"
-                      name="ProductImage"
-                      onChange={handleChange}
-                      required
+                      name="Image"
+                      value={form.Image}
+                      accept="image/*"
+                      onChange={handleImageUpload}
                     />
                 </label>
-
+                {form.Image && (
+                    <img
+                      src={URL.createObjectURL(form.Image)}
+                      alt="preview"
+                      className="preview-image"
+                    />
+                )}
+                <br/>
                 <label>
                     Product Description
                     <input
                       type="text"
-                      name="ProductDescription"
+                      name="Description"
+                      value={form.Description}
                       onChange={handleChange}
                       required
                     />
                 </label>
-
+                <br/>
                 <label>
                     Price
                     <input
                     type="number"
                     name="Price"
-                    value={form.name}
+                    value={form.Price}
                     onChange={handleChange}
                     required
                     />
                 </label>
-
+                <br/>
                 <label>
-
+                    Quantity
+                    <input
+                      type="number"
+                      name="Quantity"
+                      value={form.Quantity}
+                      onChange={handleChange}
+                      required
+                    />
                 </label>
+                <br/>
+                <button
+                    type="submit"
+                    className="submit-btn">
+                    Save Product
+                </button>
             </form>
+
+            <Modal
+                isOpen={showModal}
+                onClose={() => setShowModal(false)}
+                title="Validation Errors"
+                >
+                <ul>
+                  {Object.values(errors).map((err,idx) => (
+                      <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+            </Modal>
         </div>
     );
-
 };
+
+export default RegisterProduct;

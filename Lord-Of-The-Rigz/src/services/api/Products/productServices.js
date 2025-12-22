@@ -12,39 +12,38 @@ export const productServices = { //think of it as a class
   //Methods
   // -=Get Endpoints=-
   getAllProducts: async () => {
-    const response = await api.get('/products/all')
-    return response.data
+    const response = await api.get('/products/all');
+    return response.data;
   },
 
   getProductsById: async (pid) => {
-      const response = await api.get(`/products/pid=${pid}`)
-      return response.data
+      const response = await api.get(`/products/pid=${pid}`);
+      return response.data;
   },
 
   getProductsByCategoryId: async (cid) => {
-      const response = await api.get(`products/cid=${cid}`)
-      return response.data
+      const response = await api.get(`products/cid=${cid}`);
+      return response.data;
   },
 
   getProductsBySupplierId: async (sid) => {
-      const response = await api.get(`/products/sid=${sid}`)
-      return response.data
+      const response = await api.get(`/products/sid=${sid}`);
+      return response.data;
   },
 
   // Posts
   registerNewProduct: async (productData, imageFile) => {
-    const formData = new FormData()
+    const formData = new FormData();
     formData.append(
     'productDto',
       new Blob([JSON.stringify(productData)], {type: 'application/json'})
-    )
+    );
     //mini-validation on imageFile || in this we are simply appending the image to the form data
     if(imageFile)
     {
-      formData.append('ProductImage', imageFile)
+      formData.append('ProductImage', imageFile);
     }
 
-    //Posts 
     //making the request to the endpoint with the necessary data
     const response = await api.post('/products/register', formData, {
         headers: {'Content-Type': 'multipart/form-data'},
