@@ -1,0 +1,218 @@
+.update-image-modal {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.update-image-modal .modal-content {
+    background: var(--color-surface);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 500px;
+    width: 100%;
+}
+
+.update-image-modal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-background);
+    border-radius: 12px 12px 0 0;
+}
+
+.update-image-modal .modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.update-image-modal .close-btn {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    transition: color var(--duration-fast) var(--ease-standard);
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.update-image-modal .close-btn:hover {
+    color: var(--color-error);
+}
+
+.update-image-form {
+    padding: 24px;
+}
+
+.update-image-form .form-group {
+    margin-bottom: 20px;
+}
+
+.update-image-form .form-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--color-text);
+    display: block;
+}
+
+.image-preview-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px 0;
+    border: 2px dashed var(--color-border);
+    border-radius: 8px;
+    padding: 32px 16px;
+    background: var(--color-secondary);
+    min-height: 250px;
+}
+
+.image-preview {
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.no-image-placeholder {
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
+.no-image-placeholder p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.update-image-form .form-control {
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.update-image-form .form-control:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.update-image-form .form-control:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.update-image-form small {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    display: block;
+    margin-top: 6px;
+}
+
+.file-info {
+    background: var(--color-secondary);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.file-info p {
+    margin: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-text);
+}
+
+.file-info strong {
+    font-weight: 600;
+}
+
+.update-image-modal .modal-footer {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background);
+    border-radius: 0 0 12px 12px;
+}
+
+.update-image-modal .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-standard);
+    min-width: 100px;
+}
+
+.update-image-modal .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+}
+
+.update-image-modal .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.update-image-modal .btn-primary:active:not(:disabled) {
+    background: var(--color-primary-active);
+}
+
+.update-image-modal .btn-secondary {
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.update-image-modal .btn-secondary:hover:not(:disabled) {
+    background: var(--color-secondary-hover);
+}
+
+.update-image-modal .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.text-muted {
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+    .update-image-modal .modal-content {
+        max-width: 90%;
+    }
+
+    .update-image-form {
+        padding: 16px;
+    }
+
+    .image-preview-section {
+        padding: 24px 12px;
+        min-height: 200px;
+    }
+
+    .update-image-modal .modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .update-image-modal .btn {
+        width: 100%;
+    }
+}

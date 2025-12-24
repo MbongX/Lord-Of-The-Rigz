@@ -1,19 +1,22 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Common/Header'
 import Footer from './components/Common/Footer'
-import {StorefrontPage} from './pages/StorefrontPage'
+import StorefrontPage from './pages/Home/StorefrontPage.jsx'
 import AdminPage from './pages/Admin/AdminPage.jsx'
-import Products from "./components/Products/Products.jsx";
+import Products from "./components/Products/Products.jsx"
+import RegisterProduct from "./pages/Admin/InventoryManagement/RegisterProduct.jsx"
+import ProductManagement from "./pages/Admin/ProductManagement/ProductManagement.jsx"
+import { AppProviders } from "./context/AppProviders.jsx"
+import { Toaster } from "react-hot-toast"
 import './App.css'
-import RegisterProduct from "./pages/Admin/InventoryManagement/RegisterProduct.jsx";
-import {AppProviders} from "./context/AppProviders.jsx"
-import ProductManagement from "./pages/Admin/ProductManagement/ProductManagement.jsx";
-import { Toaster } from "react-hot-toast";
+
+// Import other admin pages (create these)
+// import SupplierManagement from "./pages/Admin/SupplierManagement"
+// import OrderHistory from "./pages/Admin/OrderHistory"
+// etc.
 
 function AppLayout() {
     const location = useLocation();
-
-    // Detect if the route starts with /admin
     const isAdminRoute = location.pathname.startsWith("/admin");
 
     return (
@@ -23,11 +26,20 @@ function AppLayout() {
 
             <main className="app-main">
                 <Routes>
+                    {/* Public Routes */}
                     <Route path="/" element={<StorefrontPage />} />
-                    <Route path="/admin/*" element={<AdminPage />} />
-                    <Route path="/Products" element={<Products />} />
-                    <Route path="/admin/AddProduct" element={<RegisterProduct />} />
-                    <Route path="/admin/ProductManagement" element={<ProductManagement />} />
+                    <Route path="/products" element={<Products />} />
+
+                    {/* Admin Routes (Nested) */}
+                    <Route path="/admin" element={<AdminPage />}>
+                        {/* These routes show INSIDE AdminPage's <Outlet /> */}
+                        <Route path="products" element={<ProductManagement />} />
+                        <Route path="products/register" element={<RegisterProduct />} />
+
+                        {/* Add other admin pages here */}
+                        {/* <Route path="suppliers" element={<SupplierManagement />} /> */}
+                        {/* <Route path="orders" element={<OrderHistory />} /> */}
+                    </Route>
                 </Routes>
             </main>
 
@@ -38,15 +50,12 @@ function AppLayout() {
 
 function App() {
     return (
-        <>
-          <Router>
+        <Router>
             <AppProviders>
                 <AppLayout />
                 <Toaster position="top-right" reverseOrder={false} />
             </AppProviders>
-          </Router>
-        </>
-
+        </Router>
     );
 }
 

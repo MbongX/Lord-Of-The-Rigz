@@ -32,49 +32,63 @@ export const productServices = { //think of it as a class
   },
 
   // Posts
-  registerNewProduct: async (productData, imageFile) => {
-    const formData = new FormData();
-    formData.append(
-    'productDto',
-      new Blob([JSON.stringify(productData)], {type: 'application/json'})
-    );
-    //mini-validation on imageFile || in this we are simply appending the image to the form data
-    if(imageFile)
-    {
-      formData.append('ProductImage', imageFile);
-    }
+    registerNewProduct: async (productData, imageFile) => {
+        console.log("=== registerNewProduct called ===");
+        console.log("productData:", productData);
+        console.log("imageFile:", imageFile);
+        console.log("imageFile type:", typeof imageFile);
+        console.log("imageFile instanceof File:", imageFile instanceof File);
 
-    //making the request to the endpoint with the necessary data
-    const response = await api.post('/products/register', formData, {
-        headers: {'Content-Type': 'multipart/form-data'},
-    })
-    //return response from api
-    return response.data;
-  },
+        if (!productData.ProductName || !productData.ProductDescription) {
+            throw new Error("ProductName and ProductDescription are required");
+        }
 
+        if (!imageFile) {
+            throw new Error("Product image is required");
+        }
+
+        const formData = new FormData();
+
+        formData.append("ProductName", productData.ProductName);
+        formData.append("ProductDescription", productData.ProductDescription);
+        formData.append("Price", productData.Price);
+        formData.append("StockQuantity", productData.StockQuantity);
+        formData.append("IsActive", productData.isActive);
+        formData.append("SupplierID", productData.SupplierID);
+        formData.append("CategoryID", productData.CategoryID);
+        formData.append("productImage", imageFile);
+
+        console.log("=== FormData contents ===");
+        for (let [key, value] of formData.entries()) {
+            if (value instanceof File) {
+                console.log(`${key}: File(name=${value.name}, size=${value.size}, type=${value.type})`);
+            } else {
+                console.log(`${key}: ${value}`);
+            }
+        }
+
+        try {
+            const response = await api.post('/products/register', formData);
+            return response.data;
+        } catch (error) {
+            console.error("Error in registerNewProduct:", error);
+            throw error;
+        }
+    },
   // Puts
   updateProduct: async (pid, productData) => {
-      const response = await api.put('/products/productId=${pid}', productData);
+      const response = await api.put(`/products/productId=${pid}`, productData);
       return response.data;
   },
   
   //Patchs
-  updateProductImage: async (pid, imageFile) => {
+  updateProductImage: async (productData, imageFile) => {
     const formData = new FormData();
 
-    //Add DTO to Form as JSON BLob
-    formData.append(
-        'imageUpdateDto',
-        new Blob([JSON.stringify({productID: pid})], {type: 'application/json'})
-    );
-
-    // Add image file to form
-    formData.append('ProductImage', imageFile);
-
+      formData.append('ProductId', productData.ProductID);        // Add ProductId to body
+      formData.append('productImage', imageFile);     // Ensure correct field name
     //send request
-    const response = await api.patch('/products/productImage', formData, {
-        headers: {'Content-Type': 'multipart/form-data'},
-    });
+    const response = await api.patch('/products/productImage', formData);
     //return response
     return response.data;
   },

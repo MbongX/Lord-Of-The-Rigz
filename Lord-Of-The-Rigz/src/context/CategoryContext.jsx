@@ -4,10 +4,8 @@ import {categoriesServices} from "../services/api/Categories/categoriesServices.
 const CategoryContext = createContext();
 
 export const useCategoryContext = () => {
-
   const context = useContext(CategoryContext);
-  if(!context)
-  {
+  if(!context) {
     throw new Error('useCategoryContext must be used within a CategoryProvider');
   }
   return context;
@@ -19,69 +17,71 @@ export const CategoryProvider = ({children}) => {
   const [err, setErr] = useState(null);
 
   const getAllCategories = useCallback(async () => {
-    try
-    {
+    try {
+      console.log("📞 getAllCategories() called");
       setLoading(true);
       setErr(null);
+
       const data = await categoriesServices.getAllCategories();
-      setCategories(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
-    }
-    catch (error)
-    {
+      console.log("✅ Categories API Response:", data);
+
+      let processedData = [];
+      if (Array.isArray(data)) {
+        processedData = data;
+      } else if (data?.data && Array.isArray(data.data)) {
+        processedData = data.data;
+      }
+
+      console.log("✅ Processed Categories:", processedData);
+      setCategories(processedData);
+      console.log("✅ Categories state set to:", processedData);
+
+    } catch (error) {
+      console.error("❌ Error fetching categories:", error);
       setErr(error.message || "Failed to fetch categories");
-      console.error("Error fetching categories:", error);
-    }
-    finally
-    {
+    } finally {
       setLoading(false);
     }
   }, []);
 
-  // Optionally -> I can auto load categories when provider mounts
   useEffect(() => {
+    console.log("🚀 CategoryProvider mounted");
     getAllCategories();
   }, [getAllCategories]);
 
   const getCategoryById = useCallback(async (id) => {
-    try
-    {
+    try {
       setLoading(true);
       setErr(null);
-
       const data = await categoriesServices.getCategoryById(id);
       return data;
-    }
-    catch (error)
-    {
+    } catch (error) {
       setErr(error.message || "Failed to fetch category");
-      console.log("Error fetching product: ", error);
+      console.log("Error fetching category: ", error);
       return null;
-    }
-    finally
-    {
+    } finally {
       setLoading(false);
     }
   }, []);
 
   const createCategory = useCallback(async (createCategoryData) => {
-    try
-    {
+    try {
       setErr(null);
-
       const data = await categoriesServices.createCategory(createCategoryData);
-      setCategories([...categories,data]);
+      setCategories([...categories, data]);
       return data;
-    }
-    catch (error)
-    {
-      setErr(error.message || "Failed to create new category" );
+    } catch (error) {
+      setErr(error.message || "Failed to create new category");
       console.error("Error creating category: ", error);
-    }
-    finally
-    {
+    } finally {
       setLoading(false);
     }
-  },[categories]);
+  }, [categories]);
+
+  //
+  useEffect(() => {
+    console.log("📤 Categories state updated:", categories);
+  }, [categories]);
 
   const value = {
     categories,
@@ -92,9 +92,11 @@ export const CategoryProvider = ({children}) => {
     createCategory,
   };
 
+  console.log("📤 CategoryProvider providing value:", value);
+
   return (
-    <CategoryContext.Provider value={value}>
-      {children}
-    </CategoryContext.Provider>
+      <CategoryContext.Provider value={value}>
+        {children}
+      </CategoryContext.Provider>
   );
 };

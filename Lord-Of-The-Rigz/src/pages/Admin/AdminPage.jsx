@@ -1,17 +1,17 @@
-import React, { useState } from "react";
+import React, {useState} from "react";
+//adding react router
+import {Outlet, useNavigate} from "react-router-dom";
 import "./AdminPage.css";
-import { ReactComponent as InventoryIcon } from "/src/assets/icons/Admin/Inventory-sidenav-icon.svg";
-import { ReactComponent as UsersIcon } from "/src/assets/icons/Admin/user-management-sidenav-ico.svg";
-import { ReactComponent as OrdersIcon } from "/src/assets/icons/Admin/orders-sidenav-icon.svg";
-import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
-import { WalletMinimal } from "lucide-react";
-import { UserRoundCog } from 'lucide-react';
-
-
-
+import {ReactComponent as InventoryIcon} from "/src/assets/icons/Admin/Inventory-sidenav-icon.svg";
+import {ReactComponent as UsersIcon} from "/src/assets/icons/Admin/user-management-sidenav-ico.svg";
+import {ReactComponent as OrdersIcon} from "/src/assets/icons/Admin/orders-sidenav-icon.svg";
+import {ReactComponent as SiteLogo} from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
+import {UserRoundCog, WalletMinimal} from "lucide-react";
 
 
 const AdminPage = () => {
+    //initiate a navigate instance i guess
+    const navigate = useNavigate();
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -23,8 +23,32 @@ const AdminPage = () => {
         }
     };
 
-    return (
-        <div className="admin-layout">
+    // Menu Items with routes
+    const menuItems = [{
+        id: "product-purchase", label: "Product Purchase", icon: InventoryIcon, path: "/admin/",
+    }, {
+        id: "product-management", label: "Product Management", icon: UsersIcon, path: "/admin/products",
+    }, {
+        id: "wallet-management", label: "Wallet", icon: WalletMinimal, path: "/admin/wallet", isLucide: true,
+    }, {
+        id: "order-history", label: "Order History", icon: OrdersIcon, path: "/admin/orders",
+    }, {
+        id: "supplier-management", label: "Supplier Management", icon: UsersIcon, path: "/admin/suppliers"
+    }, {
+        id: "user-management", label: "UserManagement", icon: UserRoundCog, path: "/admin/users", isLucide: true,
+    },];
+
+    //menu click event handler
+    const handleMenuClick = (path) => {
+        //navigate to path
+        navigate(path);
+        //close mobile sidebar after click
+        if (mobileOpen) {
+            setMobileOpen(false);
+        }
+    };
+
+    return (<div className="admin-layout">
 
             {/* SIDEBAR */}
             <aside
@@ -38,30 +62,22 @@ const AdminPage = () => {
                 </div>
 
                 <ul className="sider-menu">
-                    <li className="menu-item">
-                       <InventoryIcon className="menu-icon" />
-                        <span className="menu-label">Product Purchase</span>
-                    </li>
-                    <li className="menu-item">
-                        <UsersIcon className="menu-icon" />
-                        <span className="menu-label">Product Management</span>
-                    </li>
-                    <li className="menu-item">
-                        <WalletMinimal size={20} />
-                        <span className="menu-label">Wallet</span>
-                    </li>
-                    <li className="menu-item">
-                        <UsersIcon className="menu-icon" />
-                        <span className="menu-label">Order History</span>
-                    </li>
-                    <li className="menu-item">
-                        <UsersIcon className="menu-icon" />
-                        <span className="menu-label">Supplier Management</span>
-                    </li>
-                    <li className="menu-item">
-                        <UserRoundCog size={20} />
-                        <span className="menu-label">User Management</span>
-                    </li>
+                    {menuItems.map((item) => (<li
+                            key={item.id}
+                            className="menu-item"
+                            onClick={() => handleMenuClick(item.path)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    handleMenuClick(item.path);
+                                }
+                            }}
+                        >
+                            {item.isLucide ? (<item.icon className="menu-icon"/>) : (
+                                <item.icon className="menu-icon"/>)}
+                            <span className="menu-label">{item.label}</span>
+                        </li>))}
                 </ul>
             </aside>
 
@@ -80,11 +96,10 @@ const AdminPage = () => {
 
                 {/* CONTENT */}
                 <main className="admin-content">
-                    Content || we'll display admin functionality here.
+                    <Outlet/> {/* Will render child routes here */}
                 </main>
             </div>
-        </div>
-    );
+        </div>);
 };
 
 export default AdminPage;

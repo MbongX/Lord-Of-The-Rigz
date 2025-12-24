@@ -1,4 +1,5 @@
-import {createContext,useContext,useState,useCallback} from "react";
+
+import {createContext,useContext,useState,useCallback, useEffect} from "react";
 import productServices from "../services/Api/Products/productServices.js";
 
 const ProductContext = createContext();
@@ -9,7 +10,7 @@ export const useProductContext = () => {
         throw new Error('useProductContext must be used within a ProductProvider');
     }
     return context;
-}
+};
 
 export const ProductProvider = ({children}) => {
   const [products,setProducts] = useState([]);
@@ -22,6 +23,10 @@ export const ProductProvider = ({children}) => {
       setErr(null);
       const data = await productServices.getAllProducts();
       //console.log('getAllProducts result:', data);
+      console.log('🔍 RAW API RESPONSE:', data);
+      console.log('🔍 data.data:', data.data);
+      console.log('🔍 Array.isArray(data):', Array.isArray(data));
+      console.log('🔍 Array.isArray(data.data):', Array.isArray(data.data));
       setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
     } catch (err) {
       setErr(err.message || 'Failed to fetch products');
@@ -30,7 +35,12 @@ export const ProductProvider = ({children}) => {
       setLoading(false);
     }
   }, []);
- 
+
+  useEffect(() => {
+    console.log('🚀 ProductProvider mounted');
+    getAllProducts();
+  }, [getAllProducts]);
+
    const getProductsById = useCallback(async (id) => {
     try 
     {
@@ -52,13 +62,13 @@ export const ProductProvider = ({children}) => {
     }
   }, []);
 
-  const registerProduct = useCallback(async (productData) => {
+  const registerProduct = useCallback(async (productData,imageFile) => {
     try 
     {
-      setErr(false);
+      setErr(null);
       //setLoading(true) => No need since we are registering a new product
 
-      const data = await productServices.registerNewProduct(productData);
+      const data = await productServices.registerNewProduct(productData,imageFile);
       setProducts([...products, data]);
       return data;
     }
@@ -93,8 +103,8 @@ export const ProductProvider = ({children}) => {
     try
     {
     setErr(null);
-    await productServices.deleteProduct(id);
-    setProducts(products.filter(p => p.productID === id));
+    await productServices.deleteProductByID(id);
+    setProducts(products.filter(p => p.productID !== id));
     return true;
     }
     catch (err)
@@ -103,7 +113,7 @@ export const ProductProvider = ({children}) => {
       console.error('Error deleting product : ', err);
       return false;
     }
-  }, [products])
+  }, [products]);
 
   const value = {
     products,

@@ -28,7 +28,7 @@ export const rules = {
           (v) => ((v && v.trim() !== "") && (v && (v.trim()).length < 19)) ? null : "Description should be less than 20 characters long",
           (v) => ((v && v.trim() !== "") && (v && (v.trim()).length > 500)) ? null : "Description should be less than 500 characters long",
         ],
-        Quantity: [
+        StockQuantity: [
             (v) => v && v.trim() !== "" ? null : "Quantity is required",
             (v) => v < 1 ? null : "Quantity must be at least 1",
             //stock cannot exceed 100

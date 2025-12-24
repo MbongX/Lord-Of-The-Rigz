@@ -7,12 +7,12 @@ export const rules = {
       ],
       CategoryID: [
           (v) => v && String(v).trim() !== "" ? null : "Category is required",
-          (v) => Number(v) > 0 ? null : "Invalid category selection",
+          //(v) => Number(v) > 0 ? null : "Invalid category selection",
       ],
       SupplierID: [
           (v) => v && String(v).trim() !== "" ? null : "Supplier is required",
       ],
-      Image: [
+      ProductImage: [
 
       ],
       ProductDescription: [
@@ -22,7 +22,7 @@ export const rules = {
       Price: [
         (v) => ((v > 0) && (v < 500000)) ? null : "Price range must be between 0 - 499999",
       ],
-      Quantity: [
+      StockQuantity: [
         (v) => ((v > 0) && (v < 500000)) ? null : "Price range must be between 0 - 499999",
       ],
       isActive: [

@@ -1,4 +1,4 @@
-import {createContext, useContext,useState,useCallback} from "react"
+import {createContext, useContext, useState, useCallback, useEffect} from "react"
 import {suppliersServices} from "../services/api/Suppliers/suppliersServices.js";
 
 const SupplierContext = createContext();
@@ -40,6 +40,12 @@ export const SupplierProvider = ({children}) => {
       setLoading(false);
     }
   }, []);
+
+  //auto load suppliers on mount
+  useEffect(() => {
+    getAllSuppliers();
+  }, [getAllSuppliers]);
+
 
   const getSupplierById = useCallback(async (id) => {
     try
