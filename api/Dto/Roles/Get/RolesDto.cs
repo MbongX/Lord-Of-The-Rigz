@@ -12,6 +12,8 @@ namespace Api.Dto.Roles
     public DateTime CreatedDateTime { get; set; }
     public DateTime UpdatedDateTime { get; set; }
     public int PermissionID { get; set; } 
+
+    //Navigation
     public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
   }
 }

@@ -22,7 +22,7 @@ namespace Api.Models
     // Navigation property to establish one-to-many relationship with permissions
 
     [ForeignKey(nameof(PermissionID))]
-    public required Permissions Permissions { get; set; }
+    public Permissions Permissions { get; set; }
 
   }
 }

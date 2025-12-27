@@ -422,4 +422,4 @@ const ProductListItem = ({ product, onQuickView, onAddToCart, categories }) => {
     );
 };
 
-export default Storefront;
+export default Storefront;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          

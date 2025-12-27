@@ -94,7 +94,7 @@ namespace Api.Controllers
       //check if we have data within our list
       if (productsBySupplier == null || productsBySupplier.Any())
       {
-        return NotFound($"No Products found under Supplirt : {supplierID}!");
+        return NotFound($"No Products found under Supplier : {supplierID}!");
       }
       else
       {
