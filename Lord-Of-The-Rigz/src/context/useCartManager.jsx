@@ -67,18 +67,20 @@ export const useCartManager = () => {
     };
     //Add product to cart with user feedback
     const addToCart = async (product, quantity = 1) => {
+        // Commenting out to test cart without auth validation
+ /*
         if (!user) {
             toast.error("Please log in to add items to cart");
             return false;
         }
-
+*/
         if (product.StockQuantity === 0)
         {
           toast.error("This product is out of stock");
           return false;
         }
         try {
-            const success = await addProductToCart(product, quantity);
+            const success = await addProductsToCart(product, quantity);
 
             if (success) {
                 toast.success(`${product.productName} added to cart!`, {
@@ -99,25 +101,26 @@ export const useCartManager = () => {
 
     // Update product quantity with validation
     const updateQuantity = async (productId, newQuantity) => {
-        if (newQuantity < 1) {
-            return removeProductFromCartByProductId(productId);
-        }
-
+        if (newQuantity < 1) return removeProductFromCartByProductId(productId);
         try {
-            const success = await updateProductQuantity(productId, newQuantity)
-            {
-                if (!success) {
-                    toast.error("Failed to update quantity");
-                    return false;
-                }
-                return true;
+            // implement or call existing provider method to update quantity
+            const success = await addProductsToCart(currentCart.walletAccountID, {
+                productID: productId,
+                quantity: newQuantity,
+                //stockQuantity: /* supply stock if needed */
+            });
+            if (!success) {
+                toast.error("Failed to update quantity");
+                return false;
             }
+            return true;
         } catch (error) {
-            console.erorr("Failed to update quautity");
+            console.error("Failed to update quantity", error);
             toast.error("Failed to update quantity");
             return false;
         }
-    }
+    };
+
 
     //removing product from cart with confirmation
 

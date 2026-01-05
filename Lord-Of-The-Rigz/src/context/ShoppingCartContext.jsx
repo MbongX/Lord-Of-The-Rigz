@@ -115,14 +115,24 @@ export const ShoppingCartProvider = ({ children }) => {
   // Add products to cart
   const addProductsToCart = useCallback(async (id, requestData) => {
     try {
+      /*
+      * start
+      * get walletID, ProductData
+      * check if ProductData exists within Cart
+      * *If present
+      * *increment
+      * else
+      * put new product
+      *
+      * */
       setErr(null);
       setPendingOperations((prev) => prev + 1);
 
       let updatedItems;
-      const existingItem = currentCartItems.find(
-          (item) => item.productID === requestData.productID
-      );
-
+      let currentDataItem = requestData; // update the state
+//      const existingItem = currentDataItem.find(
+//           (item) => item.productID === requestData.productID
+//       );
       if (existingItem) {
         updatedItems = currentCartItems.map((item) =>
             item.productID === requestData.productID
@@ -149,7 +159,7 @@ export const ShoppingCartProvider = ({ children }) => {
           },
         ];
       }
-
+      console.log("Log updated items in cart:", updatedItems);
       setCurrentCartItems(updatedItems);
 
       await shoppingCartServices.updateCartByWalletId(currentCart.walletAccountID, {

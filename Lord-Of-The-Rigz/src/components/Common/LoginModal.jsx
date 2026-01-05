@@ -1,6 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useState } from 'react'
 import { useApiClient } from "../../services/api/api.js"
+//import { loginValidator } from "../../services/Login/loginService.js";
 import "../../styles/cyberpunk.css"
 
 export default function LoginModal({ onClose }) {
@@ -21,15 +22,22 @@ export default function LoginModal({ onClose }) {
             if (!email.includes('@')) {
                 setError('Invalid email format');
                 setLoading(false);
-                return
+                return null;
             }
             if (password.length < 6) {
                 setError('Password must be at least 6 characters')
                 setLoading(false);
-                return
+                return null;
             }
 
-            // Your existing backend endpoint
+
+
+            // Call Login Service here to replace backend endpoint
+
+            const authenticated = await loginValidator(email, password);
+
+            /*// Your existing backend endpoint
+
             const response = await fetch(
                 `${import.meta.env.VITE_API_URL}/api/users/login`,
                 {
@@ -39,15 +47,21 @@ export default function LoginModal({ onClose }) {
                 }
             )
 
+
             if (!response.ok) {
                 const data = await response.json()
                 throw new Error(data.message || 'Login failed')
             }
+            */
 
+            /*// Commenting out JWT for now
             const data = await response.json()
             // Store JWT from your backend
             localStorage.setItem('jwt', data.token)
             onClose()
+
+             */
+
         } catch (err) {
             setError(err.message)
         } finally {

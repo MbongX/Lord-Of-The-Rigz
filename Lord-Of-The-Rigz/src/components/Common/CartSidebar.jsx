@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useCartManager } from "../../context/useCartManager.jsx";
+import { useCartManager } from "../../context/useCartManager.jsx"
 import toast from 'react-hot-toast';
 import './CartSidebar.css';
 import {useShoppingCartContext} from "../../context/ShoppingCartContext.jsx";

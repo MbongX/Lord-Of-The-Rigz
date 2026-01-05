@@ -1,0 +1,135 @@
+import {createContext,useContext,useState,useCallback, useEffect} from "react";
+import {usersServices} from "../services/api/Users/usersServices.js";
+import {data} from "react-router-dom";
+
+const useUsersContext = () => {
+    const context = useContext(UsersContext);
+    if(!context)
+    {
+      throw new Error("useUsersContext must be used within a UserProvider context");
+    }
+    return context;
+};
+
+export const UserProvider = ({children}) => {
+    const [users,setUsers] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+
+    const getAllUsers = useCallback(async () => {
+      try
+      {
+        setLoading(true);
+        setError(null);
+
+        const data = await usersServices.getAllUsers();
+        setUsers(data);
+      }
+        catch (error)
+      {
+            setError(error);
+            console.error("Error fetching users ", error);
+      }
+      finally
+      {
+          setLoading(false);
+      }
+    }, []);
+
+    useEffect(() => {
+        //debugging
+        console.log("UsersProvider mounted");
+        getAllUsers();
+    },[getAllUsers]);
+
+    const getUserById = useCallback(async (id) => {
+        try
+        {
+          setLoading(true);
+          setError(null);
+
+          const data = await usersServices.getUserById(id);
+          return data;
+        }
+        catch (error)
+        {
+          setError(error.message || "Failed to fetch user");
+          console.error("Error fetching user : ", error);
+          return null;
+        }
+        finally
+        {
+            setLoading(false);
+        }
+    }, []);
+
+    const getUserByEmail = useCallBack(async (email) => {
+        try
+        {
+            setLoading(true);
+            setError(null);
+
+            const data = await usersServices.getUserByEmail(email);
+            return data;
+        }
+       catch (error)
+        {
+            setError(error.message || "Failed to fetch user by email");
+            console.error("Error fetching users ", error);
+            return null;
+        }
+        finally
+        {
+            setLoading(false);
+        }
+    }, []);
+
+    const registerUser = useCallback(async (requestData) => {
+        try
+        {
+            const data = await usersServices.registerUser(requestData);
+            setUsers([...users, data]);
+            return data;
+        }
+        catch (error)
+        {
+            setError(error.messgae || "Failed to register user");
+            console.error("Error registering user");
+        }
+    }, [users]);
+
+    const updateUserById = useCallback(async (id,requestData) => {
+        try
+        {
+            setError(null);
+
+            await usersServices.updateUser(id,requestData);
+            setUsers(users.map(u => p.userID === id ? data : u));
+            return data;
+
+        }
+        catch (error)
+        {
+            setError(error.message || "Failed to update user");
+            console.error("Error updating user: ", error);
+            return null;
+        }
+    }, [users]);
+
+    const value = {
+        users,
+        loading,
+        error,
+        getAllUsers,
+        getUserById,
+        getUserByEmail,
+        registerUser,
+        updateUserById
+    };
+
+    return (
+        <UserContext.Provider value={value}>
+            {children}
+        </UserContext.Provider>
+    );
+};

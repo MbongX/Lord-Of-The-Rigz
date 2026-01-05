@@ -71,7 +71,7 @@ const Storefront = () => {
     }, [products, searchTerm, selectedCategory, priceRange, sortBy]);
 
     // Setup polling for product updates
-    useEffect(() => {
+   /* useEffect(() => {
         setupPolling();
 
         return () => {
@@ -80,6 +80,7 @@ const Storefront = () => {
             }
         };
     }, [getAllProducts]);
+    */
 
     const setupPolling = () => {
         const pollInterval = 30000; // 30 seconds
@@ -142,11 +143,14 @@ const Storefront = () => {
     };
 
     const handleAddToCart = async (product) => {
-        if (!user) {
+       //commenting out to test cart without login auth validation
+        /* if (!user) {
             toast.error('Please log in to add items to cart');
             navigate('/login');
             return;
         }
+        */
+
 
         await addToCart(product, 1);
     };
