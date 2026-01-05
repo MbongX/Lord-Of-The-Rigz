@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth0 } from "@auth0/auth0-react";
+import {useCartManager} from "../../context/useCartManager.jsx";
 import { useProductContext } from '../../context/ProductContext.jsx';
 import { useCategoryContext } from '../../context/CategoryContext.jsx';
 import { getCategoryName } from '../../services/Utils/mappers.js';
@@ -9,11 +11,13 @@ import ProductQuickView from './ProductQuickView.jsx';
 
 const Storefront = () => {
     const navigate = useNavigate();
+    const {user} = useAuth0;
     const reconnectTimeoutRef = useRef(null);
 
     // Get data and methods from context providers
     const { products, getAllProducts } = useProductContext();
     const { categories, getAllCategories } = useCategoryContext();
+    const { addToCart, getTotalItems } = useCartManager();
 
     // State Management
     const [filteredProducts, setFilteredProducts] = useState([]);
@@ -51,6 +55,14 @@ const Storefront = () => {
 
         initializeData();
     }, [getAllProducts, getAllCategories]);
+
+    // Initialize cart when user logs in
+    useEffect(() => {
+        if (user?.sub) {
+            console.log('👤 User logged in, initializing cart...');
+            // Cart initialization happens in useCartManager on first add
+        }
+    }, [user?.sub]);
 
     // Filter and sort products
     useEffect(() => {
@@ -129,9 +141,14 @@ const Storefront = () => {
         setShowQuickView(true);
     };
 
-    const handleAddToCart = (product) => {
-        // TODO: Implement add to cart functionality with shopping cart context
-        toast.success(`${product.productName} added to cart!`);
+    const handleAddToCart = async (product) => {
+        if (!user) {
+            toast.error('Please log in to add items to cart');
+            navigate('/login');
+            return;
+        }
+
+        await addToCart(product, 1);
     };
 
     const handlePriceRangeChange = (e) => {

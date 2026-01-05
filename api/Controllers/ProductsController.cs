@@ -92,7 +92,7 @@ namespace Api.Controllers
         .ToListAsync();
 
       //check if we have data within our list
-      if (productsBySupplier == null || productsBySupplier.Any())
+      if (productsBySupplier == null || productsBySupplier.Count == 0)
       {
         return NotFound($"No Products found under Supplier : {supplierID}!");
       }

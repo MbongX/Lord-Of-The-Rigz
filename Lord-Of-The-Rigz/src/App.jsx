@@ -8,6 +8,7 @@ import RegisterProduct from "./pages/Admin/InventoryManagement/RegisterProduct.j
 import ProductManagement from "./pages/Admin/ProductManagement/ProductManagement.jsx"
 import { AppProviders } from "./context/AppProviders.jsx"
 import { Toaster } from "react-hot-toast"
+import {Auth0Provider} from "@auth0/auth0-react";
 import './App.css'
 
 // Import other admin pages (create these)
@@ -51,12 +52,19 @@ function AppLayout() {
 function App() {
     return (
         <Router>
-            <AppProviders>
-                <AppLayout />
-                <Toaster position="top-right" reverseOrder={false} />
-            </AppProviders>
+            <Auth0Provider
+                domain={import.meta.env.VITE_AUTH0_DOMAIN}
+                clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
+                redirectUri={window.location.origin}
+                audience={import.meta.env.VITE_AUTH0_AUDIENCE}
+            >
+                <AppProviders>
+                    <AppLayout />
+                    <Toaster position="top-right" reverseOrder={false} />
+                </AppProviders>
+            </Auth0Provider>
         </Router>
-    );
+    )
 }
 
 export default App;

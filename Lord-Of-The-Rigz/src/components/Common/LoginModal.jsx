@@ -1,0 +1,145 @@
+import { useAuth0 } from '@auth0/auth0-react'
+import { useState } from 'react'
+import { useApiClient } from "../../services/api/api.js"
+import "../../styles/cyberpunk.css"
+
+export default function LoginModal({ onClose }) {
+    const { loginWithPopup, isAuthenticated } = useAuth0()
+    const apiClient = useApiClient()
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+
+    // ✅ Custom login (existing users)
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+
+        try {
+            if (!email.includes('@')) {
+                setError('Invalid email format');
+                setLoading(false);
+                return
+            }
+            if (password.length < 6) {
+                setError('Password must be at least 6 characters')
+                setLoading(false);
+                return
+            }
+
+            // Your existing backend endpoint
+            const response = await fetch(
+                `${import.meta.env.VITE_API_URL}/api/users/login`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                }
+            )
+
+            if (!response.ok) {
+                const data = await response.json()
+                throw new Error(data.message || 'Login failed')
+            }
+
+            const data = await response.json()
+            // Store JWT from your backend
+            localStorage.setItem('jwt', data.token)
+            onClose()
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // ✅ Auth0 login (new users or existing users using Auth0)
+    const handleAuth0Login = async () => {
+        try {
+            setLoading(true)
+            await loginWithPopup()
+
+            // After Auth0 login, optionally fetch user profile from your backend
+            if (apiClient && isAuthenticated) {
+                const response = await apiClient.get('/users/profile')
+                console.log('User profile from backend:', response.data)
+            }
+
+            onClose()
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <>
+            <div className="modal-backdrop" onClick={onClose}></div>
+
+            <div className="modal">
+                <div className="modal-header">
+                    <h2 className="modal-title">SYSTEM ACCESS</h2>
+                    <button
+                        className="modal-close"
+                        onClick={onClose}
+                        aria-label="Close modal"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="modal-form">
+                    <div className="form-group">
+                        <label htmlFor="email">USERNAME / EMAIL</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="Enter your email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="password">PASSWORD</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+
+                    {error && <div className="error-message">{error}</div>}
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={loading}
+                    >
+                        {loading ? 'INITIALIZING...' : 'INITIALIZE LOGIN'}
+                    </button>
+                </form>
+
+                <div className="modal-divider">
+                    <span>Or connect with:</span>
+                </div>
+
+                <button
+                    type="button"
+                    className="btn btn-oauth"
+                    onClick={handleAuth0Login}
+                    disabled={loading}
+                >
+                    🔐 AUTH0 LOGIN
+                </button>
+            </div>
+        </>
+    )
+}

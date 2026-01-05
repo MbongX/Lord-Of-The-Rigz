@@ -1,6 +1,3 @@
-
-
-
 namespace Api.Models
 {
   using System;
@@ -17,6 +14,6 @@ namespace Api.Models
     public DateTime UpdatedDateTime { get; set; }
 
     //Naviation Properties
-    public List<Roles> Roles { get; set; } = new List<Roles>();
+    public List<RolePermissions> RolePermissions { get; set; } = new List<RolePermissions>();
   }
 }

@@ -13,8 +13,9 @@ namespace Api.Dto.Roles.Post
       ErrorMessage = "Description must be great than 10 characters and less than 255 characters")]
     public string Description { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "PermissionID is required")]
-    public int PermissionID { get; set; }
+    [Required(ErrorMessage = "At least one permission is required")]
+    //public int PermissionID { get; set; }
+    public int[] PermissionIDs { get; set; } = Array.Empty<int>();
 
     //[Required(ErrorMessage = "CreatedDateTime is required")]
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;

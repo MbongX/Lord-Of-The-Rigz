@@ -7,6 +7,470 @@ namespace Api.Controllers
   using Api.Dto.Users.Put;
   using Api.Mappers;
   using Api.Services;
+  using Microsoft.AspNetCore.Authorization;
+  using Microsoft.AspNetCore.Mvc;
+  using Microsoft.EntityFrameworkCore;
+
+  /// <summary>
+  /// Users API Controller
+  /// Handles user management operations including registration, retrieval, and profile updates
+  ///
+  /// IMPORTANT: This controller handles TRADITIONAL registration (username/password)
+  /// For AUTH0 users, the Auth0ClaimsMiddleware automatically creates users when they authenticate
+  ///
+  /// HYBRID APPROACH:
+  /// - Users can register traditionally with username/password
+  /// - Users can login with Auth0 (which auto-creates user if email matches)
+  /// - Same user can have both password and Auth0Id
+  /// </summary>
+  [Route("api/users")]
+  [ApiController]
+  public class UsersController : ControllerBase
+  {
+    /// <summary>
+    /// Database context for accessing Users table
+    /// </summary>
+    private readonly ApplicationDBContext _context;
+
+    /// <summary>
+    /// Service for hashing and verifying passwords using BCrypt
+    /// Only used for traditional (non-Auth0) users
+    /// </summary>
+    private readonly PasswordServices _passwordService;
+
+    /// <summary>
+    /// Logger for tracking operations and debugging
+    /// </summary>
+    private readonly ILogger<UsersController> _logger;
+
+    /// <summary>
+    /// Constructor with dependency injection
+    /// </summary>
+    public UsersController(
+      ApplicationDBContext context,
+      PasswordServices passwordService,
+      ILogger<UsersController> logger)
+    {
+      _context = context;
+      _passwordService = passwordService;
+      _logger = logger;
+    }
+
+    /// <summary>
+    /// GET /api/users/all
+    /// Retrieves all users from the database
+    ///
+    /// Returns: List of all users with basic profile information
+    /// Security Note: Consider implementing pagination and authentication
+    /// </summary>
+    /// <returns>IActionResult with list of users</returns>
+    [HttpGet("all")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+      try
+      {
+        _logger.LogInformation("Fetching all users");
+
+        var userList = await _context.Users.ToListAsync();
+        var userDtos = userList.Select(s => s.ToUserDto());
+
+        _logger.LogInformation($"Retrieved {userList.Count} users");
+        return Ok(userDtos);
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in GetAllUsers: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while retrieving users" });
+      }
+    }
+
+    /// <summary>
+    /// GET /api/users/uid={user_id}
+    /// Retrieves a specific user by their UserID
+    ///
+    /// Route Parameter:
+    /// - user_id: The unique identifier of the user
+    ///
+    /// Returns: User profile information (excluding password hash and Auth0Id)
+    /// </summary>
+    /// <param name="user_id">The unique user identifier</param>
+    /// <returns>IActionResult with user details or NotFound</returns>
+    [HttpGet("uid={user_id}")]
+    public async Task<IActionResult> GetUserByID([FromRoute] int user_id)
+    {
+      try
+      {
+        // Validate input
+        if (user_id <= 0)
+        {
+          _logger.LogWarning($"Invalid user ID provided: {user_id}");
+          return BadRequest(new { error = "User ID must be greater than 0" });
+        }
+
+        _logger.LogInformation($"Fetching user with ID: {user_id}");
+
+        var user = await _context.Users.FindAsync(user_id);
+
+        if (user == null)
+        {
+          _logger.LogWarning($"User with ID {user_id} not found");
+          return NotFound(new { error = $"User with ID {user_id} not found" });
+        }
+
+        _logger.LogInformation($"Successfully retrieved user {user_id}");
+        return Ok(user.ToUserDto());
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in GetUserByID: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while retrieving the user" });
+      }
+    }
+
+    /// <summary>
+    /// GET /api/users/eid={email_id}
+    /// Retrieves a specific user by their email address
+    ///
+    /// Route Parameter:
+    /// - email_id: The email address of the user (must be URL encoded)
+    ///
+    /// Returns: User profile information
+    ///
+    /// NOTE: Email must be URL encoded in request:
+    /// Example: /api/users/eid=test%40email.com (@ encoded as %40)
+    /// </summary>
+    /// <param name="email_id">The email address of the user</param>
+    /// <returns>IActionResult with user details or NotFound</returns>
+    [HttpGet("eid={email_id}")]
+    public async Task<IActionResult> GetUserByEmail([FromRoute] string email_id)
+    {
+      try
+      {
+        // Validate input
+        if (string.IsNullOrWhiteSpace(email_id))
+        {
+          _logger.LogWarning("Empty email provided");
+          return BadRequest(new { error = "Email address is required" });
+        }
+
+        _logger.LogInformation($"Fetching user with email: {email_id}");
+
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailAddress == email_id);
+
+        if (user == null)
+        {
+          _logger.LogWarning($"User with email {email_id} not found");
+          return NotFound(new { error = $"User with email {email_id} not found" });
+        }
+
+        _logger.LogInformation($"Successfully retrieved user with email {email_id}");
+        return Ok(user.ToUserDto());
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in GetUserByEmail: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while retrieving the user" });
+      }
+    }
+
+    /// <summary>
+    /// POST /api/users/register
+    /// Registers a new user with traditional username/password authentication
+    ///
+    /// Request Body: UserRegistrationDto with user details and password
+    ///
+    /// Validations:
+    /// - Username must be unique
+    /// - Email must be unique
+    /// - IDNumber must be unique
+    /// - PassportNumber must be unique
+    /// - Password is hashed with BCrypt before storage
+    ///
+    /// Hybrid Approach:
+    /// If a user later authenticates via Auth0 with the same email:
+    /// - Auth0ClaimsMiddleware will link the Auth0Id to this user
+    /// - User can then login with either method
+    ///
+    /// Returns: Created user profile (201 Created)
+    /// </summary>
+    /// <param name="userDto">The registration details</param>
+    /// <returns>IActionResult with created user or validation error</returns>
+    [HttpPost("register")]
+    public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto userDto)
+    {
+      try
+      {
+        // Input validation
+        if (!ModelState.IsValid)
+        {
+          _logger.LogWarning("Invalid registration request");
+          return BadRequest(ModelState);
+        }
+
+        _logger.LogInformation($"Processing registration for username: {userDto.Username}");
+
+        // ═══════════════════════════════════════════════════════════════
+        // Check for duplicate values - all must be unique
+        // ═══════════════════════════════════════════════════════════════
+
+        bool usernameExists = await _context.Users
+          .AnyAsync(u => u.Username == userDto.Username);
+        if (usernameExists)
+        {
+          _logger.LogWarning($"Registration failed: Username '{userDto.Username}' already exists");
+          return Conflict(new { message = "Username already exists. Please choose a different username." });
+        }
+
+        bool idNumberExists = await _context.Users
+          .AnyAsync(u => u.IDNumber == userDto.IDNumber);
+        if (idNumberExists)
+        {
+          _logger.LogWarning($"Registration failed: IDNumber '{userDto.IDNumber}' already exists");
+          return Conflict(new { message = "ID Number already exists. Please check your details." });
+        }
+
+        bool passportNumberExists = await _context.Users
+          .AnyAsync(u => u.PassportNumber == userDto.PassportNumber);
+        if (passportNumberExists)
+        {
+          _logger.LogWarning($"Registration failed: PassportNumber '{userDto.PassportNumber}' already exists");
+          return Conflict(new { message = "Passport Number already exists. Please use a different passport number." });
+        }
+
+        bool emailExists = await _context.Users
+          .AnyAsync(u => u.EmailAddress == userDto.EmailAddress);
+        if (emailExists)
+        {
+          _logger.LogWarning($"Registration failed: Email '{userDto.EmailAddress}' already exists");
+          // For hybrid approach: User might exist and be linked to Auth0
+          // Consider suggesting login instead
+          return Conflict(new { message = "Email Address already exists. Please use a different email or login if you have an account." });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Hash password and create new user
+        // ═══════════════════════════════════════════════════════════════
+
+        var hashedPassword = _passwordService.HashPassword(userDto.Password);
+        var registrationModel = userDto.ToUserRegistrationDto(hashedPassword);
+
+        await _context.Users.AddAsync(registrationModel);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation($"Successfully registered new user: {registrationModel.UserID}");
+
+        return CreatedAtAction(
+          nameof(GetUserByID),
+          new { user_id = registrationModel.UserID },
+          registrationModel.ToUserDto()
+        );
+      }
+      catch (DbUpdateException ex)
+      {
+        _logger.LogError($"Database error during registration: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while registering the user" });
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in RegisterUser: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred during registration" });
+      }
+    }
+
+    /// <summary>
+    /// PUT /api/users/userId={uid}
+    /// Updates an existing user's profile information
+    ///
+    /// Route Parameter:
+    /// - uid: The user ID to update (must match UserID in request body)
+    ///
+    /// Immutable Fields (cannot be changed):
+    /// - UserID: Primary key, never changes
+    /// - IDNumber: National ID is immutable
+    /// - DOB: Date of birth is immutable
+    /// - EthnicGroup: Immutable for record integrity
+    /// - Gender: Immutable for record integrity
+    /// - Auth0Id: Managed only by Auth0Service/middleware
+    ///
+    /// Mutable Fields (can be updated):
+    /// - FirstName, LastName, MiddleName
+    /// - PassportNumber
+    /// - Email
+    /// - ContactNumber
+    /// - Username (should be unique)
+    /// - Password (will be hashed if provided)
+    /// - AccountStatus
+    ///
+    /// Security Validations:
+    /// - Route ID must match request body UserID
+    /// - Immutable fields must match current database values
+    /// - For Auth0 users: password is managed by Auth0, not updated here
+    ///
+    /// Returns: Updated user profile (200 OK)
+    /// </summary>
+    /// <param name="uid">The user ID from the route</param>
+    /// <param name="updateDto">The updated user information</param>
+    /// <returns>IActionResult with updated user or validation error</returns>
+    [HttpPut("userId={uid}")]
+    public async Task<IActionResult> UpdateUser([FromRoute] int uid, [FromBody] UpdateUsersDto updateDto)
+    {
+      try
+      {
+        // Validate input
+        if (uid <= 0)
+        {
+          _logger.LogWarning($"Invalid user ID: {uid}");
+          return BadRequest(new { error = "User ID must be greater than 0" });
+        }
+
+        if (!ModelState.IsValid)
+        {
+          _logger.LogWarning($"Invalid update request for user {uid}");
+          return BadRequest(ModelState);
+        }
+
+        _logger.LogInformation($"Processing update for user: {uid}");
+
+        // ═══════════════════════════════════════════════════════════════
+        // Verify route ID matches request body ID (security check)
+        // ═══════════════════════════════════════════════════════════════
+
+        if (uid != updateDto.UserID)
+        {
+          _logger.LogWarning($"User ID mismatch: route={uid}, body={updateDto.UserID}");
+          return BadRequest(new { error = "User ID in URL does not match request body" });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Find user in database
+        // ═══════════════════════════════════════════════════════════════
+
+        var userUpdate = await _context.Users.FirstOrDefaultAsync(u => u.UserID == uid);
+        if (userUpdate == null)
+        {
+          _logger.LogWarning($"User not found: {uid}");
+          return NotFound(new { error = $"User with ID {uid} not found" });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Validate immutable fields - these cannot be changed
+        // ═══════════════════════════════════════════════════════════════
+
+        // ID Number is immutable
+        if (userUpdate.IDNumber != updateDto.IDNumber)
+        {
+          _logger.LogWarning($"Attempt to change immutable field IDNumber for user {uid}");
+          return BadRequest(new { error = "ID Number cannot be changed after registration" });
+        }
+
+        // Date of Birth is immutable
+        if (userUpdate.DOB != updateDto.DOB)
+        {
+          _logger.LogWarning($"Attempt to change immutable field DOB for user {uid}");
+          return BadRequest(new { error = "Date of Birth cannot be changed after registration" });
+        }
+
+        // Ethnic Group is immutable
+        if (userUpdate.EthnicGroup != updateDto.EthnicGroup)
+        {
+          _logger.LogWarning($"Attempt to change immutable field EthnicGroup for user {uid}");
+          return BadRequest(new { error = "Ethnic Group cannot be changed after registration" });
+        }
+
+        // Gender is immutable
+        if (userUpdate.Gender != updateDto.Gender)
+        {
+          _logger.LogWarning($"Attempt to change immutable field Gender for user {uid}");
+          return BadRequest(new { error = "Gender cannot be changed after registration" });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Check for duplicate values in unique fields
+        // ═══════════════════════════════════════════════════════════════
+
+        // Username must be unique (unless it's the same user)
+        bool usernameTaken = await _context.Users
+          .AnyAsync(u => u.Username == updateDto.Username && u.UserID != uid);
+        if (usernameTaken)
+        {
+          _logger.LogWarning($"Username '{updateDto.Username}' already taken by another user");
+          return Conflict(new { error = "Username is already taken by another user" });
+        }
+
+        // Email must be unique (unless it's the same user)
+        bool emailTaken = await _context.Users
+          .AnyAsync(u => u.EmailAddress == updateDto.EmailAddress && u.UserID != uid);
+        if (emailTaken)
+        {
+          _logger.LogWarning($"Email '{updateDto.EmailAddress}' already taken by another user");
+          return Conflict(new { error = "Email is already taken by another user" });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Update mutable fields only
+        // ═══════════════════════════════════════════════════════════════
+
+        userUpdate.Firstname = updateDto.Firstname;
+        userUpdate.Middlename = updateDto.Middlename;
+        userUpdate.Lastname = updateDto.Lastname;
+        userUpdate.PassportNumber = updateDto.PassportNumber; // Can be updated
+        userUpdate.EmailAddress = updateDto.EmailAddress;
+        userUpdate.ContactNumber = updateDto.ContactNumber;
+        userUpdate.Username = updateDto.Username;
+        userUpdate.AccountStatus = updateDto.AccountStatus;
+
+        // ═══════════════════════════════════════════════════════════════
+        // Handle password update - hash if new password provided
+        // ═══════════════════════════════════════════════════════════════
+
+        // IMPORTANT for hybrid approach:
+        // If user has Auth0 linked (Auth0Id is not empty):
+        // Password changes might not be used if user authenticates via Auth0
+        if (!string.IsNullOrWhiteSpace(updateDto.Password))
+        {
+          if (updateDto.Password != userUpdate.Password) // Check if password is actually different
+          {
+            // Hash the new password
+            var hashedPassword = _passwordService.HashPassword(updateDto.Password);
+            userUpdate.Password = hashedPassword;
+            _logger.LogInformation($"Password updated for user {uid}");
+          }
+        }
+
+        // Set update timestamp
+        userUpdate.CreatedDateTime = DateTime.Now;
+
+        // Save changes
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation($"Successfully updated user {uid}");
+        return Ok(userUpdate.ToUserDto());
+      }
+      catch (DbUpdateException ex)
+      {
+        _logger.LogError($"Database error during update: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while updating the user" });
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in UpdateUser: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while updating the user" });
+      }
+    }
+  }
+}
+
+
+/*
+namespace Api.Controllers
+{
+  using System.Linq;
+  using System.Threading.Tasks;
+  using Api.Data;
+  using Api.Dto.Users;
+  using Api.Dto.Users.Put;
+  using Api.Mappers;
+  using Api.Services;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
 
@@ -33,10 +497,10 @@ namespace Api.Controllers
 
       return Ok(userList);//no need to tag it here as IEnumerable as it is inferred automatically
     }
-    /* No need as endpoint works fine
-    [HttpGet]
-    public IActionResult Get() => Ok("Hello from TestController!");
-    */
+    // No need as endpoint works fine
+    //[HttpGet]
+    //public IActionResult Get() => Ok("Hello from TestController!");
+
 
     //Getting details of a specific user by their userID
     [HttpGet("uid={user_id}")]
@@ -81,15 +545,7 @@ namespace Api.Controllers
     //Get Endpoints
     [HttpPost("register")]
     //[ActionName("Register New User")]
-    /*public IActionResult RegisterUser([FromBody] UserRegistrationDto UserDto)
-    {
-      var RegistrationModel = UserDto.ToUserRegistrationDto();
-      _context.Users.Add(RegistrationModel);
-      _context.SaveChanges();
 
-      return CreatedAtAction(nameof(GetUserByID), new { user_id = RegistrationModel.UserID},RegistrationModel.ToUserDto());
-    }
-    */
     public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto UserDto)
     {
       //First check username if exists
@@ -212,3 +668,4 @@ namespace Api.Controllers
     }
   }
 }
+*/

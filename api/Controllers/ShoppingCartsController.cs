@@ -183,8 +183,8 @@ namespace Api.Controllers
         new { walletId = addModel.WalletAccountID }, addModel.ToShoppingCartsDto());
     }
     //Put Endpoints
-    [HttpPut("wid={walletId}")] //or can use ShoppingCartId
-    public async Task<IActionResult> AddProductsToCart([FromRoute] int walletId, [FromBody] UpdateShoppingCartDto updateDto)
+    [HttpPut("update-cart/wid={walletId}")] //or can use ShoppingCartId
+    public async Task<IActionResult> UpdateCartByWalletId([FromRoute] int walletId, [FromBody] UpdateShoppingCartDto updateDto)
     {
       //Validation Checks
       //1. product check //Breakpoint

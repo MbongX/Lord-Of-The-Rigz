@@ -1,19 +1,18 @@
 namespace Api.Dto.Roles
 {
+  using Api.Dto.RolePermissions.Get;
   using System;
   using System.Collections.Generic;
-  using Api.Models;
 
-    public class RolesDto
-  { 
+  public class RolesDto
+  {
     public int RoleID { get; set; }
     public string RoleName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public DateTime CreatedDateTime { get; set; }
     public DateTime UpdatedDateTime { get; set; }
-    public int PermissionID { get; set; } 
 
-    //Navigation
-    public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
+    // Fix Applied: Changed from List<RolePermissions> to List<RolePermissionsDto>
+    public List<RolePermissionsDto> Permissions { get; set; } = new List<RolePermissionsDto>();
   }
 }

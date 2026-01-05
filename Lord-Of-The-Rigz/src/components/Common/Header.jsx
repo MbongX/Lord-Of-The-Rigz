@@ -1,5 +1,105 @@
+import { useAuth0 } from '@auth0/auth0-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useCartManager } from "../../context/useCartManager.jsx"
+import { useShoppingCartContext } from '../../context/ShoppingCartContext.jsx'
+import CartSidebar from "./CartSidebar.jsx"
+import LoginModal from './LoginModal'
+import RegisterModal from './RegisterModal'
+import { ReactComponent as SiteLogo } from '/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg'
+import '../../styles/cyberpunk.css'
+
 export default function Header() {
-    return(
-        <header>Header (coming soon)</header>
-    );
+    const { user, isAuthenticated, logout } = useAuth0()
+    const navigate = useNavigate();
+
+    //  Get cart functions and state
+    const { addToCart } = useCartManager();
+    const { itemCount, pendingOperations } = useShoppingCartContext()
+
+    //  Local state for modals and cart sidebar
+    const [showLogin, setShowLogin] = useState(false)
+    const [showRegister, setShowRegister] = useState(false)
+    const [showCart, setShowCart] = useState(false)
+
+    return (
+        <header className="header">
+            <div className="header-container">
+                {/* LEFT: Logo */}
+                <div className="header-left">
+                    <div className="brand">
+                        <SiteLogo className="brand-icon" />
+                        <span className="brand-text">LORD </span>
+                        <span className="brand-accent">OF The RIGZ</span>
+                    </div>
+                </div>
+
+                {/* RIGHT: Cart Icon + Auth Buttons */}
+                <div className="header-right">
+                    {/*  CART ICON WITH BADGE - Only show when authenticated */}
+                    {(isAuthenticated || !isAuthenticated ) && (
+                        <button
+                            className="cart-icon-button"
+                            onClick={() => setShowCart(true)}
+                            title="Shopping Cart"
+                            disabled={pendingOperations > 0}
+                        >
+                            🛒
+
+                            {/* Badge shows item count */}
+                            {itemCount > 0 && (
+                                <span className="cart-badge">{itemCount}</span>
+                            )}
+
+                            {/* Loading indicator when operations pending */}
+                            {pendingOperations > 0 && (
+                                <span className="cart-loading">⏳</span>
+                            )}
+                        </button>
+                    )}
+
+                    {/*  AUTH SECTION - Login/Register or User Info + Logout */}
+                    {isAuthenticated ? (
+                        <div className="user-section">
+                            <span className="user-name">{user?.email}</span>
+                            <button
+                                className="btn btn-logout"
+                                onClick={() => logout({ returnTo: window.location.origin })}
+                            >
+                                LOGOUT
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="auth-buttons">
+                            <button
+                                className="btn btn-login"
+                                onClick={() => setShowLogin(true)}
+                            >
+                                LOGIN
+                            </button>
+                            <button
+                                className="btn btn-register"
+                                onClick={() => setShowRegister(true)}
+                            >
+                                REGISTER
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/*  CART SIDEBAR - Only show when authenticated */}
+            {(isAuthenticated ||!isAuthenticated) && (
+                <CartSidebar isOpen={showCart} onClose={() => setShowCart(false)} />
+            )}
+
+            {/*  LOGIN & REGISTER MODALS */}
+            {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
+            {showRegister && (
+                <RegisterModal onClose={() => setShowRegister(false)} />
+            )}
+
+            <div className="header-divider"></div>
+        </header>
+    )
 }

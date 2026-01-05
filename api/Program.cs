@@ -1,19 +1,69 @@
-using Microsoft.EntityFrameworkCore;
 using Api.Data;
-using Api.Services;
 using Api.Options;
-using BunnyCDN.Net.Storage;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Api.Services;
+using Api.Services.Auth;
+using Api.Services.Interfaces;
 using Api.Services.Storage;
 using Api.Services.Storage.Interfaces;
+using Azure.Extensions.AspNetCore.Configuration.Secrets;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using BunnyCDN.Net.Storage;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 
 //using BunnyCDNStorage;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
+/*
+// Read environment variables (injected by App Service)
+var tenantId = builder.Configuration["AzureAd:TenantId"];
+var clientId = builder.Configuration["AzureAd:ClientId"];
+var clientSecret = builder.Configuration["AzureAd:ClientSecret"];
+var keyVaultUrl = builder.Configuration["KeyVault:Url"];
+// Authenticate with Service Principal
+//var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+// Add Key Vault to configuration pipeline
+//builder.Configuration.AddAzureKeyVault(new Uri(keyVaultUrl), credential);
+
+// Register SecretClient for DI
+//builder.Services.AddSingleton(sp => { return new SecretClient(new Uri(keyVaultUrl), credential); });
+
+
+//var client = new SecretClient(new Uri(keyVaultUrl), credential);
+*/
+
+// Azure Key Vault Fix
+// Initialize Key Vault FIRST (before using other configs)
+try
+{
+  var tenantId = config["AzureAd:TenantId"];
+  var clientId = config["AzureAd:ClientId"];
+  var clientSecret = config["AzureAd:ClientSecret"];
+  var keyVaultUrl = config["KeyVault:Url"];
+
+  if (!string.IsNullOrEmpty(keyVaultUrl))
+  {
+    var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+    builder.Configuration.AddAzureKeyVault(
+        new Uri(keyVaultUrl),
+        credential,
+        new AzureKeyVaultConfigurationOptions()
+    );
+
+    builder.Services.AddSingleton(sp => new SecretClient(new Uri(keyVaultUrl), credential));
+  }
+}
+catch (Exception ex)
+{
+  Console.WriteLine($"Key Vault initialization warning: {ex.Message}");
+  // Continue without Key Vault if not available
+}
+
 // Add services to the container.
 
 // Add CORS
@@ -84,6 +134,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<IAuth0Service, Auth0Service>();
 builder.Services.AddScoped<PasswordServices>();
 
 //Adding BunnyNetStorage as a singleton service

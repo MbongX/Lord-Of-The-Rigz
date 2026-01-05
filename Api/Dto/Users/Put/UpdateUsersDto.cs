@@ -41,6 +41,6 @@
     public string Password { get; set; } = string.Empty;
     [Required]
     public string AccountStatus { get; set; } = "Pending Verification";  
-    public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
+    //public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
   }
 }

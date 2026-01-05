@@ -121,6 +121,38 @@ namespace api.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("Api.Models.RolePermissions", b =>
+                {
+                    b.Property<int>("RolePermissionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RolePermissionID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PermissionID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PermissionsPermissionID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("RolePermissionID");
+
+                    b.HasIndex("PermissionsPermissionID");
+
+                    b.HasIndex("RoleID");
+
+                    b.ToTable("RolePermissions");
+                });
+
             modelBuilder.Entity("Api.Models.Roles", b =>
                 {
                     b.Property<int>("RoleID")
@@ -136,9 +168,6 @@ namespace api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PermissionID")
-                        .HasColumnType("int");
-
                     b.Property<string>("RoleName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -147,8 +176,6 @@ namespace api.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("RoleID");
-
-                    b.HasIndex("PermissionID");
 
                     b.ToTable("Roles");
                 });
@@ -278,6 +305,10 @@ namespace api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Auth0Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("ContactNumber")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -399,15 +430,23 @@ namespace api.Migrations
                     b.Navigation("Suppliers");
                 });
 
-            modelBuilder.Entity("Api.Models.Roles", b =>
+            modelBuilder.Entity("Api.Models.RolePermissions", b =>
                 {
                     b.HasOne("Api.Models.Permissions", "Permissions")
-                        .WithMany("Roles")
-                        .HasForeignKey("PermissionID")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionsPermissionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Roles", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Permissions");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Api.Models.ShoppingCarts", b =>
@@ -462,7 +501,7 @@ namespace api.Migrations
 
             modelBuilder.Entity("Api.Models.Permissions", b =>
                 {
-                    b.Navigation("Roles");
+                    b.Navigation("RolePermissions");
                 });
 
             modelBuilder.Entity("Api.Models.Products", b =>
@@ -472,6 +511,8 @@ namespace api.Migrations
 
             modelBuilder.Entity("Api.Models.Roles", b =>
                 {
+                    b.Navigation("RolePermissions");
+
                     b.Navigation("UserRoles");
                 });
 

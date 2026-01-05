@@ -19,17 +19,17 @@ export const shoppingCartServices = {
     return response.data;
   },
   //Posts
-  assignShoppingCart: async () => {
+  assignShoppingCart: async (shoppingCartData) => {
     const response = await api.post('/shoppingcart/assign-shoppingcart', shoppingCartData);
     return response.data;
   },
-  addProductToShoppingCart: async (wid) => {
+  addProductToShoppingCart: async (wid, shoppingCartData) => {
     const response = await api.post(`/shoppingcart/add-product=${wid}`,shoppingCartData);
     return response.data;
   },
     
   //Puts -> can introduct sid as url param
-  updateShoppingCartbyWalletId: async (wid) => {
+  UpdateCartByWalletId: async (wid, shoppingCartData) => {
     const response = await api.put(`/shoppingcart/wid=${wid}`, shoppingCartData);
     return response.data;
   },
