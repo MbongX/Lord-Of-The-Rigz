@@ -1,6 +1,9 @@
 namespace Api.Services
 {
   using BCrypt.Net;
+  /// <summary>
+  /// 
+  /// </summary>
   public class PasswordServices
   {
     private readonly int _workFactor = 13; //cost factor for bcrypt hashing

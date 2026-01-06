@@ -1,25 +1,29 @@
 import { useState } from 'react'
+import { useUsersContext } from "../../context/UsersContext.jsx"
 import "../../styles/cyberpunk.css"
+import toast from "react-hot-toast";
 
 export default function RegisterModal({ onClose }) {
+    const {users, loadingUser, errorUser, registerUser} = useUsersContext();
     const [formData, setFormData] = useState({
-        firstname: '',
-        lastname: '',
-        email: '',
-        username: '',
-        password: '',
-        idNumber: '',
-        passportNumber: '',
-        dob: '',
-        gender: '',
-        ethnicGroup: '',
-        contactNumber: ''
-    })
+        Firstname: "",
+        Middlename: "",
+        Lastname: "",
+        IDNumber: "",
+        PassportNumber: "",
+        DOB: "",
+        EthnicGroup: "",
+        Gender: "",
+        EmailAddress: "",
+        ContactNumber: "",
+        Username: "",
+        Password: ""
+    });
 
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
-    const [success, setSuccess] = useState('')
-    const [fieldErrors, setFieldErrors] = useState({})
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -37,18 +41,18 @@ export default function RegisterModal({ onClose }) {
 
     const validateForm = () => {
         const errors = {}
-        if (!formData.firstname.trim()) errors.firstname = 'First name required'
-        if (!formData.lastname.trim()) errors.lastname = 'Last name required'
-        if (!formData.email.includes('@')) errors.email = 'Invalid email'
-        if (formData.password.length < 8) errors.password = 'Min 8 characters'
-        if (formData.idNumber && formData.idNumber.length !== 13) {
-            errors.idNumber = 'ID must be 13 digits'
+        if (!formData.Firstname.trim()) errors.Firstname = 'Firstname required'
+        if (!formData.Lastname.trim()) errors.Lastname = 'Lastname required'
+        if (!formData.EmailAddress.includes('@')) errors.EmailAddress = 'Invalid email'
+        if (formData.Password.length < 8) errors.Password = 'Min 8 characters'
+        if (formData.IDNumber && formData.IDNumber.length !== 13) {
+            errors.IDNumber = 'ID must be 13 digits'
         }
-        if (formData.contactNumber && formData.contactNumber.replace(/\D/g, '').length < 10) {
-            errors.contactNumber = 'Min 10 digits'
+        if (formData.ContactNumber && formData.ContactNumber.replace(/\D/g, '').length < 10) {
+            errors.ContactNumber = 'Min 10 digits'
         }
-        if (!formData.dob) errors.dob = 'Date of birth required'
-        if (!formData.gender) errors.gender = 'Gender required'
+        if (!formData.DOB) errors.DOB = 'Date of birth required'
+        if (!formData.Gender) errors.Gender = 'Gender required'
         return errors
     }
 
@@ -67,6 +71,7 @@ export default function RegisterModal({ onClose }) {
         setLoading(true)
 
         try {
+            /*
             const response = await fetch(
                 `${import.meta.env.VITE_API_URL}/api/users/register`,
                 {
@@ -79,13 +84,23 @@ export default function RegisterModal({ onClose }) {
             if (!response.ok) {
                 const data = await response.json()
                 throw new Error(data.message || 'Registration failed')
-            }
+            }*/
+            console.log("submitting product:", formData);
+            const data = await registerUser(formData);
+            //UsersProvider().
+            //UsersContext.registerUser(data)
 
-            const data = await response.json()
-            setSuccess(`Welcome ${data.username}! Please check your email to verify.`)
+            if(!data)
+            {
+                throw new Error(data.error_description || "Registration failed");
+            }
+            toast.success("Registered successfully!");
+            //const data = await response.json()
+            setSuccess(`Welcome ${data.Username}!`); //Please check your email to verify.
             setTimeout(onClose, 2000)
         } catch (err) {
             setError(err.message)
+            toast.error(err.message);
         } finally {
             setLoading(false)
         }
@@ -113,27 +128,27 @@ export default function RegisterModal({ onClose }) {
                             <label htmlFor="firstname">FIRST NAME</label>
                             <input
                                 id="firstname"
-                                name="firstname"
+                                name="Firstname"
                                 type="text"
                                 placeholder="John"
-                                value={formData.firstname}
+                                value={formData.Firstname}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
-                            {fieldErrors.firstname && <span className="field-error">{fieldErrors.firstname}</span>}
+                            {fieldErrors.Firstname && <span className="field-error">{fieldErrors.Firstname}</span>}
                         </div>
                         <div className="form-group">
                             <label htmlFor="lastname">LAST NAME</label>
                             <input
                                 id="lastname"
-                                name="lastname"
+                                name="Lastname"
                                 type="text"
                                 placeholder="Doe"
-                                value={formData.lastname}
+                                value={formData.Lastname}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
-                            {fieldErrors.lastname && <span className="field-error">{fieldErrors.lastname}</span>}
+                            {fieldErrors.Lastname && <span className="field-error">{fieldErrors.Lastname}</span>}
                         </div>
                     </div>
 
@@ -141,10 +156,10 @@ export default function RegisterModal({ onClose }) {
                         <label htmlFor="email">EMAIL</label>
                         <input
                             id="email"
-                            name="email"
+                            name="EmailAddress"
                             type="email"
                             placeholder="john@example.com"
-                            value={formData.email}
+                            value={formData.EmailAddress}
                             onChange={handleChange}
                             disabled={loading}
                         />
@@ -155,10 +170,10 @@ export default function RegisterModal({ onClose }) {
                         <label htmlFor="username">USERNAME</label>
                         <input
                             id="username"
-                            name="username"
+                            name="Username"
                             type="text"
                             placeholder="johndoe"
-                            value={formData.username}
+                            value={formData.Username}
                             onChange={handleChange}
                             disabled={loading}
                         />
@@ -168,14 +183,14 @@ export default function RegisterModal({ onClose }) {
                         <label htmlFor="password">PASSWORD</label>
                         <input
                             id="password"
-                            name="password"
+                            name="Password"
                             type="password"
                             placeholder="Min 8 characters"
-                            value={formData.password}
+                            value={formData.Password}
                             onChange={handleChange}
                             disabled={loading}
                         />
-                        {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
+                        {fieldErrors.Password && <span className="field-error">{fieldErrors.Password}</span>}
                     </div>
 
                     <div className="form-row">
@@ -183,23 +198,23 @@ export default function RegisterModal({ onClose }) {
                             <label htmlFor="idNumber">ID NUMBER</label>
                             <input
                                 id="idNumber"
-                                name="idNumber"
+                                name="IDNumber"
                                 type="text"
                                 placeholder="1234567890123"
-                                value={formData.idNumber}
+                                value={formData.IDNumber}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
-                            {fieldErrors.idNumber && <span className="field-error">{fieldErrors.idNumber}</span>}
+                            {fieldErrors.IDNumber && <span className="field-error">{fieldErrors.IDNumber}</span>}
                         </div>
                         <div className="form-group">
                             <label htmlFor="passportNumber">PASSPORT</label>
                             <input
                                 id="passportNumber"
-                                name="passportNumber"
+                                name="PassportNumber"
                                 type="text"
                                 placeholder="AB123456"
-                                value={formData.passportNumber}
+                                value={formData.PassportNumber}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
@@ -211,29 +226,29 @@ export default function RegisterModal({ onClose }) {
                             <label htmlFor="dob">DATE OF BIRTH</label>
                             <input
                                 id="dob"
-                                name="dob"
+                                name="DOB"
                                 type="date"
-                                value={formData.dob}
+                                pattern="\d{4}-\d{2}-\d{2}"
+                                value={formData.DOB}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
-                            {fieldErrors.dob && <span className="field-error">{fieldErrors.dob}</span>}
+                            {fieldErrors.DOB && <span className="field-error">{fieldErrors.DOB}</span>}
                         </div>
                         <div className="form-group">
                             <label htmlFor="gender">GENDER</label>
                             <select
                                 id="gender"
-                                name="gender"
-                                value={formData.gender}
+                                name="Gender"
+                                value={formData.Gender}
                                 onChange={handleChange}
                                 disabled={loading}
                             >
                                 <option value="">Select...</option>
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
-                                <option value="Other">Other</option>
                             </select>
-                            {fieldErrors.gender && <span className="field-error">{fieldErrors.gender}</span>}
+                            {fieldErrors.Gender && <span className="field-error">{fieldErrors.Gender}</span>}
                         </div>
                     </div>
 
@@ -242,7 +257,7 @@ export default function RegisterModal({ onClose }) {
                             <label htmlFor="ethnicGroup">ETHNIC GROUP</label>
                             <input
                                 id="ethnicGroup"
-                                name="ethnicGroup"
+                                name="EthnicGroup"
                                 type="text"
                                 placeholder="African"
                                 value={formData.ethnicGroup}
@@ -254,14 +269,14 @@ export default function RegisterModal({ onClose }) {
                             <label htmlFor="contactNumber">CONTACT NUMBER</label>
                             <input
                                 id="contactNumber"
-                                name="contactNumber"
+                                name="ContactNumber"
                                 type="tel"
                                 placeholder="27712345678"
-                                value={formData.contactNumber}
+                                value={formData.ContactNumber}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
-                            {fieldErrors.contactNumber && <span className="field-error">{fieldErrors.contactNumber}</span>}
+                            {fieldErrors.ContactNumber && <span className="field-error">{fieldErrors.ContactNumber}</span>}
                         </div>
                     </div>
 

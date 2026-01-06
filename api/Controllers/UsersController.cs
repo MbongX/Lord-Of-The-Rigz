@@ -173,6 +173,37 @@ namespace Api.Controllers
       }
     }
 
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> LoginUser([FromBody] UserLoginDto loginDto)
+    {
+      try
+      {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailAddress == loginDto.EmailAddress);
+        if (user == null)
+        {
+          return Unauthorized(new { Message = "Invalid email or password" });
+        }
+        //else - verify password
+        bool isValid = _passwordService.verifyPassword(loginDto.Password, user.Password);
+        if (!isValid) 
+        {
+          _logger.LogWarning("Invalid email or password");
+          return Unauthorized(new { Message = "Invalid email or password" }); 
+        }
+
+        //for now simply return ok without JWT Token
+        _logger.LogInformation($"User {user.Username} logged in successfully");
+        return Ok(new { Message = "Login Successfully"});
+
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"An error occured during login operation: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while attempting to login the user" });
+      }
+    }
+
     /// <summary>
     /// POST /api/users/register
     /// Registers a new user with traditional username/password authentication
@@ -196,6 +227,7 @@ namespace Api.Controllers
     /// <param name="userDto">The registration details</param>
     /// <returns>IActionResult with created user or validation error</returns>
     [HttpPost("register")]
+    [AllowAnonymous]
     public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto userDto)
     {
       try

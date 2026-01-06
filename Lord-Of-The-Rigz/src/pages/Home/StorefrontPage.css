@@ -1145,7 +1145,7 @@ select.form-control {
    ===================================================== */
 
 .products-grid {
-    display: grid;
+    display: flex;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: var(--space-20);
     width: 100%;

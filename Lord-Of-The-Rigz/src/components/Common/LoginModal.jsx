@@ -1,16 +1,24 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useState } from 'react'
 import { useApiClient } from "../../services/api/api.js"
-//import { loginValidator } from "../../services/Login/loginService.js";
+import useLoginService  from "../../services/Login/useLoginService.js";
+//import { loginValidator } from "../../services/Login/useLoginService.js";
 import "../../styles/cyberpunk.css"
+import toast from "react-hot-toast";
 
 export default function LoginModal({ onClose }) {
     const { loginWithPopup, isAuthenticated } = useAuth0()
     const apiClient = useApiClient()
+    const { login } = useLoginService();
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+
+    const [formValues, setFormValues] = useState({
+        EmailAddress: "",
+        Password: ""
+    })
 
     // ✅ Custom login (existing users)
     const handleSubmit = async (e) => {
@@ -20,7 +28,7 @@ export default function LoginModal({ onClose }) {
 
         try {
             if (!email.includes('@')) {
-                setError('Invalid email format');
+                setError('Invalid email format'); //strengthen validation to prevent sql injection
                 setLoading(false);
                 return null;
             }
@@ -34,7 +42,15 @@ export default function LoginModal({ onClose }) {
 
             // Call Login Service here to replace backend endpoint
 
-            const authenticated = await loginValidator(email, password);
+            const authenticated = await login(email, password);
+            if (!authenticated || authenticated === null)
+            {
+              console.error("Authentication failed");
+              throw new Error(/*data.message ||*/ 'Login failed')
+            }
+
+            toast.success('Login successful');
+            onClose();
 
             /*// Your existing backend endpoint
 
@@ -69,7 +85,7 @@ export default function LoginModal({ onClose }) {
         }
     }
 
-    // ✅ Auth0 login (new users or existing users using Auth0)
+    // Auth0 login (new users or existing users using Auth0)
     const handleAuth0Login = async () => {
         try {
             setLoading(true)
@@ -107,7 +123,7 @@ export default function LoginModal({ onClose }) {
 
                 <form onSubmit={handleSubmit} className="modal-form">
                     <div className="form-group">
-                        <label htmlFor="email">USERNAME / EMAIL</label>
+                        <label htmlFor="email">EMAIL</label>
                         <input
                             id="email"
                             type="email"

@@ -2,7 +2,9 @@ import {createContext,useContext,useState,useCallback, useEffect} from "react";
 import {usersServices} from "../services/api/Users/usersServices.js";
 import {data} from "react-router-dom";
 
-const useUsersContext = () => {
+const UsersContext = createContext();
+
+export const useUsersContext = () => {
     const context = useContext(UsersContext);
     if(!context)
     {
@@ -11,7 +13,7 @@ const useUsersContext = () => {
     return context;
 };
 
-export const UserProvider = ({children}) => {
+export const UsersProvider = ({children}) => {
     const [users,setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -63,7 +65,7 @@ export const UserProvider = ({children}) => {
         }
     }, []);
 
-    const getUserByEmail = useCallBack(async (email) => {
+    const getUserByEmail = useCallback(async (email) => {
         try
         {
             setLoading(true);
@@ -76,6 +78,27 @@ export const UserProvider = ({children}) => {
         {
             setError(error.message || "Failed to fetch user by email");
             console.error("Error fetching users ", error);
+            return null;
+        }
+        finally
+        {
+            setLoading(false);
+        }
+    }, []);
+
+    const loginUser = useCallback(async (requestData) => {
+        try
+        {
+            setLoading(true);
+            setError(null);
+            const data = await usersServices.loginUser(requestData);
+            return data;
+
+        }
+        catch (error)
+        {
+            setError(error.message || "Failed to login user");
+            console.error("Error occured when loggin in user ", error);
             return null;
         }
         finally
@@ -104,7 +127,7 @@ export const UserProvider = ({children}) => {
             setError(null);
 
             await usersServices.updateUser(id,requestData);
-            setUsers(users.map(u => p.userID === id ? data : u));
+            setUsers(users.map(u => u.userID === id ? data : u));
             return data;
 
         }
@@ -123,13 +146,14 @@ export const UserProvider = ({children}) => {
         getAllUsers,
         getUserById,
         getUserByEmail,
+        loginUser,
         registerUser,
         updateUserById
     };
 
     return (
-        <UserContext.Provider value={value}>
+        <UsersContext.Provider value={value}>
             {children}
-        </UserContext.Provider>
+        </UsersContext.Provider>
     );
 };

@@ -12,7 +12,7 @@ namespace Api.Controllers
 
   [Route("api/userroles")]
   [ApiController]
-  [Authorize]
+  //[Authorize]
   public class UserRolesController : ControllerBase
   {
     private readonly ApplicationDBContext _context;
