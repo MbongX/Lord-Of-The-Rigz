@@ -1,3 +1,7 @@
+using Api.Dto.Token;
+using Api.Models;
+using Api.Services.Interfaces;
+
 namespace Api.Controllers
 {
   using System.Linq;
@@ -43,17 +47,22 @@ namespace Api.Controllers
     /// </summary>
     private readonly ILogger<UsersController> _logger;
 
+    private readonly ITokenService _tokenService;
+    private readonly IConfiguration _cfg;
+
     /// <summary>
     /// Constructor with dependency injection
     /// </summary>
     public UsersController(
       ApplicationDBContext context,
       PasswordServices passwordService,
-      ILogger<UsersController> logger)
+      ILogger<UsersController> logger,ITokenService tokenService, IConfiguration cfg)
     {
       _context = context;
       _passwordService = passwordService;
       _logger = logger;
+      _cfg = cfg;
+      _tokenService = tokenService;
     }
 
     /// <summary>
@@ -179,10 +188,14 @@ namespace Api.Controllers
     {
       try
       {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailAddress == loginDto.EmailAddress);
+        var user = await _context.Users
+          .Include(u => u.UserRoles)
+          .ThenInclude(ur => ur.Role)
+          .FirstOrDefaultAsync(u => u.EmailAddress == loginDto.EmailAddress);
+
         if (user == null)
         {
-          return Unauthorized(new { Message = "Invalid email or password" });
+          return Unauthorized(new { Message = "Invalid credentials" });
         }
         //else - verify password
         bool isValid = _passwordService.verifyPassword(loginDto.Password, user.Password);
@@ -191,11 +204,30 @@ namespace Api.Controllers
           _logger.LogWarning("Invalid email or password");
           return Unauthorized(new { Message = "Invalid email or password" }); 
         }
-
+/*
         //for now simply return ok without JWT Token
         _logger.LogInformation($"User {user.Username} logged in successfully");
         return Ok(new { Message = "Login Successfully"});
+        */
 
+        //JWT Implemetation
+        var result = _passwordService.verifyPassword(loginDto.Password, user.Password);
+        if (!result)
+        {
+          return Unauthorized("Invalid credentials");
+        }
+
+        //create token
+        var accessToken = _tokenService.CreateAccessToken(user);
+        var refreshToken = _tokenService.CreateRefreshToken();
+        refreshToken.UserID = user.UserID;
+
+        _context.RefreshTokens.Add(refreshToken);
+        await _context.SaveChangesAsync();
+
+        SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
+
+        return Ok(new TokenResponseDto { AccessToken = accessToken, ExpiresAt = DateTime.Now.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
       }
       catch (Exception ex)
       {
@@ -230,6 +262,10 @@ namespace Api.Controllers
     [AllowAnonymous]
     public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto userDto)
     {
+      var user = await _context.Users
+        .Include(u => u.UserRoles)
+        .ThenInclude(ur => ur.Role)
+        .FirstOrDefaultAsync(u => u.EmailAddress == userDto.EmailAddress);
       try
       {
         // Input validation
@@ -290,6 +326,70 @@ namespace Api.Controllers
         await _context.SaveChangesAsync();
 
         _logger.LogInformation($"Successfully registered new user: {registrationModel.UserID}");
+
+        // Assign default role "User"
+        // inside AuthController (after creating and saving the Users entity)
+        using var tx = await _context.Database.BeginTransactionAsync();
+        try
+        {
+          // Ensure role exists (use Roles model from your project)
+          var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == "User");
+          if (role == null)
+          {
+            role = new Roles
+            {
+              RoleName = "User",
+              Description = "Default user role",
+              CreatedDateTime = DateTime.UtcNow,
+              UpdatedDateTime = DateTime.UtcNow
+            };
+            _context.Roles.Add(role);
+            await _context.SaveChangesAsync(); // role.RoleID will be populated after this
+          }
+
+          // Create UserRoles entry using FK values to avoid navigation/tracking issues
+          var userRole = new UserRoles
+          {
+            UserID = user.UserID,   // user is the Users instance you saved earlier
+            RoleID = role.RoleID,
+            User = user,
+            Role = role,
+            CreatedDateTime = DateTime.UtcNow,
+            UpdatedDateTime = DateTime.UtcNow
+          };
+
+          _context.UserRoles.Add(userRole);
+          await _context.SaveChangesAsync();
+
+          await tx.CommitAsync();
+
+          // Reload user with roles (use the correct Users type and include navigation)
+          var userWithRoles = await _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.UserID == user.UserID);
+
+          // Note: userWithRoles now contains the assigned role(s)
+
+          // Create tokens
+          var accessToken = _tokenService.CreateAccessToken(userWithRoles);
+          var refreshToken = _tokenService.CreateRefreshToken();
+          refreshToken.UserID = userWithRoles.UserID;
+
+          _context.RefreshTokens.Add(refreshToken);
+          await _context.SaveChangesAsync();
+
+          // Set refresh token cookie
+          SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
+
+          return Created("", new TokenResponseDto { AccessToken = accessToken, ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
+        }
+        catch
+        {
+          await tx.RollbackAsync();
+          throw;
+        }
+
 
         return CreatedAtAction(
           nameof(GetUserByID),
@@ -489,6 +589,73 @@ namespace Api.Controllers
         return StatusCode(500, new { error = "An error occurred while updating the user" });
       }
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh()
+    {
+      if (!Request.Cookies.TryGetValue("refreshToken", out var token)) return Unauthorized();
+
+      var stored = await _context.RefreshTokens.Include(rt => rt.User).ThenInclude(u => u.UserRoles).ThenInclude(ur => ur.Role)
+        .FirstOrDefaultAsync(rt => rt.Token == token);
+
+      if (stored == null || stored.Revoked || stored.Expires <= DateTime.UtcNow)
+      {
+        return Unauthorized();
+      }
+
+      // Optionally rotate refresh token: revoke old, create new
+      stored.Revoked = true;
+      _context.RefreshTokens.Update(stored);
+
+      var newRefresh = _tokenService.CreateRefreshToken();
+      newRefresh.UserID = stored.UserID;
+      _context.RefreshTokens.Add(newRefresh);
+      await _context.SaveChangesAsync();
+
+      SetRefreshTokenCookie(newRefresh.Token, newRefresh.Expires);
+
+      var user = await _context.Users
+        .Include(u => u.UserRoles)
+        .ThenInclude(ur => ur.Role)
+        .FirstAsync(u => u.UserID == stored.UserID);
+
+      var newAccess = _tokenService.CreateAccessToken(user);
+
+      return Ok(new TokenResponseDto { AccessToken = newAccess, ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
+    }
+
+    [HttpPost("revoke")]
+    public async Task<IActionResult> Revoke()
+    {
+      if (!Request.Cookies.TryGetValue("refreshToken", out var token)) return BadRequest();
+
+      var stored = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == token);
+      if (stored == null) return NotFound();
+
+      stored.Revoked = true;
+      _context.RefreshTokens.Update(stored);
+      await _context.SaveChangesAsync();
+
+      // Remove cookie
+      Response.Cookies.Delete("refreshToken");
+      return Ok();
+    }
+
+
+    //private function
+
+    private void SetRefreshTokenCookie(string token, DateTime expires)
+    {
+      var cookieOptions = new CookieOptions
+      {
+        HttpOnly = true,
+        Expires = expires,
+        Secure = false, // TODO : set true in production (requires HTTPS)
+        SameSite = SameSiteMode.None // this allows cross-site if frontend is on different origin
+      };
+      Response.Cookies.Append("refreshToken", token, cookieOptions);
+    }
+
   }
 }
 

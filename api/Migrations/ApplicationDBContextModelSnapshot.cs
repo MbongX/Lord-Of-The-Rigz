@@ -121,6 +121,37 @@ namespace api.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("Api.Models.RefreshToken", b =>
+                {
+                    b.Property<int>("RefreshTokenID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RefreshTokenID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("RefreshTokenID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("Api.Models.RolePermissions", b =>
                 {
                     b.Property<int>("RolePermissionID")
@@ -430,6 +461,17 @@ namespace api.Migrations
                     b.Navigation("Suppliers");
                 });
 
+            modelBuilder.Entity("Api.Models.RefreshToken", b =>
+                {
+                    b.HasOne("Api.Models.Users", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Api.Models.RolePermissions", b =>
                 {
                     b.HasOne("Api.Models.Permissions", "Permissions")
@@ -523,6 +565,8 @@ namespace api.Migrations
 
             modelBuilder.Entity("Api.Models.Users", b =>
                 {
+                    b.Navigation("RefreshTokens");
+
                     b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618

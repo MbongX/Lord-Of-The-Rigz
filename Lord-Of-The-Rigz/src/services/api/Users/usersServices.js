@@ -32,7 +32,7 @@ export const usersServices = {
         const formData = new FormData();
         formData.append("EmailAddress", requestData.EmailAddress);
         formData.append("Password", requestData.Password);*/
-        const request = await api.get("users/login", requestData);
+        const request = await api.post("users/login", requestData);
         return request.data;
     },
 
@@ -110,4 +110,4 @@ export const usersServices = {
     }
 };
 
-export default productServices;
+export default usersServices;

@@ -24,9 +24,69 @@ export const api = axios.create({
     //headers : {
     //    'Content-Type' : 'application/json',
     //},
+    withCredentials:true // this is essential in sending/receiving httpOnly cookies
 });
 
-// Initialize API client with Auth0 token
+let accessToken = null;
+
+export const setAccessToken = (token) => {
+    accessToken = token;
+};
+
+export const clearAccessToken = () => {
+    accessToken = null;
+};
+
+api.interceptors.request.use(config => {
+    if (accessToken)
+    {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    return config;
+});
+    // Response interceptor to attempt refresh on Status code 401
+api.interceptors.response.use(
+        res => res,
+        async err => {
+            const originalRequest = err.config;
+            if (err.response && err.response.status === 401 && !originalRequest._retry)
+            {
+                try
+                {
+                    // in this case, call the refresh endpoint (cookie will be sent as well)
+                    const refreshRes = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5059/api'}/users/refresh`, {
+                        method: 'POST',
+                        credentials: 'include'
+                    });
+
+                    if (!refreshRes.ok) throw new Error('Refresh failed');
+                    const data = await refreshRes.json();
+                    setAccessToken(data.accessToken || data.AccessToken);
+
+                    //retry original request with new token
+                    originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+
+                    return axios(originalRequest);
+                }
+                catch (refreshErr)
+                {
+                    //refresh failed - clear token and redirect to login if desired (we can make this optional - still need to think it through)
+                    setAccessToken(null);
+
+                    return Promise.reject(refreshErr);
+
+                }
+            }
+            return Promise.reject(err);
+        }
+    );
+
+
+//==========================================
+// Auth0 Section
+// Initialize API client with Auth0 token - TODO: Implement later once done
 export const initalizeApiClient = (token) => {
   // Add token to every request if provided
   if (token)

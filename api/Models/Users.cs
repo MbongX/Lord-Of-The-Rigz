@@ -53,6 +53,8 @@ namespace Api.Models
 
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
 
+    public List<RefreshToken> RefreshTokens { get; set; } = new();
+
     // Navigation Properties
     public List<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
   }

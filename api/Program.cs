@@ -1,3 +1,4 @@
+using System.Text;
 using Api.Data;
 using Api.Options;
 using Api.Services;
@@ -5,6 +6,7 @@ using Api.Services.Auth;
 using Api.Services.Interfaces;
 using Api.Services.Storage;
 using Api.Services.Storage.Interfaces;
+using Api.Services.Token;
 using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
@@ -78,20 +80,62 @@ builder.Services.AddCors(options =>
   options.AddPolicy("AllowFrontEnd",
     policy =>
     {
-      policy.WithOrigins("http://localhost:5173")
+      policy.WithOrigins("http://localhost:5175")
         .AllowAnyHeader()
         .AllowAnyMethod();
     }
     );
 });
 
+//Authentication => JWTDefault
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+
+var cfg = builder.Configuration;
+
+
+var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? cfg["Jwt:Key"];
+
+var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
+
+if (string.IsNullOrEmpty(jwtKey))
+{
+  throw new Exception("JWT_KEY environment variable not set");
+}
+
+builder.Services.AddAuthentication(
+  options =>
+  {
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+  })
+  .AddJwtBearer(options =>
+    {
+      options.RequireHttpsMetadata = true;
+      options.SaveToken = true;
+      options.TokenValidationParameters = new TokenValidationParameters
+      {
+        ValidateIssuer = true,
+        ValidIssuer = cfg["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = cfg["Jwt:Audience"],
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromSeconds(30)
+      }; });
+
 builder.Services.AddEndpointsApiExplorer();
+
+/*
 //Adding Auth0, for authorization, Authentification and access control
 var auth0 = builder.Configuration.GetSection("Auth0");
 var domain = auth0["Domain"];
 var audience = auth0["Audience"];
 
-//Authentication
+
+
+//Authentication => Autho
 builder.Services.AddAuthentication(options =>
 {
   options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -110,7 +154,7 @@ builder.Services.AddAuthentication(options =>
     NameClaimType = "sub"
   };
 });
-
+*/
 builder.Services.AddAuthorization();
 
 builder.Services.AddSwaggerGen(c => 

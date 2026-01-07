@@ -43,5 +43,6 @@ namespace Api.Data
     public DbSet<Categories> Categories { get; set; }
     public DbSet<WalletAccounts> WalletAccounts { get; set; }
     public DbSet<RolePermissions> RolePermissions { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
   }
 }

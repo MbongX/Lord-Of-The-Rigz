@@ -18,7 +18,7 @@ export default function LoginModal({ onClose }) {
     const [formValues, setFormValues] = useState({
         EmailAddress: "",
         Password: ""
-    })
+    });
 
     // ✅ Custom login (existing users)
     const handleSubmit = async (e) => {
@@ -41,12 +41,24 @@ export default function LoginModal({ onClose }) {
 
 
             // Call Login Service here to replace backend endpoint
+            // build request data
+            //formValues.append("EmailAddress", email);
+            //formValues.append("Password",password);
 
-            const authenticated = await login(email, password);
+            setFormValues({
+                EmailAddress: email,
+                Password: password
+            })
+
+            const authenticated = await login({
+                EmailAddress: email,
+                Password: password
+            });
             if (!authenticated || authenticated === null)
             {
               console.error("Authentication failed");
               throw new Error(/*data.message ||*/ 'Login failed')
+
             }
 
             toast.success('Login successful');
