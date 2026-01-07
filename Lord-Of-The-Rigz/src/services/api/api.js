@@ -24,7 +24,7 @@ export const api = axios.create({
     //headers : {
     //    'Content-Type' : 'application/json',
     //},
-    withCredentials:true // this is essential in sending/receiving httpOnly cookies
+    //withCredentials:true // this is essential in sending/receiving httpOnly cookies
 });
 
 let accessToken = null;
@@ -43,7 +43,7 @@ api.interceptors.request.use(config => {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${accessToken}`;
     }
-
+    console.log("Outgoing request:", config)
     return config;
 });
     // Response interceptor to attempt refresh on Status code 401
@@ -58,7 +58,9 @@ api.interceptors.response.use(
                     // in this case, call the refresh endpoint (cookie will be sent as well)
                     const refreshRes = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5059/api'}/users/refresh`, {
                         method: 'POST',
-                        credentials: 'include'
+                        headers: { "Content-Type": "application/json" },
+                        //credentials: 'include'
+
                     });
 
                     if (!refreshRes.ok) throw new Error('Refresh failed');

@@ -14,10 +14,12 @@ const Storefront = () => {
     const {user} = useAuth0;
     const reconnectTimeoutRef = useRef(null);
 
+
     // Get data and methods from context providers
     const { products, getAllProducts } = useProductContext();
     const { categories, getAllCategories } = useCategoryContext();
     const { addToCart, getTotalItems } = useCartManager();
+
 
     // State Management
     const [filteredProducts, setFilteredProducts] = useState([]);

@@ -73,16 +73,17 @@ builder.Services.AddCors(options =>
 {
   options.AddPolicy("AllowReact", policy =>
   {
-    policy.WithOrigins("https://localhost:5173") // This is my react dev endpoint
+    policy.WithOrigins("0.0.0.0") // This is my react dev endpoint https://localhost:5173
       .AllowAnyHeader()
       .AllowAnyMethod();
   });
-  options.AddPolicy("AllowFrontEnd",
+  options.AddPolicy("AllowAll",
     policy =>
     {
-      policy.WithOrigins("http://localhost:5175")
+      policy.AllowAnyOrigin()            
         .AllowAnyHeader()
-        .AllowAnyMethod();
+        .AllowAnyMethod()
+        .AllowCredentials();
     }
     );
 });
@@ -232,7 +233,7 @@ app.MapGet("/api", (IConfiguration config) =>
 */
 
 app.UseHttpsRedirection();
-app.UseCors("AllowFrontEnd");
+app.UseCors("AllowAll");
 //Auth0
 app.UseAuthentication();
 app.UseAuthorization();

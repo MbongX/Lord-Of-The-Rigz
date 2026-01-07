@@ -7,11 +7,17 @@ import CartSidebar from "./CartSidebar.jsx"
 import LoginModal from './LoginModal'
 import RegisterModal from './RegisterModal'
 import { ReactComponent as SiteLogo } from '/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg'
+import { useAuth } from "../../context/AuthContext.jsx";
 import '../../styles/cyberpunk.css'
 
 export default function Header() {
-    const { user, isAuthenticated, logout } = useAuth0()
+    const { user:auth0User, isAuthenticated:isAuth0Authenticated, logout:Auth0Logout } = useAuth0();
+    const { isAuthenticated:isLocallyAuthenticated, logout:localLogout} = useAuth();
     const navigate = useNavigate();
+
+    //const user = auth0User || userLocal;
+    const isAuthenticated = isAuthenticated || isLocallyAuthenticated;
+    const logout = Auth0Logout || localLogout;
 
     //  Get cart functions and state
     const { addToCart } = useCartManager();
@@ -37,7 +43,7 @@ export default function Header() {
                 {/* RIGHT: Cart Icon + Auth Buttons */}
                 <div className="header-right">
                     {/*  CART ICON WITH BADGE - Only show when authenticated */}
-                    {(isAuthenticated || !isAuthenticated ) && (
+                    {(isAuthenticated || isAuthenticated !== null ) && (
                         <button
                             className="cart-icon-button"
                             onClick={() => setShowCart(true)}
@@ -59,7 +65,7 @@ export default function Header() {
                     )}
 
                     {/*  AUTH SECTION - Login/Register or User Info + Logout */}
-                    {isAuthenticated ? (
+                    {(isAuthenticated || isAuthenticated !== null ) ? (
                         <div className="user-section">
                             <span className="user-name">{user?.email}</span>
                             <button
@@ -89,7 +95,7 @@ export default function Header() {
             </div>
 
             {/*  CART SIDEBAR - Only show when authenticated */}
-            {(isAuthenticated ||!isAuthenticated) && (
+            {(isAuthenticated || isAuthenticated !== null ) && (
                 <CartSidebar isOpen={showCart} onClose={() => setShowCart(false)} />
             )}
 

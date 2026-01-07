@@ -651,7 +651,7 @@ namespace Api.Controllers
         HttpOnly = true,
         Expires = expires,
         Secure = false, // TODO : set true in production (requires HTTPS)
-        SameSite = SameSiteMode.None // this allows cross-site if frontend is on different origin
+        SameSite = SameSiteMode.Unspecified // this allows cross-site if frontend is on different origin
       };
       Response.Cookies.Append("refreshToken", token, cookieOptions);
     }
