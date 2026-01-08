@@ -4,7 +4,7 @@ namespace Api.Services.Interfaces
 {
   public interface ITokenService
   {
-    string CreateAccessToken(Users user);
+    string CreateAccessToken(Users user, int? walletId = null);
     RefreshToken CreateRefreshToken();
   }
 }
