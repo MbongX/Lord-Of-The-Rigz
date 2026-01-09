@@ -7,6 +7,7 @@ using Api.Services.Interfaces;
 using Api.Services.Storage;
 using Api.Services.Storage.Interfaces;
 using Api.Services.Token;
+using Api.Services.Wallet;
 using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
@@ -182,6 +183,13 @@ builder.Services.AddControllers();
 builder.Services.AddScoped<IAuth0Service, Auth0Service>();
 builder.Services.AddScoped<PasswordServices>();
 
+builder.Services.AddSignalR();
+builder.Services.AddScoped<Api.Services.Interfaces.IUserService, Api.Services.User.UserService>();
+builder.Services.AddScoped<IWalletService, WalletService>();
+builder.Services.AddScoped<PasswordServices>();
+builder.Services.AddScoped<ITokenService, Api.Services.Token.TokenService>();
+
+
 //Adding BunnyNetStorage as a singleton service
 builder.Services.AddSingleton<BunnyCDNStorage>(
   new BunnyCDNStorage(
@@ -237,6 +245,9 @@ app.UseCors("AllowAll");
 //Auth0
 app.UseAuthentication();
 app.UseAuthorization();
+
+//SignalR
+app.MapHub<Api.Services.WHub.WalletHub>("/hubs/wallet");
 
 app.MapControllers();
 app.Run("http://localhost:5059");

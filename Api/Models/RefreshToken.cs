@@ -14,6 +14,6 @@ namespace Api.Models
 
     // FK
     public int UserID { get; set; }
-    public Users User { get; set; } = null!;
+    public Users? User { get; set; }
   }
 }

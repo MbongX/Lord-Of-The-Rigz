@@ -11,6 +11,7 @@ namespace Api.Controllers
   using Api.Dto.Users.Put;
   using Api.Mappers;
   using Api.Services;
+  using Api.Services.Wallet;
   using Microsoft.AspNetCore.Authorization;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,7 @@ namespace Api.Controllers
 
     private readonly ITokenService _tokenService;
     private readonly IConfiguration _cfg;
+    private readonly IWalletService _walletService;
 
     /// <summary>
     /// Constructor with dependency injection
@@ -56,13 +58,15 @@ namespace Api.Controllers
     public UsersController(
       ApplicationDBContext context,
       PasswordServices passwordService,
-      ILogger<UsersController> logger,ITokenService tokenService, IConfiguration cfg)
+      ILogger<UsersController> logger,ITokenService tokenService, IConfiguration cfg , IWalletService walletService)
     {
       _context = context;
       _passwordService = passwordService;
       _logger = logger;
       _cfg = cfg;
       _tokenService = tokenService;
+      _walletService = walletService;
+
     }
 
     /// <summary>
@@ -258,6 +262,156 @@ namespace Api.Controllers
     /// </summary>
     /// <param name="userDto">The registration details</param>
     /// <returns>IActionResult with created user or validation error</returns>
+    /// 
+
+    //Registration Endpoint Revised:
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto userDto)
+    {
+      try
+      {
+        if (!ModelState.IsValid)
+        {
+          _logger.LogWarning("Invalid registration request");
+          return BadRequest(ModelState);
+        }
+
+        _logger.LogInformation($"Processing registration for username: {userDto.Username}");
+
+        // Duplicate checks
+        if (await _context.Users.AnyAsync(u => u.Username == userDto.Username))
+          return Conflict(new { message = "Username already exists. Please choose a different username." });
+
+        if (await _context.Users.AnyAsync(u => u.IDNumber == userDto.IDNumber))
+          return Conflict(new { message = "ID Number already exists. Please check your details." });
+
+        if (await _context.Users.AnyAsync(u => u.PassportNumber == userDto.PassportNumber))
+          return Conflict(new { message = "Passport Number already exists. Please use a different passport number." });
+
+        if (await _context.Users.AnyAsync(u => u.EmailAddress == userDto.EmailAddress))
+          return Conflict(new { message = "Email Address already exists. Please use a different email or login if you have an account." });
+
+        // Hash password and create user entity
+        var hashedPassword = _passwordService.HashPassword(userDto.Password);
+        var registrationModel = userDto.ToUserRegistrationDto(hashedPassword); // your mapper that returns Users entity
+
+        await _context.Users.AddAsync(registrationModel);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation($"Successfully registered new user: {registrationModel.UserID}");
+
+        // Begin transaction for role assignment + wallet creation
+        using var tx = await _context.Database.BeginTransactionAsync();
+        try
+        {
+          // Ensure "User" role exists
+          var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == "User");
+          if (role == null)
+          {
+            role = new Roles
+            {
+              RoleName = "User",
+              Description = "Default user role",
+              CreatedDateTime = DateTime.UtcNow,
+              UpdatedDateTime = DateTime.UtcNow
+            };
+            _context.Roles.Add(role);
+            await _context.SaveChangesAsync();
+          }
+
+          // Create UserRoles entry
+          var userRole = new UserRoles
+          {
+            UserID = registrationModel.UserID,
+            RoleID = role.RoleID,
+            User = registrationModel,
+            Role = role,
+            CreatedDateTime = DateTime.UtcNow,
+            UpdatedDateTime = DateTime.UtcNow
+          };
+          _context.UserRoles.Add(userRole);
+          await _context.SaveChangesAsync();
+
+          // Create wallet for user (uses your IWalletService)
+          var wallet = await _walletService.CreateWalletForUserAsync(registrationModel.UserID, "Default wallet for new user");
+          if (wallet == null)
+          {
+            await tx.RollbackAsync();
+            _logger.LogError("Failed to create wallet for new user during registration.");
+            return StatusCode(500, new { error = "Failed to create wallet for new user." });
+          }
+
+          await tx.CommitAsync();
+
+          // Reload user with roles for token creation
+          var userWithRoles = await _context.Users
+            .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Role)
+            .FirstOrDefaultAsync(u => u.UserID == registrationModel.UserID);
+
+          if (userWithRoles == null)
+          {
+            _logger.LogError("User not found after registration commit.");
+            return StatusCode(500, new { error = "User not found after registration." });
+          }
+
+          // Create tokens
+          var accessToken = _tokenService.CreateAccessToken(userWithRoles, wallet?.WalletAccountID);
+          var refreshToken = _tokenService.CreateRefreshToken();
+          refreshToken.UserID = userWithRoles.UserID;
+
+          // Persist refresh token
+          _context.RefreshTokens.Add(refreshToken);
+          await _context.SaveChangesAsync();
+
+          // Set refresh token cookie (your existing helper)
+          SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
+
+          // Build response DTO
+          var response = new Api.Dto.Token.AuthResponseDto
+          {
+            Token = accessToken,
+            RefreshToken = refreshToken.Token,
+            User = new Api.Dto.Users.UserSummaryDto
+            {
+              UserID = userWithRoles.UserID,
+              Username = userWithRoles.Username,
+              Firstname = userWithRoles.Firstname,
+              Middlename = userWithRoles.Middlename,
+              Lastname = userWithRoles.Lastname,
+              EmailAddress = userWithRoles.EmailAddress
+            },
+            Wallet = wallet?.ToWalletAccountsDto(),
+            WalletAssigned = wallet != null
+          };
+
+          return Created("", response);
+        }
+        catch (Exception ex)
+        {
+          await tx.RollbackAsync();
+          _logger.LogError($"Error during registration transaction: {ex.Message}");
+          return StatusCode(500, new { error = "An error occurred while finalizing registration." });
+        }
+      }
+      catch (DbUpdateException ex)
+      {
+        _logger.LogError($"Database error during registration: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred while registering the user" });
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error in RegisterUser: {ex.Message}");
+        return StatusCode(500, new { error = "An error occurred during registration" });
+      }
+    }
+
+
+
+
+
+    /*
     [HttpPost("register")]
     [AllowAnonymous]
     public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationDto userDto)
@@ -379,6 +533,9 @@ namespace Api.Controllers
           _context.RefreshTokens.Add(refreshToken);
           await _context.SaveChangesAsync();
 
+          //Create Wallet for users
+          //var wallet = await _walletService.CreateWalletForUserAsync(registrationModel.UserID, "Default wallet for new user");
+
           // Set refresh token cookie
           SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
 
@@ -408,6 +565,7 @@ namespace Api.Controllers
         return StatusCode(500, new { error = "An error occurred during registration" });
       }
     }
+    */
 
     /// <summary>
     /// PUT /api/users/userId={uid}

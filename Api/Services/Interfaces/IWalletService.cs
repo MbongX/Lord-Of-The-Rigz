@@ -1,10 +1,12 @@
-﻿namespace Api.Services.Interfaces
+﻿using Api.Models;
+
+namespace Api.Services.Interfaces
 {
   public interface IWalletService
   {
-    Task<Wallet> CreateWalletForUserAsync(int userId, string? description = null);
-    Task<Wallet?> GetWalletByUserIdAsync(int userId);
-    Task<Wallet?> GetWalletByIdAsync(int walletId);
-    Task<Wallet> TopUpAsync(int walletId, double amount);
+    Task<WalletAccounts?> CreateWalletForUserAsync(int userId, string? description = null);
+    Task<WalletAccounts?> GetWalletByUserIdAsync(int userId);
+    Task<WalletAccounts?> GetWalletByIdAsync(int walletId);
+    Task<WalletAccounts> TopUpAsync(int walletId, double amount);
   }
 }
