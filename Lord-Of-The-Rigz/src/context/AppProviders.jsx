@@ -5,24 +5,27 @@ import {SupplierProvider} from "./SupplierContext.jsx"
 import {UsersProvider} from "./UsersContext.jsx";
 import {CartProvider} from "./CartContext.jsx";
 import { ShoppingCartProvider } from "./ShoppingCartContext.jsx";
-
+import {AuthProvider} from "./AuthContext.jsx"
 
 //wrapping all providers
 export const AppProviders = ({children}) => {
     return (
-    <UsersProvider>
-        <ShoppingCartProvider>
-            <ProductProvider>
-                <CartProvider>
-                    <CategoryProvider>
-                        <SupplierProvider>
-                            {children}
-                        </SupplierProvider>
-                    </CategoryProvider>
-                </CartProvider>
-            </ProductProvider>
-        </ShoppingCartProvider>
-    </UsersProvider>
+
+    <AuthProvider>
+        <UsersProvider>
+            <ShoppingCartProvider>
+                <ProductProvider>
+                    <CartProvider>
+                        <CategoryProvider>
+                            <SupplierProvider>
+                                {children}
+                            </SupplierProvider>
+                        </CategoryProvider>
+                    </CartProvider>
+                </ProductProvider>
+            </ShoppingCartProvider>
+        </UsersProvider>
+    </AuthProvider>
 
     );
 };

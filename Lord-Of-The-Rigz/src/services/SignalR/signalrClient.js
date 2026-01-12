@@ -1,5 +1,5 @@
 import * as signalR from "@microsoft/signalr";
-import { getAccessToken } from "../context/authTokenAccessor.js"; // small helper below
+import { getAccessToken } from "../../context/authTokenAccessor.js"; // small helper below
 
 
 const HUB_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5059") + "/hubs/wallet";

@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import toast from "react-hot-toast";
 
 const MIN_TOPUP = 1000.0;
 
 export default function TopUpModal({ open, onClose }) {
-    const { wallet, topUp } = useAuth();
+    const { wallet, topUp } = useAuthLegacy();
     const [amount, setAmount] = useState(MIN_TOPUP);
     const [loading, setLoading] = useState(false);
 

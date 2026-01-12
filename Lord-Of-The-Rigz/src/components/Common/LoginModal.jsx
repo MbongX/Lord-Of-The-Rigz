@@ -1,15 +1,16 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useState } from 'react'
-import { useApiClient } from "../../services/api/api.js"
+import { api } from "../../services/api/api.js";
+import {AuthProvider, useAuthLegacy} from "../../context/AuthContext.jsx";
 import useLoginService  from "../../services/Login/useLoginService.js";
 //import { loginValidator } from "../../services/Login/useLoginService.js";
 import "../../styles/cyberpunk.css"
 import toast from "react-hot-toast";
 
 export default function LoginModal({ onClose }) {
-    const { loginWithPopup, isAuthenticated } = useAuth0()
-    const apiClient = useApiClient()
-    const { login } = useLoginService();
+    const { loginWithPopup, isAuthenticated:Auth0IsAuthenticated } = useAuth0()
+    const apiClient = api()
+    const { login,toiken,user,wallet,isAuthenticated,logout,refresh,topup } = useAuthLegacy();
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
@@ -50,20 +51,27 @@ export default function LoginModal({ onClose }) {
                 Password: password
             })
 
-            const authenticated = await login({
+            const authenticated = await login ({
                 EmailAddress: email,
                 Password: password
             });
-            if (!authenticated || authenticated === null)
+            if (!authenticated.success || authenticated === null)
             {
               console.error("Authentication failed");
               throw new Error(/*data.message ||*/ 'Login failed')
 
             }
 
-            toast.success('Login successful');
-            onClose();
+            //isAuthenticated(true);
+            //setLoading(false);
+            authenticated.success
 
+
+
+            toast.success('Login successful');
+
+            onClose();
+            return authenticated.data;
             /*// Your existing backend endpoint
 
             const response = await fetch(

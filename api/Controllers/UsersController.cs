@@ -220,9 +220,21 @@ namespace Api.Controllers
         {
           return Unauthorized("Invalid credentials");
         }
+        
+        //get wallet ID
+        var userWalletId = await _context.WalletAccounts
+          .FirstOrDefaultAsync(w => w.UserID == user.UserID);
+        
+        //check if user has a wallet
+        if (userWalletId == null)
+        {
+          _logger.LogWarning($"Wallet for User with ID {user.UserID} not found");
+        }
+
+        var wallet = userWalletId.WalletAccountID;
 
         //create token
-        var accessToken = _tokenService.CreateAccessToken(user);
+        var accessToken = _tokenService.CreateAccessToken(user, wallet);
         var refreshToken = _tokenService.CreateRefreshToken();
         refreshToken.UserID = user.UserID;
 
@@ -231,7 +243,7 @@ namespace Api.Controllers
 
         SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
 
-        return Ok(new TokenResponseDto { AccessToken = accessToken, ExpiresAt = DateTime.Now.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
+        return Ok(new TokenResponseDto { AccessToken = accessToken, RefreshToken = refreshToken.Token, ExpiresAt = DateTime.Now.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
       }
       catch (Exception ex)
       {
@@ -365,7 +377,7 @@ namespace Api.Controllers
           _context.RefreshTokens.Add(refreshToken);
           await _context.SaveChangesAsync();
 
-          // Set refresh token cookie (your existing helper)
+          // Set refresh token cookie 
           SetRefreshTokenCookie(refreshToken.Token, refreshToken.Expires);
 
           // Build response DTO
@@ -779,7 +791,7 @@ namespace Api.Controllers
 
       var newAccess = _tokenService.CreateAccessToken(user);
 
-      return Ok(new TokenResponseDto { AccessToken = newAccess, ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
+      return Ok(new TokenResponseDto { AccessToken = newAccess, RefreshToken = newRefresh.Token, ExpiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15")) });
     }
 
     [HttpPost("revoke")]

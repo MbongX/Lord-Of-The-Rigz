@@ -6,3 +6,5 @@
      return parsed?.token || null;
    } catch { return null; }
 };
+
+ export default getAccessToken();

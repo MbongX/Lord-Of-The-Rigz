@@ -1,9 +1,9 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuthLegacy } from "../context/AuthContext.jsx";
 
 export default function ProtectedRoute({ children, requireFundedWallet = false }) {
-    const { isAuthenticated, wallet } = useAuth();
+    const { isAuthenticated, wallet } = useAuthLegacy();
 
     if (!isAuthenticated) {
         return <Navigate to="/login" replace />;

@@ -12,6 +12,7 @@
   "dependencies": {
     "@apica-io/url-xi": "^4.2.6",
     "@auth0/auth0-react": "^2.11.0",
+    "@microsoft/signalr": "^10.0.0",
     "ant-design": "^1.0.0",
     "axios": "^1.13.2",
     "bcrypt": "^6.0.0",

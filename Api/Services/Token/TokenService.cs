@@ -27,7 +27,7 @@ namespace Api.Services.Token
     {
       var claims = new List<Claim>
       {
-        // Use Sunject and email as standard claims
+        // Use Subject/Id and email as standard claims
         new Claim(JwtRegisteredClaimNames.Sub, user.UserID.ToString()),
         new Claim(ClaimTypes.Email, user.EmailAddress ?? string.Empty),
 

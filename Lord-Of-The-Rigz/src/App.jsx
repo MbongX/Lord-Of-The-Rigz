@@ -10,13 +10,13 @@ import { AppProviders } from "./context/AppProviders.jsx"
 import { Toaster } from "react-hot-toast"
 import {Auth0Provider} from "@auth0/auth0-react";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import TopUpPage from "./pages/TopUpPage.jsx";
+import TopUpModal from "./components/Common/TopUpModal.jsx";
 import './App.css'
 
-// Import other admin pages (create these)
+
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
 // import OrderHistory from "./pages/Admin/OrderHistory"
-// etc.
+
 
 function AppLayout() {
     const location = useLocation();
@@ -30,9 +30,9 @@ function AppLayout() {
             <main className="app-main">
                 <Routes>
                     {/* Public Routes */}
-                    <Route path="/store" element={ <ProtectedRoute requireFundedWallet={true}>
+                    <Route path="/" element={ <ProtectedRoute requireFundedWallet={true}>
                         <StorefrontPage /> </ProtectedRoute> } />
-                    <Route path="/wallet/topup" element={<TopUpPage />} />
+                    <Route path="/wallet/topup" element={<TopUpModal />} />
                     <Route path="/products" element={<Products />} />
 
                     {/* Admin Routes (Nested) */}

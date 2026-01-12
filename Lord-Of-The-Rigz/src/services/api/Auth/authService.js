@@ -9,7 +9,7 @@ const parseError = (err) => {
 const AuthService = { // Login: server must set httpOnly refresh cookie and return { accessToken, expiresAt? }
     login: async (requestData) => {
         try {
-            const response = await api.post("/auth/login", requestData);
+            const response = await api.post("/users/login", requestData);
             const data = response.data;
             const token = data?.accessToken || data?.AccessToken || data?.token;
             if (!token)
