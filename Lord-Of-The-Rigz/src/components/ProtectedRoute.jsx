@@ -1,4 +1,28 @@
 import React from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+
+export default function ProtectedRoute({ children, requireFundedWallet = false }) {
+    const { isAuthenticated, wallet } = useAuth();
+
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (requireFundedWallet) {
+        const balance = Number(wallet?.Balance || 0);
+        if (balance < 1000) {
+            return <Navigate to="/wallet/topup" replace />;
+        }
+    }
+
+    return children;
+}
+
+
+
+
+/*import React from "react";
 import {useAuth0} from "@auth0/auth0-react";
 import {Navigate, useLocation} from "react-router-dom";
 import {useAuth} from "../context/AuthContext.jsx";
@@ -52,6 +76,7 @@ export const ProtectedRoute = ({children, redirectToProfile = false}) => {
     }
 */
     // Authenticated and not redirecting: render protected children
-    return <>{children}</>
+  /*  return <>{children}</>
 
 };
+*/

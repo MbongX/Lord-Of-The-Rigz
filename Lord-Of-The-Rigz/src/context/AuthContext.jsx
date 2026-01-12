@@ -1,4 +1,197 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import AuthService from "../services/authService.js";
+import api from "../services/api.js";
+import { createWalletHubConnection, startWalletHub, stopWalletHub } from "../services/signalrClient.js";
+
+const STORAGE_KEY = "auth";
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
+
+const decodeJwt = (token) => {
+    try {
+        const parts = token.split(".");
+        if (parts.length !== 3) return null;
+        const payload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const json = decodeURIComponent(
+            atob(payload)
+                .split("")
+                .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+                .join("")
+        );
+        return JSON.parse(json);
+    } catch {
+        return null;
+    }
+};
+
+export const AuthProvider = ({ children }) => {
+    const [token, setToken] = useState(null);
+    const [user, setUser] = useState(null);
+    const [wallet, setWallet] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed?.token) {
+                    setToken(parsed.token);
+                }
+                if (parsed?.profile) setUser(parsed.profile);
+                if (parsed?.wallet) setWallet(parsed.wallet);
+            }
+        } catch {
+            localStorage.removeItem(STORAGE_KEY);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        // when token is set, start SignalR hub and subscribe to wallet updates
+        let conn;
+        const initHub = async () => {
+            if (!token) return;
+            try {
+                conn = await startWalletHub();
+                conn.on("WalletBalanceUpdated", (payload) => {
+                    if (payload?.walletId && wallet && payload.walletId === wallet.WalletAccountID) {
+                        setWallet((prev) => ({ ...prev, Balance: payload.balance }));
+                        // persist wallet update
+                        persist(token, user, { ...wallet, Balance: payload.balance });
+                    }
+                });
+            } catch (err) {
+                console.warn("SignalR connect failed", err);
+            }
+        };
+        initHub();
+        return () => {
+            if (conn) conn.off("WalletBalanceUpdated");
+            stopWalletHub();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [token]);
+
+    const persist = (newToken, profile, newWallet) => {
+        setToken(newToken || null);
+        setUser(profile || null);
+        setWallet(newWallet || null);
+        try {
+            if (newToken || profile || newWallet) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: newToken, profile, wallet: newWallet }));
+            } else {
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        } catch {
+            // ignore
+        }
+    };
+
+    const login = useCallback(async (credentials) => {
+        setLoading(true);
+        try {
+            const data = await AuthService.login(credentials);
+            // backend returns AuthResponseDto or TokenResponseDto
+            const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
+            const refreshToken = data?.refreshToken || data?.RefreshToken;
+            const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
+            const walletDto = data?.wallet || null;
+
+            persist(tokenFromServer, userDto, walletDto);
+            return { success: true, user: userDto, wallet: walletDto };
+        } catch (err) {
+            return { success: false, error: err };
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const register = useCallback(async (payload) => {
+        setLoading(true);
+        try {
+            const data = await AuthService.register(payload);
+            const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
+            const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
+            const walletDto = data?.wallet || null;
+            persist(tokenFromServer, userDto, walletDto);
+            return { success: true, user: userDto, wallet: walletDto };
+        } catch (err) {
+            return { success: false, error: err };
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const logout = useCallback(async () => {
+        try {
+            await AuthService.revoke();
+        } catch {
+            // ignore errors
+        } finally {
+            persist(null, null, null);
+            setToken(null);
+            setUser(null);
+            setWallet(null);
+        }
+    }, []);
+
+    const refresh = useCallback(async () => {
+        try {
+            const data = await AuthService.refresh();
+            const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
+            const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
+            persist(tokenFromServer, userDto, wallet);
+            return tokenFromServer;
+        } catch (err) {
+            persist(null, null, null);
+            return null;
+        }
+    }, [wallet]);
+
+    const topUp = useCallback(async (walletId, amount) => {
+        try {
+            // call wallet top-up endpoint; adapt path if different
+            const res = await api.put(`/wallets/uid=${wallet?.UserID}`, {
+                WalletAccountID: walletId,
+                UserID: wallet.UserID,
+                Balance: (Number(wallet.Balance) + Number(amount)).toFixed(2),
+                TotalDeposits: (Number(wallet.TotalDeposits) + Number(amount)).toFixed(2),
+                TotalSpent: wallet.TotalSpent,
+                Description: wallet.Description
+            });
+            const updated = res.data;
+            // if backend returns DTO, map it; otherwise fetch wallet
+            const newWallet = updated?.wallet || updated || (await api.get(`/wallets/uid=${wallet.UserID}`)).data;
+            setWallet(newWallet);
+            persist(token, user, newWallet);
+            return { success: true, wallet: newWallet };
+        } catch (err) {
+            return { success: false, error: err };
+        }
+    }, [token, user, wallet]);
+
+    const value = {
+        token,
+        user,
+        wallet,
+        loading,
+        isAuthenticated: Boolean(token),
+        login,
+        register,
+        logout,
+        refresh,
+        topUp,
+        setWallet
+    };
+
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+
+
+/*import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api, {setAccessToken,clearAccessToken} from "../services/api/api.js";
 import {usersServices} from "../services/api/Users/usersServices.js";
 import usersService from "../services/api/Auth/authService.js";
@@ -188,3 +381,4 @@ export const AuthProvider = ({children}) => {
     );
 
 };
+ */

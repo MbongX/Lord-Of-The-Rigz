@@ -9,6 +9,8 @@ import ProductManagement from "./pages/Admin/ProductManagement/ProductManagement
 import { AppProviders } from "./context/AppProviders.jsx"
 import { Toaster } from "react-hot-toast"
 import {Auth0Provider} from "@auth0/auth0-react";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import TopUpPage from "./pages/TopUpPage.jsx";
 import './App.css'
 
 // Import other admin pages (create these)
@@ -28,7 +30,9 @@ function AppLayout() {
             <main className="app-main">
                 <Routes>
                     {/* Public Routes */}
-                    <Route path="/" element={<StorefrontPage />} />
+                    <Route path="/store" element={ <ProtectedRoute requireFundedWallet={true}>
+                        <StorefrontPage /> </ProtectedRoute> } />
+                    <Route path="/wallet/topup" element={<TopUpPage />} />
                     <Route path="/products" element={<Products />} />
 
                     {/* Admin Routes (Nested) */}

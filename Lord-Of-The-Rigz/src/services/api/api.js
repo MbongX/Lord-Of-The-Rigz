@@ -1,3 +1,118 @@
+// src/services/api.js
+import axios from "axios";
+
+const BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5059/api";
+
+export const api = axios.create({
+    baseURL: BASE,
+    withCredentials: false // no httpOnly cookie usage
+});
+
+let accessToken = null;
+
+export const setAccessToken = (token) => {
+    accessToken = token;
+};
+
+export const clearAccessToken = () => {
+    accessToken = null;
+};
+
+// Helper to read refresh token from localStorage
+const getStoredRefreshToken = () => {
+    try {
+        const raw = localStorage.getItem("auth");
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed?.refreshToken || parsed?.refresh || null;
+    } catch {
+        return null;
+    }
+};
+
+// Helper to persist tokens and optional profile/wallet
+export const persistAuth = ({ accessToken: at, refreshToken: rt, profile, wallet } = {}) => {
+    try {
+        const raw = localStorage.getItem("auth");
+        const parsed = raw ? JSON.parse(raw) : {};
+        const next = {
+            ...parsed,
+            token: at ?? parsed.token ?? null,
+            refreshToken: rt ?? parsed.refreshToken ?? parsed.refresh ?? null,
+            profile: profile ?? parsed.profile ?? null,
+            wallet: wallet ?? parsed.wallet ?? null
+        };
+        localStorage.setItem("auth", JSON.stringify(next));
+        setAccessToken(next.token);
+    } catch (e) {
+        console.warn("persistAuth failed", e);
+    }
+};
+
+export const clearAuthStorage = () => {
+    try {
+        localStorage.removeItem("auth");
+    } catch {}
+    clearAccessToken();
+};
+
+api.interceptors.request.use((config) => {
+    if (accessToken) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return config;
+});
+
+// Response interceptor: on 401 attempt refresh using stored refresh token
+api.interceptors.response.use(
+    (res) => res,
+    async (err) => {
+        const originalRequest = err.config;
+        if (!originalRequest) return Promise.reject(err);
+
+        if (err.response && err.response.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true;
+            try {
+                const refreshToken = getStoredRefreshToken();
+                if (!refreshToken) throw new Error("No refresh token available");
+
+                const refreshRes = await axios.post(
+                    `${BASE}/users/refresh`,
+                    { refreshToken }, // backend must accept refresh token in body
+                    { headers: { "Content-Type": "application/json" } }
+                );
+
+                if (!refreshRes || !refreshRes.data) throw new Error("Refresh failed");
+
+                const data = refreshRes.data;
+                const newAccess = data?.token || data?.accessToken || data?.AccessToken;
+                const newRefresh = data?.refreshToken || data?.refresh || data?.RefreshToken;
+
+                if (!newAccess) throw new Error("No access token returned on refresh");
+
+                // Persist tokens and update in-memory token
+                persistAuth({ accessToken: newAccess, refreshToken: newRefresh });
+
+                // Retry original request with new token
+                originalRequest.headers = originalRequest.headers || {};
+                originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+
+                return api(originalRequest);
+            } catch (refreshErr) {
+                // Clear local auth and propagate error
+                clearAuthStorage();
+                return Promise.reject(refreshErr);
+            }
+        }
+        return Promise.reject(err);
+    }
+);
+
+export default api;
+
+
+/*
 import axios from 'axios';
 import {useAuth0} from "@auth0/auth0-react";
 import {useEffect, useState} from "react";
@@ -130,3 +245,4 @@ return client;
 export const getApiClient = () => api;
 // Default export for backward compatibility
 export default api;
+*/
