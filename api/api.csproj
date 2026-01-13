@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>d3b104cd-6890-4bbf-bc23-8c2c2cf878f2</UserSecretsId>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	<NoWarn>$(NoWarn);1591</NoWarn><!-- optional: suppress missing XML comment warnings -->
   </PropertyGroup>
 
   <ItemGroup>

@@ -17,31 +17,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
-
-//using BunnyCDNStorage;
-
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
-/*
-// Read environment variables (injected by App Service)
-var tenantId = builder.Configuration["AzureAd:TenantId"];
-var clientId = builder.Configuration["AzureAd:ClientId"];
-var clientSecret = builder.Configuration["AzureAd:ClientSecret"];
-var keyVaultUrl = builder.Configuration["KeyVault:Url"];
-// Authenticate with Service Principal
-//var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
-// Add Key Vault to configuration pipeline
-//builder.Configuration.AddAzureKeyVault(new Uri(keyVaultUrl), credential);
 
-// Register SecretClient for DI
-//builder.Services.AddSingleton(sp => { return new SecretClient(new Uri(keyVaultUrl), credential); });
-
-
-//var client = new SecretClient(new Uri(keyVaultUrl), credential);
-*/
-
-// Azure Key Vault Fix
-// Initialize Key Vault FIRST (before using other configs)
+// --- Key Vault (initialize early) ---
 try
 {
   var tenantId = config["AzureAd:TenantId"];
@@ -49,95 +28,69 @@ try
   var clientSecret = config["AzureAd:ClientSecret"];
   var keyVaultUrl = config["KeyVault:Url"];
 
-  if (!string.IsNullOrEmpty(keyVaultUrl))
+  if (!string.IsNullOrWhiteSpace(keyVaultUrl))
   {
-    var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
-    builder.Configuration.AddAzureKeyVault(
-        new Uri(keyVaultUrl),
-        credential,
-        new AzureKeyVaultConfigurationOptions()
-    );
-
-    builder.Services.AddSingleton(sp => new SecretClient(new Uri(keyVaultUrl), credential));
+    if (string.IsNullOrWhiteSpace(tenantId) ||
+        string.IsNullOrWhiteSpace(clientId) ||
+        string.IsNullOrWhiteSpace(clientSecret))
+    {
+      // Prefer logging; keep startup resilient for local dev
+      Console.WriteLine("Key Vault credentials missing; skipping Key Vault configuration.");
+    }
+    else
+    {
+      var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+      builder.Configuration.AddAzureKeyVault(new Uri(keyVaultUrl), credential, new AzureKeyVaultConfigurationOptions());
+      builder.Services.AddSingleton(sp => new SecretClient(new Uri(keyVaultUrl), credential));
+    }
   }
 }
 catch (Exception ex)
 {
+  // Replace with structured logging in production
   Console.WriteLine($"Key Vault initialization warning: {ex.Message}");
-  // Continue without Key Vault if not available
 }
 
-// Add services to the container.
-
-// Add CORS
+// --- CORS (use explicit origins from config) ---
+var allowedOrigins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "https://localhost:5173" };
 builder.Services.AddCors(options =>
 {
-  options.AddPolicy("AllowReact", policy =>
+  options.AddPolicy("AllowFrontend", policy =>
   {
-    policy.WithOrigins("0.0.0.0") // This is my react dev endpoint https://localhost:5173
-      .AllowAnyHeader()
-      .AllowAnyMethod();
+    policy.WithOrigins(allowedOrigins)
+          .AllowAnyHeader()
+          .AllowAnyMethod()
+          .AllowCredentials();
   });
-  options.AddPolicy("AllowAll",
-    policy =>
-    {
-      policy.WithOrigins("http://localhost:5173")           
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials();
-    }
-    );
 });
 
-//Authentication => JWTDefault
+// --- DI registrations ---
+builder.Services.AddScoped<ITokenService, TokenService>();          // single registration
+builder.Services.AddScoped<IAuth0Service, Auth0Service>();
+builder.Services.AddScoped<PasswordServices>();
+builder.Services.AddScoped<Api.Services.Interfaces.IUserService, Api.Services.User.UserService>();
+builder.Services.AddScoped<IWalletService, WalletService>();
 
-builder.Services.AddScoped<ITokenService, TokenService>();
+// BunnyCDN (Note : singleton is fine if thread-safe)
+builder.Services.AddSingleton(new BunnyCDNStorage(
+    config["BunnyNetCDN:StorageZoneName"],
+    config["BunnyNetCDN:StorageZonePassword"],
+    config["BunnyNetCDN:MainReplicationRegion"]
+));
 
-var cfg = builder.Configuration;
+// Cloudflare R2 options and service
+builder.Services.Configure<R2Options>(config.GetSection("CloudFlareR2"));
+// Prefer Scoped unless CloudflareR2Services is explicitly thread-safe
+builder.Services.AddScoped<ICloudflareR2Services, CloudflareR2Services>();
 
-
-var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? cfg["Jwt:Key"];
-
+// --- Authentication / JWT ---
+var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? config["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+  throw new InvalidOperationException("JWT_KEY environment variable or Jwt:Key configuration must be set.");
+}
 var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
 
-if (string.IsNullOrEmpty(jwtKey))
-{
-  throw new Exception("JWT_KEY environment variable not set");
-}
-
-builder.Services.AddAuthentication(
-  options =>
-  {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-  })
-  .AddJwtBearer(options =>
-    {
-      options.RequireHttpsMetadata = true;
-      options.SaveToken = true;
-      options.TokenValidationParameters = new TokenValidationParameters
-      {
-        ValidateIssuer = true,
-        ValidIssuer = cfg["Jwt:Issuer"],
-        ValidateAudience = true,
-        ValidAudience = cfg["Jwt:Audience"],
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.FromSeconds(30)
-      }; });
-
-builder.Services.AddEndpointsApiExplorer();
-
-/*
-//Adding Auth0, for authorization, Authentification and access control
-var auth0 = builder.Configuration.GetSection("Auth0");
-var domain = auth0["Domain"];
-var audience = auth0["Audience"];
-
-
-
-//Authentication => Autho
 builder.Services.AddAuthentication(options =>
 {
   options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -145,24 +98,36 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-  options.Authority = $"https://{domain}/";
-  options.Audience = audience;
+  options.RequireHttpsMetadata = true;
+  options.SaveToken = true;
   options.TokenValidationParameters = new TokenValidationParameters
   {
     ValidateIssuer = true,
-    ValidIssuer = $"https://{domain}/",
+    ValidIssuer = config["Jwt:Issuer"],
     ValidateAudience = true,
-    ValidAudience = audience,
-    NameClaimType = "sub"
+    ValidAudience = config["Jwt:Audience"],
+    ValidateIssuerSigningKey = true,
+    IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+    ValidateLifetime = true,
+    ClockSkew = TimeSpan.FromSeconds(30)
   };
 });
-*/
+
 builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+builder.Services.AddSignalR();
 
-builder.Services.AddSwaggerGen(c => 
+// --- DbContext (clear error if missing) ---
+var conn = builder.Configuration.GetConnectionString("SecondaryConnection");
+if (string.IsNullOrWhiteSpace(conn))
+  throw new InvalidOperationException("Connection string 'SecondaryConnection' not found.");
+builder.Services.AddDbContext<ApplicationDBContext>(opts => opts.UseSqlServer(conn));
+
+// --- Swagger with XML comments ---
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
 {
-  c.SwaggerDoc("v1", new OpenApiInfo { Title = "Lord Of The Rigz Api", Version = "v1"});
-
+  c.SwaggerDoc("v1", new OpenApiInfo { Title = "Lord Of The Rigz Api", Version = "v1" });
   c.AddSecurityDefinition("bearerAuth", new OpenApiSecurityScheme
   {
     Type = SecuritySchemeType.Http,
@@ -172,82 +137,32 @@ builder.Services.AddSwaggerGen(c =>
     Description = "Enter: Bearer <JWT token>"
   });
   c.AddSecurityRequirement(new OpenApiSecurityRequirement {
-    {
-      new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "bearerAuth"} },
-      new string[] { }
-    }
-  });
+        {
+            new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "bearerAuth"} },
+            new string[] { }
+        }
+    });
+
+  // Include XML comments (ensure <GenerateDocumentationFile>true</GenerateDocumentationFile> in csproj)
+  var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+  var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+  if (File.Exists(xmlPath)) c.IncludeXmlComments(xmlPath);
 });
-
-builder.Services.AddControllers();
-builder.Services.AddScoped<IAuth0Service, Auth0Service>();
-builder.Services.AddScoped<PasswordServices>();
-
-builder.Services.AddSignalR();
-builder.Services.AddScoped<Api.Services.Interfaces.IUserService, Api.Services.User.UserService>();
-builder.Services.AddScoped<IWalletService, WalletService>();
-builder.Services.AddScoped<PasswordServices>();
-builder.Services.AddScoped<ITokenService, Api.Services.Token.TokenService>();
-
-
-//Adding BunnyNetStorage as a singleton service
-builder.Services.AddSingleton<BunnyCDNStorage>(
-  new BunnyCDNStorage(
-    config["BunnyNetCDN:StorageZoneName"],
-    config["BunnyNetCDN:StorageZonePassword"],
-    config["BunnyNetCDN:MainReplicationRegion"]
-  )
-);
-
-//CloudFlare R2 DI
-//Bind R2Opotions from config + user-secrets
-builder.Services.Configure<R2Options>(builder.Configuration.GetSection("CloudFlareR2"));
-//Register R2 Storage Services
-builder.Services.AddSingleton<ICloudflareR2Services, CloudflareR2Services>();
-
-/*
-// Register DbContext with SQL Server provider
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-*/
-/*
-builder.Configuration.AddAzureKeyVault(
-  new Uri("https://xd-datavalut.vault.azure.net/"),
-  new DefaultAzureCredential(),
-  new AzureKeyVaultConfigurationOptions()
-  );
-*/
-builder.Services.AddDbContext<ApplicationDBContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("SecondaryConnection"))
-);
-
-
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline. 
 if (app.Environment.IsDevelopment())
 {
-  //app.MapControllers()
   app.UseSwagger();
   app.UseSwaggerUI();
 }
-/*
-app.MapGet("/api", (IConfiguration config) =>
-{
-  var connection = config["CloudMSQLServer"];
-  return Results.Ok(connection);
-});
-*/
 
 app.UseHttpsRedirection();
-app.UseCors("AllowAll");
-//Auth0
+app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-//SignalR
 app.MapHub<Api.Services.WHub.WalletHub>("/hubs/wallet");
-
 app.MapControllers();
+
 app.Run("http://localhost:5059");
