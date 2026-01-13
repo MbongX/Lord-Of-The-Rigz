@@ -24,6 +24,7 @@ namespace Api.Services.Token
     /// </summary>
 
     public string CreateAccessToken(Users user, int? walletId = null)
+
     {
       var claims = new List<Claim>
       {

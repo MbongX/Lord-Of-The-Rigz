@@ -79,6 +79,7 @@ export const useCartManager = () => {
           toast.error("This product is out of stock");
           return false;
         }
+
         try {
             const success = await addProductsToCart(product, quantity);
 

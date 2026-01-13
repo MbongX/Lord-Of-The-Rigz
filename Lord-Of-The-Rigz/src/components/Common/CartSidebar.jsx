@@ -4,10 +4,24 @@ import { useCartManager } from "../../context/useCartManager.jsx"
 import toast from 'react-hot-toast';
 import './CartSidebar.css';
 import {useShoppingCartContext} from "../../context/ShoppingCartContext.jsx";
+import {useAuthLegacy} from "../../context/AuthContext.jsx";
+
 
 const CartSidebar = ({ isOpen, onClose }) => {
     const navigate = useNavigate()
-
+    const {
+        token,
+        user,
+        wallet,
+        loading,
+        isAuthenticated: Boolean(token),
+        login,
+        register,
+        logout,
+        refresh,
+        topUp,
+        setWallet
+    } = useAuthLegacy();
     // ✅ Updated to use new context
     const {
         currentCartItems,
@@ -18,11 +32,11 @@ const CartSidebar = ({ isOpen, onClose }) => {
         updateCartItemQuantity,
         clearCart,
         isCartEmpty
-    } = useShoppingCartContext()
+    } = useShoppingCartContext();
 
     const handleCheckout = () => {
         if (isCartEmpty) {
-            toast.error('Your cart is empty!')
+            toast.error('Your cart is empty!');
             return
         }
         onClose()
@@ -37,8 +51,8 @@ const CartSidebar = ({ isOpen, onClose }) => {
     }
 
     // ✅ Calculate tax (15%)
-    const taxAmount = cartTotal * 0.15
-    const totalWithTax = cartTotal + taxAmount
+    const taxAmount = cartTotal * 0.15;
+    const totalWithTax = cartTotal + taxAmount;
 
     return (
         <>
@@ -171,13 +185,13 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                 {/* Tax (15%) - NEW */}
                                 <div className="summary-row">
                                     <span>Tax (15%):</span>
-                                    <span>R{taxAmount.toLocaleString() || 0 }</span>
+                                    <span>R{taxAmount || 0 }</span>
                                 </div>
 
                                 {/* Total with Tax */}
                                 <div className="summary-row total">
                                     <span>Total:</span>
-                                    <span>R{totalWithTax.toLocaleString()}</span>
+                                    <span>R{totalWithTax || 0}</span>
                                 </div>
 
                                 {/* Item Count - NEW */}

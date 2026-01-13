@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { shoppingCartServices } from "../services/api/ShoppingCarts/shoppingCartServices.js";
+import {useAuthLegacy} from "./AuthContext.jsx";
 
 // Define Context
 const ShoppingCartContext = createContext();
@@ -14,6 +15,8 @@ export const useShoppingCartContext = () => {
 };
 
 export const ShoppingCartProvider = ({ children }) => {
+  const { wallet, user, isAuthenticated } = useAuthLegacy();
+
   // States
   const [shoppingCarts, setShoppingCarts] = useState([]);
   const [currentCartItems, setCurrentCartItems] = useState([]);
@@ -27,18 +30,99 @@ export const ShoppingCartProvider = ({ children }) => {
     const savedCart = localStorage.getItem("currentCart");
     if (savedCart) {
       try {
-        setCurrentCartItems(JSON.parse(savedCart));
+        const parsed = JSON.parse(savedCart);
+        // Handle both old format (array) and new format (object)
+        if (Array.isArray(parsed)) {
+          setCurrentCartItems(parsed);
+        } else {
+          setCurrentCartItems(parsed.items || []);
+          setCurrentCart(parsed.cart || null);
+        }
       } catch (error) {
         console.error("Error loading cart from localStorage:", error);
+        localStorage.removeItem("currentCart");
       }
     }
   }, []);
 
-  // Save cart to LocalStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem("currentCart", JSON.stringify(currentCartItems));
-  }, [currentCartItems]);
+  //Initialize cart when user logs in
+  useEffect(()=>{
+    const initializeCart = async () => {
+      //user logged out -> clear cart
+      if (!isAuthenticated || !wallet)
+      {
+        setCurrentCart(null);
+        setCurrentCartItems([]);
+        localStorage.removeItem("currentCart");
+        return;
 
+      }
+
+      //get walletID
+      const walletId = wallet.WalletAccountID || wallet.walletAccountID || wallet.id;
+
+      if (!walletId)
+      {
+        console.error("Wallet Id not found in auth context:", wallet);
+        return;
+      }
+
+      console.log("Initializing cart for wallet:", walletId);
+
+      try
+      {
+      setLoading(true);
+
+      //attempt to load existing cart
+
+        const existingCart = await shoppingCartServices.getShoppingCartByWalletId(walletId);
+
+        if (existingCart)
+        {
+          setCurrentCart(existingCart);
+          setCurrentCartItems(existingCart.items || []);
+          console.log("loaded existing cart:", existingCart)
+        }
+        else
+        {
+          // if no cart exist then create one
+          const userId = user?.UserID || user?.userID || user?.id;
+          const newCart = await shoppingCartServices.assignShoppingCart({
+            walletAccounhtID: walletID,
+            userID: userId
+          });
+
+          setCurrentCart(newCart);
+          setCurrentCartItems([]);
+          console.log("created a new cart:", newCart);
+
+        }
+      }
+      catch (error)
+      {
+        console.error("Error initializing cart:", error);
+        setErr("Failed to initialize shopping cart");
+      }
+      finally
+      {
+        setLoading(false);
+      }
+    };
+
+    initializeCart();
+  }, [isAuthenticated, wallet, user]); // this will re-run when the auth state changes
+
+  // Save both cart and items to LocalStorage
+  useEffect(() => {
+    if (currentCart) {
+      localStorage.setItem("currentCart", JSON.stringify({
+        cart: currentCart,
+        items: currentCartItems
+      }));
+    }
+  }, [currentCartItems, currentCart]);
+
+  
   // Get all shopping carts
   const getAllShoppingCarts = useCallback(async () => {
     try {
@@ -125,15 +209,27 @@ export const ShoppingCartProvider = ({ children }) => {
       * put new product
       *
       * */
+
+
+      //Corrections
+      //Read currentCart first
+      if(!currentCart)
+      {
+        setErr("No Shopping cart assigned to user. Please create or load a cart first.");
+        console.error("No cart assigned");
+        return false;
+      }
+
       setErr(null);
       setPendingOperations((prev) => prev + 1);
 
+
       let updatedItems;
-      let currentDataItem = requestData; // update the state
-//      const existingItem = currentDataItem.find(
-//           (item) => item.productID === requestData.productID
-//       );
-      if (existingItem) {
+      //let currentDataItem = requestData; // update the state
+      const existingItem = currentCartItems.find(
+           (item) => item.productID === requestData.productID
+       );
+      /*if (existingItem.productID != null || existingItem.productID != "") {
         updatedItems = currentCartItems.map((item) =>
             item.productID === requestData.productID
                 ? {
@@ -145,7 +241,7 @@ export const ShoppingCartProvider = ({ children }) => {
                 }
                 : item
         );
-      } else {
+      } else {*/
         updatedItems = [
           ...currentCartItems,
           {
@@ -158,7 +254,7 @@ export const ShoppingCartProvider = ({ children }) => {
             quantity: Math.min(requestData.quantity || 1, requestData.stockQuantity),
           },
         ];
-      }
+      //}
       console.log("Log updated items in cart:", updatedItems);
       setCurrentCartItems(updatedItems);
 

@@ -6,7 +6,7 @@ export default function ProtectedRoute({ children, requireFundedWallet = false }
     const { isAuthenticated, wallet } = useAuthLegacy();
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/" replace />;
     }
 
     if (requireFundedWallet) {

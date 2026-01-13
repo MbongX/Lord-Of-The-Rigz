@@ -30,7 +30,7 @@ function AppLayout() {
             <main className="app-main">
                 <Routes>
                     {/* Public Routes */}
-                    <Route path="/" element={ <ProtectedRoute requireFundedWallet={true}>
+                    <Route path="/" element={ <ProtectedRoute requireFundedWallet={false}>
                         <StorefrontPage /> </ProtectedRoute> } />
                     <Route path="/wallet/topup" element={<TopUpModal />} />
                     <Route path="/products" element={<Products />} />
