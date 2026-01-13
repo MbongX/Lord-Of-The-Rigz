@@ -6,7 +6,7 @@ import {ReactComponent as InventoryIcon} from "/src/assets/icons/Admin/Inventory
 import {ReactComponent as UsersIcon} from "/src/assets/icons/Admin/user-management-sidenav-ico.svg";
 import {ReactComponent as OrdersIcon} from "/src/assets/icons/Admin/orders-sidenav-icon.svg";
 import {ReactComponent as SiteLogo} from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
-import {UserRoundCog, WalletMinimal} from "lucide-react";
+import {UserRoundCog, WalletMinimal, Handshake} from "lucide-react";
 
 
 const AdminPage = () => {
@@ -33,7 +33,7 @@ const AdminPage = () => {
     }, {
         id: "order-history", label: "Order History", icon: OrdersIcon, path: "/admin/orders",
     }, {
-        id: "supplier-management", label: "Supplier Management", icon: UsersIcon, path: "/admin/suppliers"
+        id: "supplier-management", label: "Supplier Management", icon: Handshake, path: "/admin/suppliers", isLucide: true,
     }, {
         id: "user-management", label: "UserManagement", icon: UserRoundCog, path: "/admin/users", isLucide: true,
     },];

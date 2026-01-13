@@ -1,5 +1,6 @@
 import {useShoppingCartContext} from "./ShoppingCartContext.jsx";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useAuthLegacy } from "./AuthContext.jsx";
 import toast from "react-hot-toast";
 import {shoppingCartServices} from "../services/api/ShoppingCarts/shoppingCartServices.js";
 
@@ -14,7 +15,9 @@ import {shoppingCartServices} from "../services/api/ShoppingCarts/shoppingCartSe
  */
 
 export const useCartManager = () => {
-    const {user} = useAuth0();
+    //const {user} = useAuth0();
+    const {user} = useAuthLegacy();
+
 
     const {
         shoppingCarts,

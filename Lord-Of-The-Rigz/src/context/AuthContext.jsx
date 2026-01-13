@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }) => {
                 // tolarent to both keys: 'profile' or 'user'
                 const storedToken = parsed?.token || parsed?.accessToken || parsed?.Token;
                 const storedProfile = parsed?.profile || parsed?.accessToken || parsed?.Token;
-                const storedWallet = parsed?.wallet || parsed?.accessToken || parsed?.Token || parsed?.Wallet || null;
+                const storedWallet = parsed?.user?.WalletID || parsed?.user?.WalletId || parsed?.walletId || parsed?.user?.WwlletID  || parsed?.Wallet || null;
 
                 if (storedToken) setToken(storedToken);
                 if (storedProfile) setUser(storedProfile);

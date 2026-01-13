@@ -45,6 +45,9 @@ export const ShoppingCartProvider = ({ children }) => {
     }
   }, []);
 
+  //get walletID
+  const walletId = user?.WalletId || user?.walletId || user?.walletID || user?.WalletID;
+
   //Initialize cart when user logs in
   useEffect(()=>{
     const initializeCart = async () => {
@@ -58,8 +61,6 @@ export const ShoppingCartProvider = ({ children }) => {
 
       }
 
-      //get walletID
-      const walletId = wallet.WalletAccountID || wallet.walletAccountID || wallet.id;
 
       if (!walletId)
       {
@@ -88,7 +89,7 @@ export const ShoppingCartProvider = ({ children }) => {
           // if no cart exist then create one
           const userId = user?.UserID || user?.userID || user?.id;
           const newCart = await shoppingCartServices.assignShoppingCart({
-            walletAccounhtID: walletID,
+            walletAccountID: walletId,
             userID: userId
           });
 
@@ -215,8 +216,8 @@ export const ShoppingCartProvider = ({ children }) => {
       //Read currentCart first
       if(!currentCart)
       {
-        setErr("No Shopping cart assigned to user. Please create or load a cart first.");
-        console.error("No cart assigned");
+        setErr("No Shopping cart loaded. Please log in first");
+        console.error("cannot add to cart: currentCart is null");
         return false;
       }
 
@@ -229,6 +230,50 @@ export const ShoppingCartProvider = ({ children }) => {
       const existingItem = currentCartItems.find(
            (item) => item.productID === requestData.productID
        );
+
+      // if item already in car, increment quantity
+      if (existingItem)
+      {
+        updatedItems = currentCartItems.mapp((item) => item.productID === requestData.productID
+        ? {
+            ...item,
+              quantity:Math.min(
+                  item.quantity +
+                  (requestData.quantity || 1),
+                  requestData.stockQuantity
+              ),
+          }
+          : item
+        );
+        console.log(`Incremented quantity for: ${requestData.productName}`);
+      }
+      else
+      {
+        // add new item to cart
+        updatedItems = [
+          ...currentCartItems,
+          {
+            productID:requestData.productID,
+            productName: requestData.productName,
+            price: requestData.price,
+            productImage: requestData.productImage,
+            categoryID: requestData.categoryID,
+            stockQuantity: requestData.stockQuantity,
+            quantity: Math.min(requestData.quantity || 1, requestData.stockQuantity),
+          },
+        ];
+        console.log(`Added new item to cart: ${requestData.productName}`);
+      }
+      console.log("updates cart items: ", updatedItems);
+      setCurrentCartItems(updatedItems);
+
+      //sync with backend
+      await shoppingCartServices.updateCartByWalletId(currentCart.walletAccountID, {
+        cartItems: updatedItems,
+      });
+
+      return true;
+
       /*if (existingItem.productID != null || existingItem.productID != "") {
         updatedItems = currentCartItems.map((item) =>
             item.productID === requestData.productID
@@ -241,7 +286,8 @@ export const ShoppingCartProvider = ({ children }) => {
                 }
                 : item
         );
-      } else {*/
+      } else {
+      /*
         updatedItems = [
           ...currentCartItems,
           {
@@ -255,19 +301,21 @@ export const ShoppingCartProvider = ({ children }) => {
           },
         ];
       //}
+      /*
       console.log("Log updated items in cart:", updatedItems);
       setCurrentCartItems(updatedItems);
 
       await shoppingCartServices.updateCartByWalletId(currentCart.walletAccountID, {
         cartItems: updatedItems,
       });
-      return true;
+      return true;*/
     } catch (error) {
+      //rolback on error
       if (currentCart) {
         await getShoppingCartByWalletId(currentCart.walletAccountID);
       }
       setErr(error.message || "Failed to update product quantity");
-      console.error("Error updating quantity:", error);
+      console.error("Error updating cart:", error);
       return false;
     } finally {
       setPendingOperations((prev) => Math.max(0, prev - 1));

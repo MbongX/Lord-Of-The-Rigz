@@ -7,6 +7,7 @@ import { useCategoryContext } from '../../context/CategoryContext.jsx';
 import { getCategoryName } from '../../services/Utils/mappers.js';
 import toast from 'react-hot-toast';
 import './StorefrontPage.css';
+import {UserRoundCog, WalletMinimal, ShoppingCart} from "lucide-react";
 import ProductQuickView from './ProductQuickView.jsx';
 
 const Storefront = () => {

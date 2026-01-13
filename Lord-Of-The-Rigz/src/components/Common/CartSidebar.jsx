@@ -14,7 +14,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
         user,
         wallet,
         loading,
-        isAuthenticated: Boolean(token),
+        isAuthenticated,
         login,
         register,
         logout,
@@ -33,6 +33,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
         clearCart,
         isCartEmpty
     } = useShoppingCartContext();
+
 
     const handleCheckout = () => {
         if (isCartEmpty) {
@@ -64,7 +65,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
 
                 {/* Header */}
                 <div className="cart-header">
-                    <h2>Shopping Cart ({itemCount})</h2>
+                    <h2>Shopping Cart ({itemCount || 0})</h2>
                     <button
                         className="cart-close"
                         onClick={onClose}
@@ -179,19 +180,19 @@ const CartSidebar = ({ isOpen, onClose }) => {
                             <div className="cart-summary">
                                 <div className="summary-row">
                                     <span>Subtotal:</span>
-                                    <span>R{cartTotal}</span>
+                                    <span>R{cartTotal || 0.00}</span>
                                 </div>
 
                                 {/* Tax (15%) - NEW */}
                                 <div className="summary-row">
                                     <span>Tax (15%):</span>
-                                    <span>R{taxAmount || 0 }</span>
+                                    <span>R{taxAmount || 0.00 }</span>
                                 </div>
 
                                 {/* Total with Tax */}
                                 <div className="summary-row total">
                                     <span>Total:</span>
-                                    <span>R{totalWithTax || 0}</span>
+                                    <span>R{totalWithTax || 0.00}</span>
                                 </div>
 
                                 {/* Item Count - NEW */}
@@ -199,7 +200,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                     fontSize: '12px',
                                     color: 'rgba(0, 255, 0, 0.6)'
                                 }}>
-                                    <span>{itemCount} item(s)</span>
+                                    <span>{itemCount || 0} item(s)</span>
                                 </div>
                             </div>
 

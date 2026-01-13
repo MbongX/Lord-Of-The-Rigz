@@ -9,6 +9,7 @@ import RegisterModal from './RegisterModal'
 import { ReactComponent as SiteLogo } from '/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg'
 import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import '../../styles/cyberpunk.css'
+import {ShoppingCart} from "lucide-react";
 
 export default function Header() {
     const { user, isAuthenticated:isAuth0Authenticated, logout:Auth0Logout } = useAuth0();
@@ -53,7 +54,7 @@ export default function Header() {
                             title="Shopping Cart"
                             disabled={pendingOperations > 0}
                         >
-                            🛒
+                            <ShoppingCart size={17} width={25}/>
 
                             {/* Badge shows item count */}
                             {itemCount > 0 && (
