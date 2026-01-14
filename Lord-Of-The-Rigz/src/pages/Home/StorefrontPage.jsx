@@ -5,6 +5,7 @@ import {useCartManager} from "../../context/useCartManager.jsx";
 import { useProductContext } from '../../context/ProductContext.jsx';
 import { useCategoryContext } from '../../context/CategoryContext.jsx';
 import { getCategoryName } from '../../services/Utils/mappers.js';
+import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import toast from 'react-hot-toast';
 import './StorefrontPage.css';
 import {UserRoundCog, WalletMinimal, ShoppingCart} from "lucide-react";
@@ -12,9 +13,22 @@ import ProductQuickView from './ProductQuickView.jsx';
 
 const Storefront = () => {
     const navigate = useNavigate();
-    const {user} = useAuth0;
+    const {user:auth0User} = useAuth0;
+    const {
+        token,
+        user: legacyUser,
+        wallet,
+        isAuthenticated,
+        login,
+        register,
+        logout,
+        refresh,
+        topUp,
+        setWallet
+    } = useAuthLegacy()
     const reconnectTimeoutRef = useRef(null);
 
+    const user = auth0User || legacyUser;
 
     // Get data and methods from context providers
     const { products, getAllProducts } = useProductContext();
@@ -155,7 +169,7 @@ const Storefront = () => {
         */
 
 
-        await addToCart(product, 1);
+        await addToCart( product.productID, product);
     };
 
     const handlePriceRangeChange = (e) => {

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+
 namespace Api.Controllers
 {
   using System;
@@ -13,6 +15,7 @@ namespace Api.Controllers
 
   [Route("api/shoppingcarts")]
   [ApiController]
+  [Authorize]
   public class ShoppingCartsController : ControllerBase
   {
 
@@ -255,14 +258,32 @@ namespace Api.Controllers
     //Patch Endpoints -- Extra Feature if time is available
 
     //Delete Endpoints
-    [HttpDelete("remove-product={pid}")]
-    public async Task<IActionResult> RemoveProductFromCart([FromRoute] int pid, RemoveProductFromCartDto removeDto)
+    [HttpDelete("cart={$cid}/remove-product={pid}")]
+    public async Task<IActionResult> RemoveProductFromCart([FromRoute] int cid, int pid, RemoveProductFromCartDto removeDto)
     {
       //bool cartIdExists = await _context.ShoppingCarts
       //  .AnyAsync(c => c.ShoppingCartID == pid);
 
       //validating if id from url == id from body
       //bool cartIdValid = (cid == removeDto.ProductID);
+/*
+ * Delete DTO contains the following props:
+ * public int ShoppingCartID { get; set; }
+ * public int WalletAccountID { get; set; }
+ * public int ProductID { get; set; }
+ */
+      var shoppingCarts = await _context.ShoppingCarts
+        .Include(wc => wc.WalletAccount)
+          .ThenInclude(p => p.User)
+        .Include(wc => wc.Product)
+          .ThenInclude(c => c.Suppliers)
+          .ThenInclude(sup => sup.Products)
+        .FirstOrDefaultAsync(x => x.ShoppingCartID == cid && x.ProductID == removeDto.ProductID && x.WalletAccountID == removeDto.WalletAccountID);
+
+      if (shoppingCarts == null)
+      {
+        return BadRequest(new { message = "Shopping cart not found!" });
+      }
 
       bool cartIdExists = await _context.ShoppingCarts
         .AnyAsync(x => x.ShoppingCartID == pid);

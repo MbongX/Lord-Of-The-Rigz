@@ -1,0 +1,94 @@
+Note: Including DbSets in queries → expands your query to eagerly load related data.
+
+Each .Include() starts a new branch of navigation.
+.ThenInclude() continues down the chain from the previous include.
+
+You can mix and match as needed to hydrate your object graph in one query.
+
+
+Pattern for Including Multiple Relationships.
+#Key Rules
+---
+- Each .Include() starts a new branch of navigation from the root entity (ShoppingCart here).
+- .ThenInclude() continues down the chain from the previous include.
+- You can chain as many as you need to hydrate the full object graph.
+- EF Core will generate a single SQL query with the necessary JOINs (or multiple queries depending on query splitting configuration).
+
+Example Models
+public class ShoppingCart
+{
+    public int Id { get; set; }
+    public WalletAccount WalletAccount { get; set; }
+    public ICollection<CartItem> CartItems { get; set; }
+    public Discount Discount { get; set; }
+    public Store Store { get; set; }
+}
+
+public class WalletAccount
+{
+    public int Id { get; set; }
+    public User User { get; set; }
+}
+
+public class CartItem
+{
+    public int Id { get; set; }
+    public Product Product { get; set; }
+}
+
+public class Store
+{
+    public int Id { get; set; }
+    public Address Address { get; set; }
+}
+
+
+Best Practice Tips
+- Use Include only when necessary: Eager loading can get heavy if you pull in too many relationships at once.
+- Consider Select projections: If you only need certain fields, project into a DTO instead of loading entire entities.
+- Query splitting: EF Core 5+ supports AsSplitQuery() to avoid Cartesian explosion when including multiple collections.
+
+Example with query splitting:
+var shoppingCarts = await _context.ShoppingCarts
+    .Include(sc => sc.CartItems)
+    .Include(sc => sc.WalletAccount)
+    .AsSplitQuery()
+    .ToListAsync();
+
+
+* So in short: you can stack multiple .Include() calls for different relationships, and use .ThenInclude() when you need to go deeper into a navigation property.
+
+
+Note: for multiple Include and ThenInclude chains, refer to the example below:
+
+var shoppingCarts = await _context.ShoppingCarts
+    .Include(sc => sc.WalletAccount)                  // include WalletAccount
+        .ThenInclude(wa => wa.User)                   // include User from WalletAccount
+        .ThenInclude(u => u.UserProfile)              // include nested UserProfile from User
+    .Include(sc => sc.CartItems)                      // include CartItems
+        .ThenInclude(ci => ci.Product)                // include Product from CartItems
+        .ThenInclude(p => p.Category)                 // include Category from Product
+    .Include(sc => sc.Store)                          // include Store
+        .ThenInclude(st => st.Address)                // include Address from Store
+        .ThenInclude(a => a.City)                     // include City from Address
+    .Include(sc => sc.Discount)                       // include Discount directly
+    .ToListAsync();
+
+What this does
+
+ShoppingCart is the root entity.
+
+For each cart, EF Core will eagerly load:
+
+--WalletAccount → User → UserProfile
+--CartItems → Product → Category
+--Store → Address → City
+--Discount
+
+This results in a single SQL query with multiple JOINs (unless EF Core decides to split internally, but you haven’t specified AsSplitQuery() so it will try to do one big query).
+
+Things to Watch Out For
+
+- Cartesian explosion: When you include multiple collections (like CartItems), EF Core may duplicate rows in the result set. It will fix this when materializing objects, but performance can suffer.
+- Depth of navigation: You can chain ThenInclude as deep as your model relationships go.
+- Balance: Only include what you actually need for the API response. If you don’t need UserProfile or Category, skip them to keep the query lean.

@@ -16,7 +16,7 @@ import {shoppingCartServices} from "../services/api/ShoppingCarts/shoppingCartSe
 
 export const useCartManager = () => {
     //const {user} = useAuth0();
-    const {user} = useAuthLegacy();
+    const {user, isAuthenticated} = useAuthLegacy();
 
 
     const {
@@ -38,6 +38,7 @@ export const useCartManager = () => {
         getTotalPrice,
         getTotalItems,
     } =  useShoppingCartContext();
+
 
     // initiallize cart for logged in user
     const initializeCart = async (walletId) => {
@@ -71,12 +72,12 @@ export const useCartManager = () => {
     //Add product to cart with user feedback
     const addToCart = async (product, quantity = 1) => {
         // Commenting out to test cart without auth validation
- /*
-        if (!user) {
+
+        if (!user || !isAuthenticated) {
             toast.error("Please log in to add items to cart");
             return false;
         }
-*/
+
         if (product.StockQuantity === 0)
         {
           toast.error("This product is out of stock");

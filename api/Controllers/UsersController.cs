@@ -197,6 +197,8 @@ namespace Api.Controllers
           .ThenInclude(ur => ur.Role)
           .FirstOrDefaultAsync(u => u.EmailAddress == loginDto.EmailAddress);
 
+
+          
         if (user == null)
         {
           return Unauthorized(new { Message = "Invalid credentials" });
@@ -224,6 +226,8 @@ namespace Api.Controllers
         //get wallet ID
         var userWalletId = await _context.WalletAccounts
           .FirstOrDefaultAsync(w => w.UserID == user.UserID);
+
+
         
         //check if user has a wallet
         if (userWalletId == null)
@@ -232,9 +236,20 @@ namespace Api.Controllers
         }
 
         var wallet = userWalletId.WalletAccountID;
+        
+        var usersCart = await _context.ShoppingCarts
+          .Include(p => p.Product)
+          .FirstOrDefaultAsync(s => s.WalletAccountID == wallet);
 
+        if (usersCart == null)
+        {
+          _logger.LogWarning($"CartId for User with ID {user.UserID} not found");
+        }
+
+        var cartId = usersCart.WalletAccountID;
+        
         //create token
-        var accessToken = _tokenService.CreateAccessToken(user, wallet);
+        var accessToken = _tokenService.CreateAccessToken(user, wallet, cartId);
         var refreshToken = _tokenService.CreateRefreshToken();
         refreshToken.UserID = user.UserID;
 
@@ -367,6 +382,9 @@ namespace Api.Controllers
             _logger.LogError("User not found after registration commit.");
             return StatusCode(500, new { error = "User not found after registration." });
           }
+          
+          //Create Cart for New User
+          
 
           // Create tokens
           var accessToken = _tokenService.CreateAccessToken(userWithRoles, wallet?.WalletAccountID);

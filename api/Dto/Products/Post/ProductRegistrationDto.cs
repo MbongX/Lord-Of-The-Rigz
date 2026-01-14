@@ -2,12 +2,7 @@ namespace Api.Dto.Products.Post
 {
   using System.ComponentModel.DataAnnotations;
   using System.ComponentModel.DataAnnotations.Schema;
-  /// </summary>
-  /// gfgfgfgfgf
-  /// fgfgf
-  /// fgfgf
-  /// fgfgf
-  /// fg
+
   public class ProductRegistrationDto
   {
     [Required(ErrorMessage = "Product Name is required")]

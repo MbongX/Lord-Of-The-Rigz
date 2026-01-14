@@ -52,7 +52,7 @@ namespace Api.Services.Token
     /// string jwt = tokenService.CreateAccessToken(user, walletId: 123);
     /// </code>
     /// </example>
-    public string CreateAccessToken(Users user, int? walletId = null)
+    public string CreateAccessToken(Users user, int? walletId = null, int? cartId = null)
     {
       if (user == null) throw new ArgumentNullException(nameof(user));
 
@@ -73,6 +73,12 @@ namespace Api.Services.Token
       if (walletId.HasValue)
       {
         claims.Add(new Claim("WalletId", walletId.Value.ToString()));
+      }
+      
+      // Include Shopping Cart Id if available
+      if (cartId.HasValue)
+      {
+        claims.Add(new Claim("ShoppingCartId", cartId.Value.ToString()));
       }
 
       // Add role claims if any

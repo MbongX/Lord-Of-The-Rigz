@@ -31,6 +31,7 @@ export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [user, setUser] = useState(null);
     const [wallet, setWallet] = useState(null);
+    const [cartId, setCartId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -45,10 +46,12 @@ export const AuthProvider = ({ children }) => {
                 const storedToken = parsed?.token || parsed?.accessToken || parsed?.Token;
                 const storedProfile = parsed?.profile || parsed?.accessToken || parsed?.Token;
                 const storedWallet = parsed?.user?.WalletID || parsed?.user?.WalletId || parsed?.walletId || parsed?.user?.WwlletID  || parsed?.Wallet || null;
+                const storedCartId = storedProfile.cartId || storedProfile.cartID || storedProfile.CartId || storedProfile.CartID || null;
 
                 if (storedToken) setToken(storedToken);
                 if (storedProfile) setUser(storedProfile);
                 if (storedWallet) setWallet(storedWallet);
+                if (storedCartId) setCartId(storedCartId);
 
                 /*
                 if (parsed?.token) {
@@ -76,7 +79,7 @@ export const AuthProvider = ({ children }) => {
                     if (payload?.walletId && wallet && payload.walletId === wallet.WalletAccountID) {
                         setWallet((prev) => ({ ...prev, Balance: payload.balance }));
                         // persist wallet update
-                        persist(token, user, { ...wallet, Balance: payload.balance });
+                        persist(token, user, { ...wallet, Balance: payload.balance }, payload.cartId);
                     }
                 });
             } catch (err) {
@@ -91,16 +94,19 @@ export const AuthProvider = ({ children }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [token]);
 
-    const persist = (newToken, profile, newWallet) => {
+    const persist = (newToken, profile, newWallet, newCart) => {
         setToken(newToken || null);
         setUser(profile || null);
         setWallet(newWallet || null);
+        setCartId(newCart || null);
+
         try {
 
             const next = {
                 token: newToken ?? null,
                 profile : profile ?? null,
                 wallet: newWallet ?? null,
+                cartId: newCart ?? null,
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 
@@ -125,10 +131,12 @@ export const AuthProvider = ({ children }) => {
             const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
             const refreshToken = data?.refreshToken || data?.RefreshToken;
             const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
-            const walletDto = data?.walletID || data?.walletId || data?.WalletId || null;
+            const walletDto = userDto?.walletID || userDto?.walletId || userDto?.WalletId || null;
+            const cartDto = userDto?.cartId || userDto?.CartId || userDto?.cartID || user?.CartID || null;
 
-            persist(tokenFromServer, userDto, walletDto);
-            return { success: true, user: userDto, wallet: walletDto , rToken: refreshToken };
+            persist(tokenFromServer, userDto, walletDto, cartDto);
+            setIsAuthenticated(true);
+            return { success: true, user: userDto, wallet: walletDto , rToken: refreshToken , cartId: cartDto};
         } catch (err) {
             return { success: false, error: err };
         } finally {
@@ -142,9 +150,11 @@ export const AuthProvider = ({ children }) => {
             const data = await getAccessToken.register(payload);
             const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
             const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
-            const walletDto = data?.wallet || null;
-            persist(tokenFromServer, userDto, walletDto);
-            return { success: true, user: userDto, wallet: walletDto };
+            const walletDto = userDto?.WalletId || null;
+            const cartId = userDto?.cartId || null;
+
+            persist(tokenFromServer, userDto, walletDto, cartId);
+            return { success: true, user: userDto, wallet: walletDto, cart: cartId };
         } catch (err) {
             return { success: false, error: err };
         } finally {
@@ -158,10 +168,11 @@ export const AuthProvider = ({ children }) => {
         } catch {
             // ignore errors
         } finally {
-            persist(null, null, null);
+            persist(null, null, null, null);
             setToken(null);
             setUser(null);
             setWallet(null);
+            setCartId(null);
         }
     }, []);
 
@@ -170,14 +181,17 @@ export const AuthProvider = ({ children }) => {
             const data = await getAccessToken.refresh();
             const tokenFromServer = data?.token || data?.accessToken || data?.AccessToken;
             const userDto = data?.user || (decodeJwt(tokenFromServer) || null);
-            persist(tokenFromServer, userDto, wallet);
+            const wallet = userDto?.WalletId || null;
+            const cart = userDto?.cartId || null;
+
+            persist(tokenFromServer, userDto, wallet, cart);
             return tokenFromServer;
         } catch (err) {
-            persist(null, null, null);
+            persist(null, null, null, null);
             console.error("Error refreshing token : ", err);
             return null;
         }
-    }, [wallet]);
+    }, [wallet,cartId]);
 
     const topUp = useCallback(async (walletId, amount) => {
         try {
@@ -206,13 +220,14 @@ export const AuthProvider = ({ children }) => {
         user,
         wallet,
         loading,
-        isAuthenticated: Boolean(token),
+        isAuthenticated,
         login,
         register,
         logout,
         refresh,
         topUp,
         setWallet
+
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
