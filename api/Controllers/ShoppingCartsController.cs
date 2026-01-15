@@ -1,335 +1,217 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Api.Data;
+using Api.Dto.ShoppingCarts;
+using Api.Dto.ShoppingCarts.Items.Post;
+using Api.Dto.ShoppingCarts.Items.Put;
+using Api.Mappers;
+using Api.Models;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Api.Dto.ShoppingCarts.Put;
 
 namespace Api.Controllers
 {
-  using System;
-  using System.Linq;
-  using System.Threading.Tasks;
-  using Api.Data;
-  using Api.Dto.ShoppingCarts.Delete;
-  using Api.Dto.ShoppingCarts.Post;
-  using Api.Dto.ShoppingCarts.Put;
-  using Api.Mappers;
-  using Microsoft.AspNetCore.Mvc;
-  using Microsoft.EntityFrameworkCore;
-
-  [Route("api/shoppingcarts")]
-  [ApiController]
-  [Authorize]
-  public class ShoppingCartsController : ControllerBase
-  {
-
-    //private readonly var to hold reference dbcontext
-    private readonly ApplicationDBContext _context;
-    //ctor
-    public ShoppingCartsController(ApplicationDBContext context)
+    [Route("api/shoppingcarts")]
+    [ApiController]
+    [Authorize]
+    public class ShoppingCartsController : ControllerBase
     {
-      _context = context;
+        private readonly ApplicationDBContext _context;
+
+        public ShoppingCartsController(ApplicationDBContext context)
+        {
+            _context = context;
+        }
+
+        // =========================================================
+        // GET CART BY WALLET (Primary Read Endpoint)
+        // =========================================================
+        [HttpGet("wallet/{walletId}")]
+        public async Task<IActionResult> GetCartByWallet(int walletId)
+        {
+            var cart = await _context.ShoppingCarts
+                .Include(c => c.Items)
+                .FirstOrDefaultAsync(c => c.WalletAccountID == walletId);
+
+            if (cart == null)
+                return NotFound(new { message = "No active shopping cart found." });
+
+            return Ok(cart.ToDto());
+        }
+
+        // =========================================================
+        // ADD ITEM TO CART (Implicit Cart Creation)
+        // =========================================================
+        [HttpPost("wallet/{walletId}/items")]
+        public async Task<IActionResult> AddItemToCart(
+            int walletId,
+            [FromBody] AddCartItemDto dto)
+        {
+            // Validate product
+            var product = await _context.Products
+                .FirstOrDefaultAsync(p => p.ProductID == dto.ProductID && p.IsActive);
+
+            if (product == null)
+                return NotFound(new { message = "Product not found or inactive." });
+
+            if (dto.Quantity <= 0)
+                return BadRequest(new { message = "Quantity must be greater than zero." });
+
+            if (product.StockQuantity < dto.Quantity)
+                return BadRequest(new { message = "Insufficient stock." });
+
+            // Get or create cart
+            var cart = await _context.ShoppingCarts
+                .Include(c => c.Items)
+                .FirstOrDefaultAsync(c => c.WalletAccountID == walletId);
+
+            if (cart == null)
+            {
+                cart = new ShoppingCarts
+                {
+                    WalletAccountID = walletId,
+                    CartStatus = "Active"
+                };
+
+                _context.ShoppingCarts.Add(cart);
+                await _context.SaveChangesAsync();
+            }
+
+            // Check if item already exists
+            var existingItem = cart.Items
+                .FirstOrDefault(i => i.ProductID == dto.ProductID);
+
+            if (existingItem != null)
+            {
+                existingItem.Quantity += dto.Quantity;
+                existingItem.UpdatedDateTime = DateTime.UtcNow;
+            }
+            else
+            {
+                var newItem = dto.ToEntity(cart.ShoppingCartID, product.Price);
+                cart.Items.Add(newItem);
+            }
+
+            cart.UpdatedDateTime = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return Ok(cart.ToDto());
+        }
+
+        // =========================================================
+        // UPDATE ITEM QUANTITY
+        // =========================================================
+        [HttpPut("items/{itemId}")]
+        public async Task<IActionResult> UpdateCartItem(
+            int itemId,
+            [FromBody] UpdateCartItemDto dto)
+        {
+            if (dto.Quantity <= 0)
+                return BadRequest(new { message = "Quantity must be greater than zero." });
+
+            var item = await _context.ShoppingCartItems
+                .Include(i => i.ShoppingCarts)
+                .FirstOrDefaultAsync(i => i.ShoppingCartItemID == itemId);
+
+            if (item == null)
+                return NotFound(new { message = "Cart item not found." });
+
+            var product = await _context.Products
+                .FirstOrDefaultAsync(p => p.ProductID == item.ProductID);
+
+            if (product.StockQuantity < dto.Quantity)
+                return BadRequest(new { message = "Insufficient stock." });
+
+            item.ApplyUpdate(dto);
+            item.ShoppingCarts.UpdatedDateTime = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(item.ShoppingCarts.ToDto());
+        }
+        
+        // =========================================================
+        // UPDATE CART STATUS
+        // =========================================================
+        
+        [HttpPut("wallet/{walletId}/status")]
+        public async Task<IActionResult> UpdateCartStatus(
+            int walletId,
+            [FromBody] UpdateCartStatusDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.CartStatus))
+                return BadRequest(new { message = "CartStatus is required." });
+
+            var allowedStatuses = new[] 
+            { 
+                "Active", 
+                "Locked", 
+                "CheckedOut", 
+                "Abandoned", 
+                "Cancelled" 
+            };
+
+            if (!allowedStatuses.Contains(dto.CartStatus))
+                return BadRequest(new { message = "Invalid cart status." });
+
+            var cart = await _context.ShoppingCarts
+                .FirstOrDefaultAsync(c => c.WalletAccountID == walletId);
+
+            if (cart == null)
+                return NotFound(new { message = "Cart not found." });
+
+            cart.CartStatus = dto.CartStatus;
+            cart.UpdatedDateTime = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(cart.ToDto());
+        }
+
+
+        // =========================================================
+        // REMOVE ITEM FROM CART
+        // =========================================================
+        [HttpDelete("items/{itemId}")]
+        public async Task<IActionResult> RemoveItemFromCart(int itemId)
+        {
+            var item = await _context.ShoppingCartItems
+                .Include(i => i.ShoppingCarts)
+                .FirstOrDefaultAsync(i => i.ShoppingCartItemID == itemId);
+
+            if (item == null)
+                return NotFound(new { message = "Cart item not found." });
+
+            _context.ShoppingCartItems.Remove(item);
+            item.ShoppingCarts.UpdatedDateTime = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(item.ShoppingCarts.ToDto());
+        }
+
+        // =========================================================
+        // CLEAR CART (OPTIONAL BUT USEFUL)
+        // =========================================================
+        [HttpDelete("wallet/{walletId}")]
+        public async Task<IActionResult> ClearCart(int walletId)
+        {
+            var cart = await _context.ShoppingCarts
+                .Include(c => c.Items)
+                .FirstOrDefaultAsync(c => c.WalletAccountID == walletId);
+
+            if (cart == null)
+                return NotFound(new { message = "Cart not found." });
+
+            _context.ShoppingCartItems.RemoveRange(cart.Items);
+            cart.UpdatedDateTime = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Cart cleared successfully." });
+        }
     }
-
-    //Endpoints
-    //Get
-    [HttpGet("all")]
-    public async Task<IActionResult> GetAllShoppingCarts()
-    {
-      var cartList = await _context.ShoppingCarts.ToListAsync();
-      var cartDto = cartList.Select(s => s); //Mapping can be done here later when DTOs are created
-      return Ok(cartList);
-    }
-    //by cartId
-    [HttpGet("cartId={cartId}")]
-    public async Task<IActionResult> GetShoppingCartByID([FromRoute] int cartId)
-    {
-      var cart = await _context.ShoppingCarts.FindAsync(cartId);
-
-      if (cart == null)
-      {
-        return NotFound($"Shopping with id {cartId}, not found!");
-      }
-      else
-      {
-        return Ok(cart);
-      }
-    }
-    //Obtain a specific prod within cart
-    //...
-
-    //by walletID
-    [HttpGet("wid={walletId}")]
-    public async Task<IActionResult> GetShoppingCartByWalletId([FromRoute] int walletId)
-    {
-      var cartByWalletId = await _context.ShoppingCarts
-        .Where(w => w.WalletAccountID == walletId)
-        .ToListAsync();
-
-      if (cartByWalletId == null || cartByWalletId.ToList().Count == 0)
-      {
-        return NotFound($"No Shopping Cart with wallet ID {walletId}");
-      }
-      else
-      {
-        return Ok(cartByWalletId);
-      }
-    }
-
-    //Post Endpoints
-    [HttpPost("assign-shoppingcart")]
-    public async Task<IActionResult> AssignShopping([FromBody] AssignShoppingCartDto assignDto)
-    {
-      //Validation Checks
-      //1. product check
-      //bool productExists = await _context.Products
-      //  .AnySync(p => p.ProductID == assignDto.ProductID);
-      //bool productAvailable = await _context.Products
-      //  .Where(p => p.IsActive == true || p.IsActive == '1')
-      //  .ToListAsync();
-      //2. Wallet and Cart Id checks
-
-      //===Pending Completion
-      bool walletIdExists = await _context.ShoppingCarts
-        .AnyAsync(w => w.WalletAccountID == assignDto.WalletAccountID);
-      //Get Wallet Details if incoming wallet id
-      var walletAccount = await _context.WalletAccounts.FindAsync(assignDto.WalletAccountID);
-
-      var getUserIDFromWallet = walletAccount.UserID;
-
-      //check if incoming wallet has the same user assigned ?
-      var getIncomingWalletUser = await _context.Users
-        .Where(u => u.UserID == walletAccount.UserID)
-        .ToListAsync();
-
-      //Check if user Exists
-      bool userExists = await _context.Users
-        .AnyAsync(u => u.UserID == getUserIDFromWallet);
-      //Check if user has wallet
-
-      if (walletIdExists)
-      {
-        return Conflict(new { message = "WalletAccount already has a shopping cart assigned!" });
-      }
-      //else if (productExists)
-      //{
-      //  return Conflict(new { message = "Product does not exist!" });
-      //}
-      //else if (productExists && !productAvailable)
-      //{
-      //  return Conflict(new { message = "Product unavailable at the moment!" });
-      //}
-
-      //Assign cart to wallet
-      var assignModel = assignDto.ToAssignShoppingCartDto();
-      await _context.ShoppingCarts.AddAsync(assignModel);
-      await _context.SaveChangesAsync();
-
-      return CreatedAtAction(nameof(GetShoppingCartByWalletId),
-        new { walletId = assignModel.WalletAccountID }, assignModel.ToShoppingCartsDto());
-    }
-
-    [HttpPost("add-product={wid}")]
-    public async Task<IActionResult> AddToShoppingCart([FromRoute] int wid, [FromBody] AddToShoppingCart addDto)
-    {
-      //Validation Checks
-      //1. product check //Breakpoint
-      bool productExists = await _context.Products
-        .AnyAsync(p => p.ProductID == addDto.ProductID);
-      bool productAvailable = await _context.Products
-        .AnyAsync(pa => pa.IsActive == true);
-
-      //.Where(p => p.IsActive == true)
-      //.ToListAsync();
-
-      //2. Wallet and Cart Id checks
-      bool walletIdExists = await _context.ShoppingCarts
-        .AnyAsync(w => w.WalletAccountID == addDto.WalletAccountID);
-      //3. Validating product being added to cart
-      bool incomingProdNameExists = await _context.Products
-        .AnyAsync(ip => ip.ProductID == addDto.ProductID);
-      bool incomingProdQuantityValid = await _context.Products
-        .AnyAsync(iq => iq.StockQuantity >= addDto.Quantity);
-      bool incomingProdUnitPrice = await _context.Products
-        .AnyAsync(ipup => ipup.Price == addDto.UnitPrice);
-      //bool incomingDiscountValid = await _context.Products
-      //  .AnyAsync(idp => idp.DiscountPercentage == updateDto.)
-
-      //[Note : Later wrap the above into a service as it is repeated on the other PUT endpoint]
-
-      if (!walletIdExists)
-      {//change to notfound()
-        return Conflict(new { message = "WalletAccount has no shopping cart assigned!" });
-      }
-      else if (!productExists)
-      {//change to notfound()
-        return Conflict(new { message = "Product does not exist!" });
-      }
-      else if (productExists && !productAvailable)
-      {//change to notfound()
-        return Conflict(new { message = "Product unavailable at the moment!" });
-      }
-      else if (productExists && !incomingProdNameExists)
-      {
-        return Conflict(new { message = "Product does not match Id!" });
-      }
-      else if (productExists && incomingProdNameExists && !incomingProdQuantityValid)
-      {
-        return Conflict(new { message = "Product quantity exceeds available amount!" });
-      }
-      else if (productExists && incomingProdNameExists && incomingProdQuantityValid && !incomingProdUnitPrice)
-      {
-        return Conflict(new { message = "invalid Price for selected Product!" });
-      }
-
-      var addModel = addDto.ToAddToShoppingCartDto();
-      await _context.ShoppingCarts.AddAsync(addModel);
-      await _context.SaveChangesAsync();
-
-      return CreatedAtAction(nameof(GetShoppingCartByWalletId),
-        new { walletId = addModel.WalletAccountID }, addModel.ToShoppingCartsDto());
-    }
-    //Put Endpoints
-    [HttpPut("update-cart/wid={walletId}")] //or can use ShoppingCartId
-    public async Task<IActionResult> UpdateCartByWalletId([FromRoute] int walletId, [FromBody] UpdateShoppingCartDto updateDto)
-    {
-      //Validation Checks
-      //1. product check //Breakpoint
-      bool productExists = await _context.Products
-        .AnyAsync(p => p.ProductID == updateDto.ProductID);
-      bool productAvailable = await _context.Products
-        .AnyAsync(pa => pa.IsActive == true);
-
-      //.Where(p => p.IsActive == true)
-      //.ToListAsync();
-
-      //2. Wallet and Cart Id checks
-      bool walletIdExists = await _context.ShoppingCarts
-        .AnyAsync(w => w.WalletAccountID == updateDto.WalletAccountID);
-      //3. Validating product being added to cart
-      bool incomingProdNameExists = await _context.Products
-        .AnyAsync(ip => ip.ProductID == updateDto.ProductID);
-      bool incomingProdQuantityValid = await _context.Products
-        .AnyAsync(iq => iq.StockQuantity >= updateDto.Quantity);
-      bool incomingProdUnitPrice = await _context.Products
-        .AnyAsync(ipup => ipup.Price == updateDto.UnitPrice);
-      //bool incomingDiscountValid = await _context.Products
-      //  .AnyAsync(idp => idp.DiscountPercentage == updateDto.)
-
-      //[Note : Later wrap the above into a service as it is repeated on the other PUT endpoint]
-
-      if (!walletIdExists)
-      {//change to notfound()
-        return Conflict(new { message = "WalletAccount has no shopping cart assigned!" });
-      }
-      else if (!productExists)
-      {//change to notfound()
-        return Conflict(new { message = "Product does not exist!" });
-      }
-      else if (productExists && !productAvailable)
-      {//change to notfound()
-        return Conflict(new { message = "Product unavailable at the moment!" });
-      }
-      else if (productExists && !incomingProdNameExists)
-      {
-        return Conflict(new { message = "Product does not match Id!" });
-      }
-      else if (productExists && incomingProdNameExists && !incomingProdQuantityValid)
-      {
-        return Conflict(new { message = "Product quantity exceeds available amount!" });
-      }
-      else if (productExists && incomingProdNameExists && incomingProdQuantityValid && !incomingProdUnitPrice)
-      {
-        return Conflict(new { message = "invalid Price for selected Product!" });
-      }
-      //perform update on cart
-      var updateCart = await _context.ShoppingCarts.FirstOrDefaultAsync(up => up.WalletAccountID == walletId);
-
-      //updateCart.ShoppingCartID = updateDto.ShoppingCartID;
-      updateCart.WalletAccountID = updateDto.WalletAccountID;
-      updateCart.ProductID = updateDto.ProductID;
-      updateCart.Quantity = updateDto.Quantity;
-      updateCart.UnitPrice = updateDto.UnitPrice;
-      updateCart.CartStatus = updateDto.CartStatus;
-      updateCart.AddedDateTime = updateDto.AddedDateTime;
-      updateCart.UpdatedDateTime = DateTime.Now;
-
-      await _context.SaveChangesAsync();
-
-      return Ok(updateCart.ToShoppingCartsDto());
-
-    }
-    //Patch Endpoints -- Extra Feature if time is available
-
-    //Delete Endpoints
-    [HttpDelete("cart={$cid}/remove-product={pid}")]
-    public async Task<IActionResult> RemoveProductFromCart([FromRoute] int cid, int pid, RemoveProductFromCartDto removeDto)
-    {
-      //bool cartIdExists = await _context.ShoppingCarts
-      //  .AnyAsync(c => c.ShoppingCartID == pid);
-
-      //validating if id from url == id from body
-      //bool cartIdValid = (cid == removeDto.ProductID);
-/*
- * Delete DTO contains the following props:
- * public int ShoppingCartID { get; set; }
- * public int WalletAccountID { get; set; }
- * public int ProductID { get; set; }
- */
-      var shoppingCarts = await _context.ShoppingCarts
-        .Include(wc => wc.WalletAccount)
-          .ThenInclude(p => p.User)
-        .Include(wc => wc.Product)
-          .ThenInclude(c => c.Suppliers)
-          .ThenInclude(sup => sup.Products)
-        .FirstOrDefaultAsync(x => x.ShoppingCartID == cid && x.ProductID == removeDto.ProductID && x.WalletAccountID == removeDto.WalletAccountID);
-
-      if (shoppingCarts == null)
-      {
-        return BadRequest(new { message = "Shopping cart not found!" });
-      }
-
-      bool cartIdExists = await _context.ShoppingCarts
-        .AnyAsync(x => x.ShoppingCartID == pid);
-
-      bool productExistsInCatalog = await _context.Products
-        .AnyAsync(c => c.ProductID == removeDto.ProductID);
-
-      if (!cartIdExists)
-      {
-        return BadRequest("Invalid Shopping Cart ID.");
-      }
-      if (!productExistsInCatalog)
-      {
-        return BadRequest("Invalid Product ID in request body.");
-      }
-      
-      var productToRemove = await _context.ShoppingCarts.FirstOrDefaultAsync(pr => pr.ShoppingCartID == pid && pr.ProductID == removeDto.ProductID);
-
-      if (productToRemove == null)
-      {
-        return NotFound(new { message = "Product not found in cart." });
-      }
-
-      //removing the product
-      _context.ShoppingCarts.Remove(productToRemove);
-      await _context.SaveChangesAsync();
-
-      //return NoContent();
-      return Ok(new { message = "Product removed successfully." });
-    }
-
-    [HttpDelete("remove-cart={cid}")]
-    public async Task<IActionResult> DeleteCartByID([FromRoute] int cid)
-    {
-      var carToDelete = await _context.ShoppingCarts.FirstOrDefaultAsync(c => c.ShoppingCartID == cid);
-
-      if (carToDelete == null)
-      {
-        return BadRequest(new { message = "Invalid Cart Identifier"});
-      }
-
-      _context.ShoppingCarts.Remove(carToDelete);
-      await _context.SaveChangesAsync();
-
-      return Ok("Cart removed successfully!");
-    }
-
-  }
 }

@@ -238,7 +238,7 @@ namespace Api.Controllers
         var wallet = userWalletId.WalletAccountID;
         
         var usersCart = await _context.ShoppingCarts
-          .Include(p => p.Product)
+          //.Include(p => p.Product)
           .FirstOrDefaultAsync(s => s.WalletAccountID == wallet);
 
         if (usersCart == null)

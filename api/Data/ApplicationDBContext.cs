@@ -34,7 +34,10 @@ namespace Api.Data
 
     /// <summary>Shopping carts table.</summary>
     public DbSet<ShoppingCarts> ShoppingCarts { get; set; }
-
+    
+    /// <summary>Shopping Carts Items table</summary>
+    public DbSet<ShoppingCartItems> ShoppingCartItems { get; set; }
+    
     /// <summary>Products table.</summary>
     public DbSet<Products> Products { get; set; }
 

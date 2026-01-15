@@ -35,6 +35,7 @@
   <ItemGroup>
     <Folder Include="Dto\Products\Delete\" />
     <Folder Include="Dto\RolePermissions\Patch\" />
+    <Folder Include="Dto\ShoppingCarts\Post\" />
     <Folder Include="Dto\WalletAccounts\Patch\" />
     <Folder Include="Migrations\" />
   </ItemGroup>
