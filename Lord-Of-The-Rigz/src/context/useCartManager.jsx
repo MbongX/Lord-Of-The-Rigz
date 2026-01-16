@@ -1,199 +1,84 @@
-import {useShoppingCartContext} from "./ShoppingCartContext.jsx";
-import { useAuth0 } from "@auth0/auth0-react";
-import { useAuthLegacy } from "./AuthContext.jsx";
 import toast from "react-hot-toast";
-import {shoppingCartServices} from "../services/api/ShoppingCarts/shoppingCartServices.js";
-
-/**
- * CartManager (Hook)
- *
- * High-level abstraction for cart operations
- * Handles error notifications, loading states, and user feedback
- *
- * Usage:
- * const { addToCart, removeFromCart, cartItems, getTotalItems } = useCartManager();
- */
+import { useShoppingCartContext } from "./ShoppingCartContext";
+import { shoppingCartServices } from "../services/api/ShoppingCarts/shoppingCartServices";
+import { useAuthLegacy } from "./AuthContext";
 
 export const useCartManager = () => {
-    //const {user} = useAuth0();
-    const {user, isAuthenticated} = useAuthLegacy();
+    const { cart, items, refreshCart } = useShoppingCartContext();
+    const { isAuthenticated, wallet } = useAuthLegacy();
 
+    const walletId = wallet?.WalletID ?? null;
 
-    const {
-        shoppingCarts,
-        currentCart,
-        currentCartItems,
-        pendingOperations,
-        loading,
-        err,
-        addProductToCart,
-        getAllShoppingCarts,
-        getShoppingCartById,
-        getShoppingCartByWalletId,
-        assignShoppingCart,
-        addProductsToCart,
-        removeProductFromCartByProductId,
-        removeCartById,
-        clearCart,
-        getTotalPrice,
-        getTotalItems,
-    } =  useShoppingCartContext();
-
-
-    // initiallize cart for logged in user
-    const initializeCart = async (walletId) => {
-        try
-        {
-          //obtain existing cart
-            const existingCart = await shoppingCartServices.getShoppingCartByWalletId(walletId);
-
-            if (!existingCart)
-            {   const newCart = await assignShoppingCart({
-                WalletAccountID: walletId,
-                CreatedDateTime: new Date().toISOString(),
-            });
-
-            if (!newCart)
-            {
-              toast.error("Failed to initialize shopping cart");
-              return false;
-            }
-            }
-
-            return true;
-        }
-        catch (error)
-        {
-            console.error("Error initializing cart:", error);
-            toast.error("Failed to initialize shopping cart");
-            return false;
-        }
-    };
-    //Add product to cart with user feedback
-    const addToCart = async (product, quantity = 1) => {
-        // Commenting out to test cart without auth validation
-
-        if (!user || !isAuthenticated) {
-            toast.error("Please log in to add items to cart");
-            return false;
-        }
-
-        if (product.StockQuantity === 0)
-        {
-          toast.error("This product is out of stock");
-          return false;
+    const addToCart = async (productId, quantity = 1) => {
+        if (!isAuthenticated || !walletId) {
+            toast.error("You must be logged in");
+            return;
         }
 
         try {
-            const success = await addProductsToCart(product, quantity);
+            await shoppingCartServices.addItemToCart({
+                walletAccountId: walletId,
+                productId,
+                quantity,
+            });
 
-            if (success) {
-                toast.success(`${product.productName} added to cart!`, {
-                    duration: 2000,
-                });
-                return true;
-            }
-        }
-        catch (error)
-        {
-          //setErr(error);
-          console.error("Error adding to cart:", error);
-          toast.error("Failed to add to cart");
-
-          return false;
+            await refreshCart();
+            toast.success("Item added to cart");
+        } catch {
+            toast.error("Failed to add item");
         }
     };
 
-    // Update product quantity with validation
-    const updateQuantity = async (productId, newQuantity) => {
-        if (newQuantity < 1) return removeProductFromCartByProductId(productId);
+    const updateItemQuantity = async (cartItemId, quantity) => {
+        if (!cartItemId || quantity <= 0) return;
+
         try {
-            // implement or call existing provider method to update quantity
-            const success = await addProductsToCart(currentCart.walletAccountID, {
-                productID: productId,
-                quantity: newQuantity,
-                //stockQuantity: /* supply stock if needed */
-            });
-            if (!success) {
-                toast.error("Failed to update quantity");
-                return false;
-            }
-            return true;
-        } catch (error) {
-            console.error("Failed to update quantity", error);
+            await shoppingCartServices.updateCartItemQuantity(cartItemId, { quantity });
+            await refreshCart();
+        } catch {
             toast.error("Failed to update quantity");
-            return false;
         }
     };
 
+    const removeItem = async (cartItemId) => {
+        if (!cartItemId) return;
 
-    //removing product from cart with confirmation
-
-    const removeFromCart = async (productId) => {
         try {
-            const success = await removeProductFromCartByProductId(productId);
-
-            if (success) {
-                toast.success("Item removed from cart", {duration: 1500});
-                return true;
-            }
-
-            return true;
-        } catch (error) {
-            console.error("Error removing from cart:", error);
-            toast.error("Failed to remove item from cart");
-            return false;
+            await shoppingCartServices.removeItemFromCart(cartItemId);
+            await refreshCart();
+            toast.success("Item removed");
+        } catch {
+            toast.error("Failed to remove item");
         }
     };
-        // Empty entire Cart with confirmation
-        const emptyCart = async () =>
-        {
-          if (currentCartItems.length === 0) {
-            toast.info("Cart is already empty");
-            return true;
-          }
 
-            try
-            {
-                const success = await clearCart();
+    const clearCart = async () => {
+        if (!walletId) return;
 
-                if (success) {
-                    toast.success("Cart cleared", { duration: 1500 });
-                    return true;
-                }
-
-                return false;
-            }
-            catch (error)
-            {
-                console.error("Error clearing cart:", error);
-                toast.error("Failed to clear cart");
-                return false;
-            }
-        };
-//Get total with tax calculations
-    const getTotalWithTax = (taxRate = 0.15) => {
-        return getTotalPrice() * (1 + taxRate);
+        try {
+            await shoppingCartServices.clearCart(walletId);
+            await refreshCart();
+            toast.success("Cart cleared");
+        } catch {
+            toast.error("Failed to clear cart");
+        }
     };
+
+    const getTotalItems = () =>
+        Array.isArray(items) ? items.reduce((sum, i) => sum + i.quantity, 0) : 0;
+
+    const getTotalPrice = () =>
+        Array.isArray(items) ? items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0) : 0;
+
 
     return {
-        // State
-        cartItems: currentCartItems,
-        currentCart,
-        loading,
-        error: err,
-        isSyncing: pendingOperations > 0,
-
-        // Calculations
-        getTotalPrice,
-        getTotalItems,
-        getTotalWithTax,
-
-        // Methods
+        cart,
+        items,
         addToCart,
-        removeFromCart,
-        updateQuantity,
-        emptyCart,
-        initializeCart,
+        updateItemQuantity,
+        removeItem,
+        clearCart,
+        getTotalItems,
+        getTotalPrice,
     };
 };

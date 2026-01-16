@@ -1,99 +1,52 @@
-import { useShoppingCartContext } from '../../context/ShoppingCartContext.jsx'
+import { useCartManager } from "../../context/useCartManager";
 
-export default function CartItem({ item, disabled = false }) {
+export default function CartItem({ item, disabled }) {
     const {
-        updateCartItemQuantity,
-        removeFromCart,
-        pendingOperations
-    } = useShoppingCartContext()
-
-    const itemSubtotal = (item.price || 0) * (item.quantity || 1)
-
-    const handleIncrement = async () => {
-        if (disabled || pendingOperations > 0) return
-        await updateCartItemQuantity(item.productID, (item.quantity || 1) + 1)
-    }
-
-    const handleDecrement = async () => {
-        if (disabled || pendingOperations > 0) return
-        const newQuantity = Math.max(1, (item.quantity || 1) - 1)
-        await updateCartItemQuantity(item.productID, newQuantity)
-    }
-
-    const handleRemove = async () => {
-        if (disabled || pendingOperations > 0) return
-        if (window.confirm(`Remove ${item.productName} from cart?`)) {
-            await removeFromCart(item.productID)
-        }
-    }
+        updateItemQuantity,
+        removeItem
+    } = useCartManager();
 
     return (
-        <div className="cart-item" style={{ opacity: disabled ? 0.6 : 1 }}>
-            <div className="cart-item-content">
-                {/* Product Image */}
-                {item.productImage && (
-                    <div className="cart-item-image">
-                        <img
-                            src={item.productImage}
-                            alt={item.productName}
-                            title={item.productName}
-                        />
-                    </div>
-                )}
+        <div className="cart-item">
+            <div className="item-info">
+                <h4>{item.productName}</h4>
+                <p>R{item.unitPrice}</p>
+            </div>
 
-                {/* Product Info */}
-                <div className="cart-item-info">
-                    <h4 className="cart-item-name">{item.productName}</h4>
+            <div className="item-qty">
+                <button
+                    disabled={disabled || item.quantity === 1}
+                    onClick={() =>
+                        updateItemQuantity(item.cartItemId, item.quantity - 1)
+                    }
+                >
+                    −
+                </button>
 
-                    {item.category && (
-                        <p className="cart-item-category">{item.category}</p>
-                    )}
+                <span>{item.quantity}</span>
 
-                    <div className="cart-item-price">
-                        R{(item.price || 0).toLocaleString()} each
-                    </div>
+                <button
+                    disabled={disabled}
+                    onClick={() =>
+                        updateItemQuantity(item.cartItemId, item.quantity + 1)
+                    }
+                >
+                    +
+                </button>
+            </div>
 
-                    <div className="cart-item-quantity">
-                        <button
-                            className="qty-btn qty-minus"
-                            onClick={handleDecrement}
-                            disabled={disabled || (item.quantity || 1) === 1}
-                            title="Decrease quantity"
-                        >
-                            −
-                        </button>
-                        <span className="qty-value">{item.quantity || 1}</span>
-                        <button
-                            className="qty-btn qty-plus"
-                            onClick={handleIncrement}
-                            disabled={disabled}
-                            title="Increase quantity"
-                        >
-                            +
-                        </button>
-                    </div>
-                </div>
+            <div className="item-actions">
+        <span>
+          R{item.unitPrice * item.quantity}
+        </span>
 
-                {/* Subtotal and Remove */}
-                <div className="cart-item-actions">
-                    <div className="cart-item-subtotal">
-                        <div className="subtotal-label">Subtotal:</div>
-                        <div className="subtotal-value">
-                            R{itemSubtotal.toLocaleString()}
-                        </div>
-                    </div>
-
-                    <button
-                        className="btn-remove"
-                        onClick={handleRemove}
-                        disabled={disabled}
-                        title="Remove from cart"
-                        aria-label={`Remove ${item.productName} from cart`}
-                    >
-                        🗑️
-                    </button>
-                </div>
+                <button
+                    disabled={disabled}
+                    onClick={() => removeItem(item.cartItemId)}
+                >
+                    🗑️
+                </button>
             </div>
         </div>
-    )
+    );
 }

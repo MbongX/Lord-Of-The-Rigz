@@ -72,9 +72,9 @@ export const ShoppingCartProvider = ({ children }) => {
 
       try
       {
-      setLoading(true);
+        setLoading(true);
 
-      //attempt to load existing cart
+        //attempt to load existing cart
 
         const existingCart = await shoppingCartServices.getShoppingCartByWalletId(walletId);
 
@@ -123,7 +123,7 @@ export const ShoppingCartProvider = ({ children }) => {
     }
   }, [currentCartItems, currentCart]);
 
-  
+
   // Get all shopping carts
   const getAllShoppingCarts = useCallback(async () => {
     try {
@@ -228,22 +228,22 @@ export const ShoppingCartProvider = ({ children }) => {
       let updatedItems;
       //let currentDataItem = requestData; // update the state
       const existingItem = currentCartItems.find(
-           (item) => item.productID === requestData.productID
-       );
+          (item) => item.productID === requestData.productID
+      );
 
       // if item already in car, increment quantity
       if (existingItem)
       {
         updatedItems = currentCartItems.mapp((item) => item.productID === requestData.productID
-        ? {
-            ...item,
+            ? {
+              ...item,
               quantity:Math.min(
                   item.quantity +
                   (requestData.quantity || 1),
                   requestData.stockQuantity
               ),
-          }
-          : item
+            }
+            : item
         );
         console.log(`Incremented quantity for: ${requestData.productName}`);
       }

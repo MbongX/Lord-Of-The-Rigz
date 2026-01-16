@@ -102,6 +102,18 @@ namespace Api.Controllers
         }
 
         // =========================================================
+        // CHECKOUT CART
+        // =========================================================
+
+        [HttpPost("checkout")]
+        [Authorize(Roles = "Admin, User")]
+        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
+        {
+          // process the checkout via a service
+          return Ok(();
+        }
+
+        // =========================================================
         // UPDATE ITEM QUANTITY
         // =========================================================
         [HttpPut("items/{itemId}")]
