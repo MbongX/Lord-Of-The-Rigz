@@ -11,7 +11,12 @@ import { Toaster } from "react-hot-toast"
 import {Auth0Provider} from "@auth0/auth0-react";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import TopUpModal from "./components/Common/TopUpModal.jsx";
+import OrderConfirmationPage from "./components/Common/OrderConfirmationPage.jsx";
 import './App.css'
+import WalletManagement from "./pages/Admin/WalletManagement/WalletManagement.jsx";
+import AdminOrdersPage from "./pages/Admin/OrderManagement/AdminOrdersPage.jsx";
+import OrderDetailsModal from "./pages/Admin/OrderManagement/OrderDetailsModal.jsx";
+import SupplierManagement from "./pages/Admin/SupplierManagement/SupplierManagement.jsx";
 
 
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
@@ -29,25 +34,74 @@ function AppLayout() {
 
             <main className="app-main">
                 <Routes>
-                    {/* Public Routes */}
-                    <Route path="/" element={ <ProtectedRoute requireFundedWallet={false}>
-                        <StorefrontPage /> </ProtectedRoute> } />
-                    <Route path="/wallet/topup" element={<TopUpModal />} />
-                    <Route path="/products" element={<Products />} />
-                    <Route path="/orders/:orderId" element={ <ProtectedRoute>
-                        <OrderConfirmationPage />
-                    </ProtectedRoute>} />
+                    {/* Public Routes || Storefront - Open to everyone */}
+                    <Route path="/"
+                           element={
+                                <ProtectedRoute requireFundedWallet={false}>
+                                    <StorefrontPage />
+                                </ProtectedRoute>
+                           }
+                    />
+                    <Route path="/wallet/topup"
+                           element={
+                                <TopUpModal open={true} />
+                           }
+                    />
+                    <Route path="/products"
+                           element={
+                                <Products />
+                           }
+                    />
+                    <Route path="/orders/:orderId"
+                           element={
+                            <ProtectedRoute>
+                                <OrderConfirmationPage />
+                            </ProtectedRoute>}
+                    />
 
 
                     {/* Admin Routes (Nested) */}
                     <Route path="/admin" element={<AdminPage />}>
-                        {/* These routes show INSIDE AdminPage's <Outlet /> */}
-                        <Route path="products" element={<ProductManagement />} />
-                        <Route path="products/register" element={<RegisterProduct />} />
+                        {/*Product Management*/}
+                        <Route path="/admin/product-management"
+                               element={
+                                  <ProductManagement />
+                               }
+                        />
+                        <Route path="/admin/product-management/register"
+                               element={
+                                  <RegisterProduct />}
+                        />
+                        {/*Wallet management*/}
+                        <Route path="/admin/wallet"
+                               element={
+                                  <WalletManagement />
+                               }
+                        />
+                        <Route path="/admin/wallet/top-up"
+                               element={
+                                  <TopUpModal open={true} />
+                               }
+                        />
+                        {/*Order Management*/}
+                        <Route path="/admin/order-management"
+                               element={
+                                  <AdminOrdersPage />
+                               }
+                        />
+                        <Route path="/admin/order-management/details"
+                               element={
+                                  <OrderDetailsModal />
+                               }
+                        />
+                        {/*Supplier Management*/}
+                        <Route path="/admin/supplier-management"
+                               element={
+                                  <SupplierManagement />
+                               }
+                        />
 
-                        {/* Add other admin pages here */}
-                        {/* <Route path="suppliers" element={<SupplierManagement />} /> */}
-                        {/* <Route path="orders" element={<OrderHistory />} /> */}
+                        {/*User Management*/}
                     </Route>
                 </Routes>
             </main>

@@ -97,6 +97,7 @@ export default function RegisterModal({ onClose }) {
             toast.success("Registered successfully!");
             //const data = await response.json()
             setSuccess(`Welcome ${data.Username}!`); //Please check your email to verify.
+            //navigate("/topUp");
             setTimeout(onClose, 2000)
         } catch (err) {
             setError(err.message)

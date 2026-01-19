@@ -25,7 +25,7 @@ function ProductManagement() {
         getAllProducts();
     }, [getAllProducts]);
 
-    const filteredProducts = searchTerm.trim() === ""
+    const filteredProducts = /*searchTerm.trim() === "" || */ searchTerm.trim() == ""
         ? products
         : products.filter(
             (product) =>

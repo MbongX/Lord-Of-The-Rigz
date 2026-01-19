@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useOrderContext } from '../../contexts/OrderContext';
-import OrderDetailsModal from '../../components/Admin/OrderDetailsModal';
+import { useOrderContext } from "../../../context/OrderContext.jsx";
+import OrderDetailsModal from "./OrderDetailsModal.jsx";
 import './AdminOrdersPage.css';
 import { Package, Search, Eye, XCircle, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';

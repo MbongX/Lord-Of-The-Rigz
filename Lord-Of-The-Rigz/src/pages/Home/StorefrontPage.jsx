@@ -34,7 +34,7 @@ const Storefront = () => {
     const [filteredProducts, setFilteredProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const [viewMode, setViewMode] = useState('grid');
+    const [viewMode, setViewMode] = useState('list');
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [showQuickView, setShowQuickView] = useState(false);
 

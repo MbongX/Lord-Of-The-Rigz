@@ -8,22 +8,18 @@ export const useCartManager = () => {
     const { cart, items, refreshCart } = useShoppingCartContext();
     const { isAuthenticated, wallet } = useAuthLegacy();
 
-    const walletId = wallet?.WalletID ?? null;
+    const walletId = wallet ?? null;
 
     const addToCart = async (productId, quantity = 1) => {
-        if (!isAuthenticated || !walletId) {
+        if (!isAuthenticated) {
             toast.error("You must be logged in");
             return;
         }
 
         try {
-            await shoppingCartServices.addItemToCart({
-                walletAccountId: walletId,
-                productId,
-                quantity,
-            });
+            await shoppingCartServices.addItemToCart(walletId, productId, quantity);
 
-            await refreshCart();
+            //await refreshCart();
             toast.success("Item added to cart");
         } catch {
             toast.error("Failed to add item");
