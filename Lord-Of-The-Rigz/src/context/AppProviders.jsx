@@ -6,6 +6,7 @@ import {UsersProvider} from "./UsersContext.jsx";
 import {CartProvider} from "./CartContext.jsx";
 import { ShoppingCartProvider } from "./ShoppingCartContext.jsx";
 import {AuthProvider} from "./AuthContext.jsx"
+import {OrderProvider} from "./OrderContext.jsx"
 
 //wrapping all providers
 export const AppProviders = ({children}) => {
@@ -14,6 +15,7 @@ export const AppProviders = ({children}) => {
     <AuthProvider>
         <UsersProvider>
             <ShoppingCartProvider>
+                <OrderProvider>
                 <ProductProvider>
                     <CartProvider>
                         <CategoryProvider>
@@ -23,6 +25,7 @@ export const AppProviders = ({children}) => {
                         </CategoryProvider>
                     </CartProvider>
                 </ProductProvider>
+                </OrderProvider>
             </ShoppingCartProvider>
         </UsersProvider>
     </AuthProvider>

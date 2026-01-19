@@ -34,6 +34,10 @@ function AppLayout() {
                         <StorefrontPage /> </ProtectedRoute> } />
                     <Route path="/wallet/topup" element={<TopUpModal />} />
                     <Route path="/products" element={<Products />} />
+                    <Route path="/orders/:orderId" element={ <ProtectedRoute>
+                        <OrderConfirmationPage />
+                    </ProtectedRoute>} />
+
 
                     {/* Admin Routes (Nested) */}
                     <Route path="/admin" element={<AdminPage />}>

@@ -10,7 +10,8 @@ export default function CartSidebar({ isOpen, onClose }) {
         items,
         clearCart,
         getTotalItems,
-        getTotalPrice
+        getTotalPrice,
+        checkout
     } = useCartManager();
 
     const isEmpty = items.length === 0;
@@ -18,13 +19,19 @@ export default function CartSidebar({ isOpen, onClose }) {
     const tax = subtotal * 0.15;
     const total = subtotal + tax;
 
-    const handleCheckout = () => {
+    const handleCheckout = async () => {
         if (isEmpty) {
             toast.error("Your cart is empty");
             return;
         }
+
+        const orderId = await checkout();
+
+        if(orderId){
         onClose();
-        navigate("/checkout");
+        navigate(`/orders/${orderId}`);
+        toast.success("Order placed successfully");
+        }
     };
 
     return (
@@ -68,7 +75,7 @@ export default function CartSidebar({ isOpen, onClose }) {
                                 <span>R{total}</span>
                             </div>
 
-                            <button onClick={handleCheckout}>
+                            <button onClick={handleCheckout} disabled={pendingOperations > 0}>
                                 Checkout
                             </button>
 

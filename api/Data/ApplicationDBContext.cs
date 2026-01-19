@@ -55,5 +55,9 @@ namespace Api.Data
 
     /// <summary>Refresh tokens table.</summary>
     public DbSet<RefreshToken> RefreshTokens { get; set; }
+
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+
   }
 }

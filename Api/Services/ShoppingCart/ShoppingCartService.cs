@@ -9,7 +9,7 @@ namespace Api.Services.ShoppingCart
   
   public class ShoppingCartService : IShoppingCartService
   {
-    readonly private ApplicationDBContext _context;
+    private readonly ApplicationDBContext _context;
     public ShoppingCartService(ApplicationDBContext context)
     {
       _context = context;
@@ -54,13 +54,14 @@ namespace Api.Services.ShoppingCart
         wallet.Balance -= total;
         
         // Deduct stock + clase cart items
+        /*
         foreach (item in cartItems)
         {
           item.Product.StockQuantity -= item.Quantity.value;
           item.CartStatus = "CHECKED_OUT";
           item..UpdatedDateTime = DateTime.UtcNow;
         }
-
+*/
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
 

@@ -43,6 +43,59 @@ namespace api.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Api.Models.Order", b =>
+                {
+                    b.Property<int>("OrderID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("WalletAccountID")
+                        .HasColumnType("int");
+
+                    b.HasKey("OrderID");
+
+                    b.HasIndex("WalletAccountID");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("Api.Models.OrderItem", b =>
+                {
+                    b.Property<int>("OrderItemID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderItemID"));
+
+                    b.Property<int>("OrderID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OrderItemID");
+
+                    b.HasIndex("OrderID");
+
+                    b.HasIndex("ProductID");
+
+                    b.ToTable("OrderItems");
+                });
+
             modelBuilder.Entity("Api.Models.Permissions", b =>
                 {
                     b.Property<int>("PermissionID")
@@ -473,6 +526,36 @@ namespace api.Migrations
                     b.ToTable("WalletAccounts");
                 });
 
+            modelBuilder.Entity("Api.Models.Order", b =>
+                {
+                    b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
+                        .WithMany()
+                        .HasForeignKey("WalletAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WalletAccount");
+                });
+
+            modelBuilder.Entity("Api.Models.OrderItem", b =>
+                {
+                    b.HasOne("Api.Models.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Products", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Api.Models.Products", b =>
                 {
                     b.HasOne("Api.Models.Categories", "Category")
@@ -589,6 +672,11 @@ namespace api.Migrations
             modelBuilder.Entity("Api.Models.Categories", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Api.Models.Order", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Api.Models.Permissions", b =>

@@ -4,6 +4,7 @@ using Api.Options;
 using Api.Services;
 using Api.Services.Auth;
 using Api.Services.Interfaces;
+using Api.Services.Order;
 using Api.Services.Storage;
 using Api.Services.Storage.Interfaces;
 using Api.Services.Token;
@@ -70,6 +71,9 @@ builder.Services.AddScoped<IAuth0Service, Auth0Service>();
 builder.Services.AddScoped<PasswordServices>();
 builder.Services.AddScoped<Api.Services.Interfaces.IUserService, Api.Services.User.UserService>();
 builder.Services.AddScoped<IWalletService, WalletService>();
+builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 
 // BunnyCDN (Note : singleton is fine if thread-safe)
 builder.Services.AddSingleton(new BunnyCDNStorage(

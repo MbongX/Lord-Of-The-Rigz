@@ -2,6 +2,7 @@ import toast from "react-hot-toast";
 import { useShoppingCartContext } from "./ShoppingCartContext";
 import { shoppingCartServices } from "../services/api/ShoppingCarts/shoppingCartServices";
 import { useAuthLegacy } from "./AuthContext";
+import { checkoutServices } from "../services/api/Checkout/checkoutServices";
 
 export const useCartManager = () => {
     const { cart, items, refreshCart } = useShoppingCartContext();
@@ -64,6 +65,23 @@ export const useCartManager = () => {
         }
     };
 
+    const checkout = async () => {
+        if (!wallet?.WalletID) {
+            toast.error("Wallet not found");
+            return null;
+        }
+
+        try {
+            const response = await checkoutServices.checkout(wallet.WalletID);
+            await refreshCart(); //cart is now empty after checkout
+            return response.data.orderId;
+        }
+        catch (error) {
+            toast.error(error.response?.data ?? "Checkout failed");
+            return null;
+        }
+    };
+
     const getTotalItems = () =>
         Array.isArray(items) ? items.reduce((sum, i) => sum + i.quantity, 0) : 0;
 
@@ -80,5 +98,6 @@ export const useCartManager = () => {
         clearCart,
         getTotalItems,
         getTotalPrice,
+        checkout
     };
 };

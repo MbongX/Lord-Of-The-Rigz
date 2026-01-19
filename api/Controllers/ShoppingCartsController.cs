@@ -110,7 +110,7 @@ namespace Api.Controllers
         public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
         {
           // process the checkout via a service
-          return Ok(();
+          return Ok();
         }
 
         // =========================================================
