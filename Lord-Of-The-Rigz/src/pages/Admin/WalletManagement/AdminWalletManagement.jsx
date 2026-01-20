@@ -1,7 +1,7 @@
 // src/pages/Admin/AdminWalletManagement.jsx
 import React, { useState, useEffect } from 'react';
-import { Icon } from '../../components/common/SiteIcons';
-import api from '../../services/api/api';
+import { Icon } from "../../../assets/icons/SiteIcons.jsx";
+import api from "../../../services/api/api.js"
 import './AdminWalletManagement.css';
 
 const AdminWalletManagement = () => {

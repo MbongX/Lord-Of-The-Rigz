@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-//import "./SupplierManagement.css";
+import "./SupplierManagement.css";
 import Modal from "../../../components/Common/Modal.jsx"
-import EditSupplierModal from "./EditSupplierModal.jsx";
+//import EditSupplierModal from "./EditSupplierModal.jsx";
 import RegisterSupplier from "./RegisterSupplier.jsx";
 import { useSupplierContext } from "../../../context/SupplierContext.jsx";
 import {getCategoryName,getSupplierName} from "../../../services/Utils/mappers.js"

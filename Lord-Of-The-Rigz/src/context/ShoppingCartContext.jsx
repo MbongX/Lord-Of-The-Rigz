@@ -115,7 +115,7 @@ export const ShoppingCartProvider = ({ children }) => {
   );
 };
 
-export const useShoppingCart = () => {
+export const useShoppingCartContext = () => {
   const context = useContext(ShoppingCartContext);
   if (!context) {
     throw new Error('useShoppingCart must be used within ShoppingCartProvider');

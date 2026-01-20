@@ -1,185 +1,184 @@
 import {
-    User, UserCircle, UserGear, Users, UsersThree,
-    ShoppingCart, ShoppingCartSimple, ShoppingBag, Bag,
-    Wallet, Money, CreditCard, Coins, CurrencyDollar,
-    Package, Cube, Stack, Archive,
-    TrendingUp, TrendingDown, ArrowUp, ArrowDown, ArrowLeft, ArrowRight,
-    ArrowLineUp, ArrowLineDown, ArrowClockwise, ArrowCounterClockwise,
-    X, XCircle, Check, CheckCircle, Plus, PlusCircle, Minus, MinusCircle,
-    Eye, EyeSlash, EyeClosed, MagnifyingGlass, MagnifyingGlassPlus, MagnifyingGlassMinus,
-    Funnel, FunnelSimple, SortAscending, SortDescending,
-    Calendar, CalendarBlank, Clock, ClockClockwise, Timer,
-    Bell, BellRinging, BellSimple, BellSlash,
-    Gear, GearSix, Wrench, Nut, Sliders, SlidersHorizontal,
-    SignOut, SignIn, DoorOpen, Door,
-    House, Buildings, Storefront, Bank,
-    List, ListBullets, ListDashes, ListNumbers, ListChecks,
-    Rows, Columns, GridFour, SquaresFour, Squares,
-    ChartLine, ChartLineUp, ChartBar, ChartBarHorizontal, ChartPie, ChartDonut,
-    Receipt, ReceiptX, Invoice, FileText, Files,
-    Tag, Tags, Barcode, QrCode,
-    Heart, HeartStraight, HeartBreak,
-    Star, StarHalf, StarFour,
-    Upload, UploadSimple, Download, DownloadSimple, CloudArrowUp, CloudArrowDown,
-    Trash, TrashSimple, Copy, CopySimple, Clipboard,
-    PencilSimple, Pencil, PenNib, NotePencil,
-    FloppyDisk, FloppyDiskBack, Archive as ArchiveBox,
-    Share, ShareNetwork, Export, Link, LinkSimple, LinkBreak,
-    WarningCircle, Warning, WarningOctagon, WarningDiamond,
-    Info, InfoCircle, Question, QuestionMark,
-    CaretDown, CaretUp, CaretLeft, CaretRight, CaretDoubleDown, CaretDoubleUp,
-    Dot, DotsThree, DotsThreeVertical, DotsThreeCircle, DotsThreeOutline,
-    Play, PlayCircle, Pause, PauseCircle, Stop, StopCircle,
-    SkipForward, SkipBack, FastForward, Rewind,
-    Repeat, RepeatOnce, Shuffle,
-    Lock, LockOpen, LockKey, LockSimple, LockSimpleOpen,
-    Shield, ShieldCheck, ShieldCheckered, ShieldWarning, ShieldSlash,
-    Key, Password, Fingerprint, IdentificationCard,
-    At, Envelope, EnvelopeSimple, EnvelopeOpen, EnvelopeSimpleOpen,
-    Phone, PhoneCall, PhoneDisconnect, DeviceMobile,
-    MapPin, MapTrifold, NavigationArrow, Compass,
-    Globe, GlobeHemisphereWest, GlobeSimple, GlobeStand,
-    Image as ImageIcon, Images, Camera, CameraPlus,
-    File, FileArrowUp, FileArrowDown, FilePlus, FileMinus, FileX,
-    FilePdf, FileDoc, FileXls, FilePpt, FileZip,
-    Folder, FolderOpen, FolderPlus, FolderMinus, Folders,
-    Desktop, Monitor, DeviceTablet, Laptop, Keyboard, Mouse,
-    Printer, PrinterFill, Cpu, HardDrive, HardDrives,
-    Lightning, LightningSlash, Bolt, Zap,
-    Fire, Flame, Sun, Moon, CloudSun, CloudMoon,
-    Sparkle, Confetti, Gift, Balloon,
-    Target, Crosshair, Flag, FlagBanner, Bookmark,
-    BookOpen, Book, BookBookmark, Books, Newspaper,
-    ChatCircle, ChatCircleText, ChatsCircle, Chat,
-    Bell as Notification, BellRinging as NotificationRinging
+    UserIcon, UserCircleIcon, UserGearIcon, UsersIcon, UsersThreeIcon,
+    ShoppingCartIcon, ShoppingCartSimpleIcon, ShoppingBagIcon, BagIcon,
+    WalletIcon, MoneyIcon, CreditCardIcon, CoinsIcon, CurrencyDollarIcon,
+    PackageIcon, CubeIcon, StackIcon,
+    ArrowUpIcon, ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon,
+    ArrowLineUpIcon, ArrowLineDownIcon, ArrowClockwiseIcon, ArrowCounterClockwiseIcon,
+    XIcon, XCircleIcon, CheckIcon, CheckCircleIcon, PlusIcon, PlusCircleIcon, MinusIcon, MinusCircleIcon,
+    EyeIcon, EyeSlashIcon, EyeClosedIcon, MagnifyingGlassIcon, MagnifyingGlassPlusIcon, MagnifyingGlassMinusIcon,
+    FunnelIcon, FunnelSimpleIcon, SortAscendingIcon, SortDescendingIcon,
+    CalendarIcon, CalendarBlankIcon, ClockIcon, ClockClockwiseIcon, TimerIcon,
+    BellIcon, BellRingingIcon, BellSimpleIcon, BellSlashIcon,
+    GearIcon, GearSixIcon, WrenchIcon, NutIcon, SlidersIcon, SlidersHorizontalIcon,
+    SignOutIcon, SignInIcon, DoorOpenIcon, DoorIcon,
+    HouseIcon, BuildingsIcon, StorefrontIcon, BankIcon,
+    ListIcon, ListBulletsIcon, ListDashesIcon, ListNumbersIcon, ListChecksIcon,
+    RowsIcon, ColumnsIcon, GridFourIcon, SquaresFourIcon,
+    ChartLineIcon, ChartLineUpIcon, ChartBarIcon, ChartBarHorizontalIcon, ChartPieIcon, ChartDonutIcon,
+    ReceiptIcon, ReceiptXIcon, InvoiceIcon, FileTextIcon, FilesIcon,
+    TagIcon, BarcodeIcon, QrCodeIcon,
+    HeartIcon, HeartStraightIcon, HeartBreakIcon,
+    StarIcon, StarHalfIcon, StarFourIcon,
+    UploadIcon, UploadSimpleIcon, DownloadIcon, DownloadSimpleIcon, CloudArrowUpIcon, CloudArrowDownIcon,
+    TrashIcon, TrashSimpleIcon, CopyIcon, CopySimpleIcon, ClipboardIcon,
+    PencilSimpleIcon, PencilIcon, PenNibIcon, NotePencilIcon,
+    FloppyDiskIcon, FloppyDiskBackIcon, ArchiveBoxIcon,
+    ShareIcon, ShareNetworkIcon, ExportIcon, LinkIcon, LinkSimpleIcon, LinkBreakIcon,
+    WarningCircleIcon, WarningIcon, WarningOctagonIcon, WarningDiamondIcon,
+    InfoIcon, QuestionIcon, QuestionMarkIcon,
+    CaretDownIcon, CaretUpIcon, CaretLeftIcon, CaretRightIcon, CaretDoubleDownIcon, CaretDoubleUpIcon,
+    DotIcon, DotsThreeIcon, DotsThreeVerticalIcon, DotsThreeCircleIcon, DotsThreeOutlineIcon,
+    PlayIcon, PlayCircleIcon, PauseIcon, PauseCircleIcon, StopIcon, StopCircleIcon,
+    SkipForwardIcon, SkipBackIcon, FastForwardIcon, RewindIcon,
+    RepeatIcon, RepeatOnceIcon, ShuffleIcon,
+    LockIcon, LockOpenIcon, LockKeyIcon, LockSimpleIcon, LockSimpleOpenIcon,
+    ShieldIcon, ShieldCheckIcon, ShieldCheckeredIcon, ShieldWarningIcon, ShieldSlashIcon,
+    KeyIcon, PasswordIcon, FingerprintIcon, IdentificationCardIcon,
+    AtIcon, EnvelopeIcon, EnvelopeSimpleIcon, EnvelopeOpenIcon, EnvelopeSimpleOpenIcon,
+    PhoneIcon, PhoneCallIcon, PhoneDisconnectIcon, DeviceMobileIcon,
+    MapPinIcon, MapTrifoldIcon, NavigationArrowIcon, CompassIcon,
+    GlobeIcon, GlobeHemisphereWestIcon, GlobeSimpleIcon, GlobeStandIcon,
+    ImageIcon, ImagesIcon, CameraIcon, CameraPlusIcon,
+    FileIcon, FileArrowUpIcon, FileArrowDownIcon, FilePlusIcon, FileMinusIcon, FileXIcon,
+    FilePdfIcon, FileDocIcon, FileXlsIcon, FilePptIcon, FileZipIcon,
+    FolderIcon, FolderOpenIcon, FolderPlusIcon, FolderMinusIcon, FoldersIcon,
+    DesktopIcon, MonitorIcon, DeviceTabletIcon, LaptopIcon, KeyboardIcon, MouseIcon,
+    PrinterIcon, CpuIcon, HardDriveIcon, HardDrivesIcon,
+    LightningIcon, LightningSlashIcon,
+    FireIcon, FlameIcon, SunIcon, MoonIcon, CloudSunIcon, CloudMoonIcon,
+    SparkleIcon, ConfettiIcon, GiftIcon, BalloonIcon,
+    TargetIcon, CrosshairIcon, FlagIcon, FlagBannerIcon, BookmarkIcon,
+    BookOpenIcon, BookIcon, BookBookmarkIcon, BooksIcon, NewspaperIcon,
+    ChatCircleIcon, ChatCircleTextIcon, ChatsCircleIcon, ChatIcon,
+    BellZIcon, BellSimpleRingingIcon,
 } from '@phosphor-icons/react';
 
 export const Icons = {
     // User & Profile
-    User, UserCircle, UserGear, Users, UsersThree,
+    UserIcon, UserCircleIcon, UserGearIcon, UsersIcon, UsersThreeIcon,
 
     // Shopping & Commerce
-    ShoppingCart, ShoppingCartSimple, ShoppingBag, Bag,
+    ShoppingCartIcon, ShoppingCartSimpleIcon, ShoppingBagIcon, BagIcon,
 
     // Wallet & Finance
-    Wallet, Money, CreditCard, Coins, CurrencyDollar,
-    Receipt, ReceiptX, Invoice,
+    WalletIcon, MoneyIcon, CreditCardIcon, CoinsIcon, CurrencyDollarIcon,
+    ReceiptIcon, ReceiptXIcon, InvoiceIcon,
 
     // Products & Inventory
-    Package, Cube, Stack, Archive: ArchiveBox,
-    Tag, Tags, Barcode, QrCode,
+    PackageIcon, CubeIcon, StackIcon, ArchiveBoxIcon,
+    TagIcon, BarcodeIcon, QrCodeIcon,
 
     // Trends & Analytics
-    TrendingUp, TrendingDown,
-    ChartLine, ChartLineUp, ChartBar, ChartBarHorizontal,
-    ChartPie, ChartDonut,
+    ChartLineIcon, ChartLineUpIcon, ChartBarIcon, ChartBarHorizontalIcon,
+    ChartPieIcon, ChartDonutIcon,
 
     // Navigation Arrows
-    ArrowUp, ArrowDown, ArrowLeft, ArrowRight,
-    ArrowLineUp, ArrowLineDown,
-    ArrowClockwise, ArrowCounterClockwise,
+    ArrowUpIcon, ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon,
+    ArrowLineUpIcon, ArrowLineDownIcon,
+    ArrowClockwiseIcon, ArrowCounterClockwiseIcon,
 
     // Carets
-    CaretDown, CaretUp, CaretLeft, CaretRight,
-    CaretDoubleDown, CaretDoubleUp,
+    CaretDownIcon, CaretUpIcon, CaretLeftIcon, CaretRightIcon,
+    CaretDoubleDownIcon, CaretDoubleUpIcon,
 
     // Actions
-    Plus, PlusCircle, Minus, MinusCircle,
-    X, XCircle, Check, CheckCircle,
-    Eye, EyeSlash, EyeClosed,
+    PlusIcon, PlusCircleIcon, MinusIcon, MinusCircleIcon,
+    XIcon, XCircleIcon, CheckIcon, CheckCircleIcon,
+    EyeIcon, EyeSlashIcon, EyeClosedIcon,
 
     // Search & Filter
-    MagnifyingGlass, MagnifyingGlassPlus, MagnifyingGlassMinus,
-    Funnel, FunnelSimple,
-    SortAscending, SortDescending,
+    MagnifyingGlassIcon, MagnifyingGlassPlusIcon, MagnifyingGlassMinusIcon,
+    FunnelIcon, FunnelSimpleIcon,
+    SortAscendingIcon, SortDescendingIcon,
 
     // Time & Date
-    Calendar, CalendarBlank, Clock, ClockClockwise, Timer,
+    CalendarIcon, CalendarBlankIcon, ClockIcon, ClockClockwiseIcon, TimerIcon,
 
     // Notifications
-    Bell, BellRinging, BellSimple, BellSlash,
-    Notification, NotificationRinging,
+    BellIcon, BellRingingIcon, BellSimpleIcon, BellSlashIcon,
+    NotificationIcon,
 
     // Settings
-    Gear, GearSix, Wrench, Nut,
-    Sliders, SlidersHorizontal,
+    GearIcon, GearSixIcon, WrenchIcon, NutIcon,
+    SlidersIcon, SlidersHorizontalIcon,
 
     // Auth & Security
-    SignOut, SignIn, DoorOpen, Door,
-    Lock, LockOpen, LockKey, LockSimple, LockSimpleOpen,
-    Shield, ShieldCheck, ShieldCheckered, ShieldWarning, ShieldSlash,
-    Key, Password, Fingerprint, IdentificationCard,
+    SignOutIcon, SignInIcon, DoorOpenIcon, DoorIcon,
+    LockIcon, LockOpenIcon, LockKeyIcon, LockSimpleIcon, LockSimpleOpenIcon,
+    ShieldIcon, ShieldCheckIcon, ShieldCheckeredIcon, ShieldWarningIcon, ShieldSlashIcon,
+    KeyIcon, PasswordIcon, FingerprintIcon, IdentificationCardIcon,
 
     // Buildings & Locations
-    House, Buildings, Storefront, Bank,
-    MapPin, MapTrifold, NavigationArrow, Compass,
+    HouseIcon, BuildingsIcon, StorefrontIcon, BankIcon,
+    MapPinIcon, MapTrifoldIcon, NavigationArrowIcon, CompassIcon,
 
     // Layout & Views
-    List, ListBullets, ListDashes, ListNumbers, ListChecks,
-    Rows, Columns, GridFour, SquaresFour, Squares,
+    ListIcon, ListBulletsIcon, ListDashesIcon, ListNumbersIcon, ListChecksIcon,
+    RowsIcon, ColumnsIcon, GridFourIcon, SquaresFourIcon,
 
     // File Operations
-    Upload, UploadSimple, Download, DownloadSimple,
-    CloudArrowUp, CloudArrowDown,
-    Trash, TrashSimple, Copy, CopySimple, Clipboard,
+    UploadIcon, UploadSimpleIcon, DownloadIcon, DownloadSimpleIcon,
+    CloudArrowUpIcon, CloudArrowDownIcon,
+    TrashIcon, TrashSimpleIcon, CopyIcon, CopySimpleIcon, ClipboardIcon,
 
     // Editing
-    PencilSimple, Pencil, PenNib, NotePencil,
-    FloppyDisk, FloppyDiskBack,
+    PencilSimpleIcon, PencilIcon, PenNibIcon, NotePencilIcon,
+    FloppyDiskIcon, FloppyDiskBackIcon,
 
     // Sharing
-    Share, ShareNetwork, Export,
-    Link, LinkSimple, LinkBreak,
+    ShareIcon, ShareNetworkIcon, ExportIcon,
+    LinkIcon, LinkSimpleIcon, LinkBreakIcon,
 
     // Status & Alerts
-    WarningCircle, Warning, WarningOctagon, WarningDiamond,
-    Info, InfoCircle, Question, QuestionMark,
+    WarningCircleIcon, WarningIcon, WarningOctagonIcon, WarningDiamondIcon,
+    InfoIcon, QuestionIcon, QuestionMarkIcon,
 
     // Ratings & Favorites
-    Heart, HeartStraight, HeartBreak,
-    Star, StarHalf, StarFour,
+    HeartIcon, HeartStraightIcon, HeartBreakIcon,
+    StarIcon, StarHalfIcon, StarFourIcon,
 
     // More Options
-    Dot, DotsThree, DotsThreeVertical,
-    DotsThreeCircle, DotsThreeOutline,
+    DotIcon, DotsThreeIcon, DotsThreeVerticalIcon,
+    DotsThreeCircleIcon, DotsThreeOutlineIcon,
 
     // Media Controls
-    Play, PlayCircle, Pause, PauseCircle,
-    Stop, StopCircle,
-    SkipForward, SkipBack, FastForward, Rewind,
-    Repeat, RepeatOnce, Shuffle,
+    PlayIcon, PlayCircleIcon, PauseIcon, PauseCircleIcon,
+    StopIcon, StopCircleIcon,
+    SkipForwardIcon, SkipBackIcon, FastForwardIcon, RewindIcon,
+    RepeatIcon, RepeatOnceIcon, ShuffleIcon,
 
     // Communication
-    At, Envelope, EnvelopeSimple, EnvelopeOpen, EnvelopeSimpleOpen,
-    Phone, PhoneCall, PhoneDisconnect, DeviceMobile,
-    ChatCircle, ChatCircleText, ChatsCircle, Chat,
+    AtIcon, EnvelopeIcon, EnvelopeSimpleIcon, EnvelopeOpenIcon, EnvelopeSimpleOpenIcon,
+    PhoneIcon, PhoneCallIcon, PhoneDisconnectIcon, DeviceMobileIcon,
+    ChatCircleIcon, ChatCircleTextIcon, ChatsCircleIcon, ChatIcon,
 
     // Location & Maps
-    Globe, GlobeHemisphereWest, GlobeSimple, GlobeStand,
+    GlobeIcon, GlobeHemisphereWestIcon, GlobeSimpleIcon, GlobeStandIcon,
 
     // Media & Images
-    ImageIcon, Images, Camera, CameraPlus,
+    ImagesIcon, CameraIcon, CameraPlusIcon,
 
     // Files & Documents
-    File, FileArrowUp, FileArrowDown, FilePlus, FileMinus, FileX,
-    FileText, Files,
-    FilePdf, FileDoc, FileXls, FilePpt, FileZip,
-    Folder, FolderOpen, FolderPlus, FolderMinus, Folders,
+    FileIcon, FileArrowUpIcon, FileArrowDownIcon, FilePlusIcon, FileMinusIcon, FileXIcon,
+    FileTextIcon, FilesIcon,
+    FilePdfIcon, FileDocIcon, FileXlsIcon, FilePptIcon, FileZipIcon,
+    FolderIcon, FolderOpenIcon, FolderPlusIcon, FolderMinusIcon, FoldersIcon,
 
     // Hardware & Devices
-    Desktop, Monitor, DeviceTablet, Laptop,
-    Keyboard, Mouse, Printer, PrinterFill,
-    Cpu, HardDrive, HardDrives,
+    DesktopIcon, MonitorIcon, DeviceTabletIcon, LaptopIcon,
+    KeyboardIcon, MouseIcon, PrinterIcon,
+    CpuIcon, HardDriveIcon, HardDrivesIcon,
 
     // Special Effects
-    Lightning, LightningSlash, Bolt, Zap,
-    Fire, Flame, Sparkle, Confetti,
-    Sun, Moon, CloudSun, CloudMoon,
+    LightningIcon, LightningSlashIcon, ZapIcon,
+    FireIcon, FlameIcon, SparkleIcon, ConfettiIcon,
+    SunIcon, MoonIcon, CloudSunIcon, CloudMoonIcon,
 
     // Miscellaneous
-    Gift, Balloon, Target, Crosshair,
-    Flag, FlagBanner, Bookmark,
-    BookOpen, Book, BookBookmark, Books, Newspaper
+    GiftIcon, BalloonIcon, TargetIcon, CrosshairIcon,
+    FlagIcon, FlagBannerIcon, BookmarkIcon,
+    BookOpenIcon, BookIcon, BookBookmarkIcon, BooksIcon, NewspaperIcon
 };
 
 // Helper component for easy icon usage

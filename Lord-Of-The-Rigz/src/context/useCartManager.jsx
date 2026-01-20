@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import { useShoppingCartContext } from "./ShoppingCartContext";
+import { useShoppingCartContext } from "./ShoppingCartContext.jsx"
 import { shoppingCartServices } from "../services/api/ShoppingCarts/shoppingCartServices";
 import { useAuthLegacy } from "./AuthContext";
 import { checkoutServices } from "../services/api/Checkout/checkoutServices";

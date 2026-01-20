@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuthLegacy } from '../../context/AuthContext';
+import { useAuthLegacy } from "../context/AuthContext.jsx"
 import './ProtectedRoute.css';
 
 const ProtectedRoute = ({ children, requireAuth = true, requireAdmin = false, guestOnly = false }) => {
