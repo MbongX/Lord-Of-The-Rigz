@@ -11,44 +11,45 @@ export const useAuthLegacy = () => useContext(AuthContext);
 
 
 const decodeJwt = (token) => {
-    try {
-        const parts = token.split(".");
 
-            const [loading, setLoading] = useState(true);
-            const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const parts = token.split(".");
+
+    const [loading, setLoading] = useState(true);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
 
 
-            useEffect(() => {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
 
-                        // tolarent to both keys: 'profile' or 'user'
-                        const storedToken = parsed?.token || parsed?.accessToken || parsed?.Token;
-                        const storedProfile = parsed?.profile || parsed?.accessToken || parsed?.Token;
-                        const storedWallet = parsed?.user?.WalletID || parsed?.user?.WalletId || parsed?.walletId || parsed?.user?.WwlletID  || parsed?.Wallet || null;
-                        const storedCartId = storedProfile.cartId || storedProfile.cartID || storedProfile.CartId || storedProfile.CartID || null;
+                // tolarent to both keys: 'profile' or 'user'
+                const storedToken = parsed?.token || parsed?.accessToken || parsed?.Token;
+                const storedProfile = parsed?.profile || parsed?.accessToken || parsed?.Token;
+                const storedWallet = parsed?.user?.WalletID || parsed?.user?.WalletId || parsed?.walletId || parsed?.user?.WwlletID || parsed?.Wallet || null;
+                const storedCartId = storedProfile.cartId || storedProfile.cartID || storedProfile.CartId || storedProfile.CartID || null;
 
-                        if (storedToken) setToken(storedToken);
-                        if (storedProfile) setUser(storedProfile);
-                        if (storedWallet) setWallet(storedWallet);
-                        if (storedCartId) setCartId(storedCartId);
+                if (storedToken) setToken(storedToken);
+                if (storedProfile) setUser(storedProfile);
+                if (storedWallet) setWallet(storedWallet);
+                if (storedCartId) setCartId(storedCartId);
 
-                        /*
-                        if (parsed?.token) {
-                            setToken(parsed.token);
-                        }
-                        if (parsed?.profile) setUser(parsed.profile);
-                        if (parsed?.wallet) setWallet(parsed.wallet);
-                        */
-                    }
-                } catch {
-                    localStorage.removeItem(STORAGE_KEY);
-                } finally {
-                    setLoading(false);
+                /*
+                if (parsed?.token) {
+                    setToken(parsed.token);
                 }
-            }, []);
+                if (parsed?.profile) setUser(parsed.profile);
+                if (parsed?.wallet) setWallet(parsed.wallet);
+                */
+            }
+        } catch {
+            localStorage.removeItem(STORAGE_KEY);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+}
 
             useEffect(() => {
                 // when token is set, start SignalR hub and subscribe to wallet updates

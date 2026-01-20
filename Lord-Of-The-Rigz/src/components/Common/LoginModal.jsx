@@ -1,7 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { useState } from 'react'
 import { api } from "../../services/api/api.js";
-import {AuthProvider, useAuthLegacy} from "../../context/AuthContext.jsx";
+import { useAuthLegacy} from "../../context/AuthContext.jsx";
 import useLoginService  from "../../services/Login/useLoginService.js";
 //import { loginValidator } from "../../services/Login/useLoginService.js";
 import "../../styles/cyberpunk.css"
