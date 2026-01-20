@@ -50,6 +50,9 @@ namespace Api.Data
     /// <summary>Wallet accounts table.</summary>
     public DbSet<WalletAccounts> WalletAccounts { get; set; }
 
+    /// <summary>Wallet transactions table.</summary>
+    public DbSet<WalletTransaction> WalletTransactions { get; set; }
+
     /// <summary>Role-permissions join table.</summary>
     public DbSet<RolePermissions> RolePermissions { get; set; }
 

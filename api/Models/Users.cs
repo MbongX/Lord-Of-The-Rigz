@@ -3,6 +3,7 @@ namespace Api.Models
   using System;
   using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
   public class Users
   {
@@ -14,13 +15,25 @@ namespace Api.Models
 
     [StringLength(60, MinimumLength = 3)]
     public string Firstname { get; set; } = string.Empty;
-
+    // ADD Alias
+    [NotMapped]
+    public string FirstName
+    {
+      get => Firstname;
+      set => Firstname = value;
+    }
     [StringLength(60, MinimumLength = 0)]
     public string? Middlename { get; set; } = string.Empty;
 
     [StringLength(60, MinimumLength = 3)]
     public string Lastname { get; set; } = string.Empty;
-
+    // ADD Alias
+    [NotMapped]
+    public string LastName
+    {
+      get => Lastname;
+      set => Lastname = value;
+    }
     [StringLength(13)]
     public string IDNumber { get; set; } = string.Empty;
 
@@ -31,7 +44,13 @@ namespace Api.Models
 
     [EmailAddress]
     public string EmailAddress { get; set; } = string.Empty;
-
+    // ADD Alias
+    [NotMapped]
+    public string Email
+    {
+      get => EmailAddress;
+      set => EmailAddress = value;
+    }
     [Required]
     [StringLength(20, MinimumLength = 4)]
     public string EthnicGroup { get; set; } = string.Empty;

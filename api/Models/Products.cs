@@ -18,6 +18,14 @@ namespace Api.Models
     //FK -> Suppliers.SupplierID || nullable to allow products without a 
     //supplier -> or with a supplier yet to be assigned
     public string ProductName { get; set; } = string.Empty;
+    // ADD Alias for compatibility
+    [NotMapped]
+    public string Name
+    {
+      get => ProductName;
+      set => ProductName = value;
+    }
+
     public string ProductImage { get; set; } = string.Empty; 
     //will use Cloudflare CDN for storing and reading images
     public string ProductDescription { get; set;} = string.Empty;    

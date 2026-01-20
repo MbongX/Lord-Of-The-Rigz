@@ -18,5 +18,8 @@
     [Required]
     [StringLength(255, MinimumLength = 3)]
     public string Description { get; set; } = string.Empty;
+
+    [StringLength(50)]
+    public string? Status { get; set; }
   }
 }

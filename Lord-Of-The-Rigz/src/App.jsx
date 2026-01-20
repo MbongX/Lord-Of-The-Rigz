@@ -13,7 +13,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import TopUpModal from "./components/Common/TopUpModal.jsx";
 import OrderConfirmationPage from "./components/Common/OrderConfirmationPage.jsx";
 import './App.css'
-import WalletManagement from "./pages/Admin/WalletManagement/WalletManagement.jsx";
+import WalletManagement from "./pages/Admin/WalletManagement/AdminWalletManagement.jsx";
 import AdminOrdersPage from "./pages/Admin/OrderManagement/AdminOrdersPage.jsx";
 import OrderDetailsModal from "./pages/Admin/OrderManagement/OrderDetailsModal.jsx";
 import SupplierManagement from "./pages/Admin/SupplierManagement/SupplierManagement.jsx";

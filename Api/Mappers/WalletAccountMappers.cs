@@ -8,7 +8,7 @@
   public static class WalletAccountMappers
   {
     // Get Request Mappers
-    public static WalletAccountsDto ToWalletAccountsDto(this WalletAccounts WalletsAccountsModel)
+    public static WalletAccountsDto ToWalletAccountDto(this WalletAccounts WalletsAccountsModel)
     {
       return new WalletAccountsDto
       {
@@ -24,7 +24,7 @@
     }
 
     // Post Request Mappers
-    public static WalletAccounts ToAssignWalletAccountDto(this AssignWalletAccountDto assignWalletDto)
+    public static WalletAccounts FromAssignWalletAccountDto(this AssignWalletAccountDto assignWalletDto)
     {
       return new WalletAccounts
       { 
@@ -50,5 +50,20 @@
       };
     }
     //Patch Request Mappper
+    //====
+    public static WalletTransactionDto ToWalletTransactionDto(this WalletTransaction transaction)
+    {
+      return new WalletTransactionDto
+      {
+        TransactionId = transaction.TransactionId,
+        WalletAccountId = transaction.WalletAccountId,
+        Amount = transaction.Amount,
+        TransactionType = transaction.TransactionType,
+        TransactionDate = transaction.TransactionDate,
+        Reference = transaction.Reference,
+        BalanceAfter = transaction.BalanceAfter
+      };
+    }
+
   }
 }

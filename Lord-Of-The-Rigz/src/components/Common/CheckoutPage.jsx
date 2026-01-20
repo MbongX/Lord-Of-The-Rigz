@@ -1,49 +1,137 @@
-import { useShoppingCartProvider } from "../../context/ShoppingCartContext.jsx";
-import { useAuthLegacy } from "../../context/AuthContext.jsx";
-import toast from "react-hot-toast";
-import {useNavigate} from "react-router-dom";
-import {shoppingCartServices} from "../../services/api/ShoppingCarts/shoppingCartServices.js";
+import React, { useState } from 'react';
+import { useShoppingCart } from '../context/ShoppingCartContext';
+import { useWallet } from '../context/WalletContext';
+import { useAuthLegacy } from '../context/AuthContext';
+import { Icon } from '../components/common/SiteIcons';
+import { useNavigate } from 'react-router-dom';
+import api from '../services/api/api';
+import './CheckoutPage.css';
 
-export default function CheckoutPage() {
-    const {cart,refreshCart} = useShoppingCartProvider;
-    const {wallet} = useAuthLegacy();
+const CheckoutPage = () => {
+    const { items, getTotal, clearCart } = useShoppingCart();
+    const { wallet, debit } = useWallet();
+    const { user } = useAuthLegacy();
     const navigate = useNavigate();
+    const [paymentMethod, setPaymentMethod] = useState('wallet');
+    const [loading, setLoading] = useState(false);
 
-    if (!cart || cart.items.length === 0)
-    {
-        return <p> Your cart is empty!</p>;
-    }
-
-    const total = cart.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    const total = getTotal();
+    const canPayWithWallet = wallet && wallet.balance >= total;
 
     const handleCheckout = async () => {
-        try {
-            await shoppingCartServices.checkout(wallet.walletID);
-            toast.success("Checkout successful");
-            await refreshCart();
-            navigate("/orders"); //need to create the order component
+        if (paymentMethod === 'wallet' && !canPayWithWallet) {
+            alert(`Insufficient wallet balance. You need R${(total - wallet.balance).toFixed(2)} more.`);
+            return;
         }
-        catch (error)
-        {
-            toast.error(error.response?.data || "Checkout failed");
+
+        try {
+            setLoading(true);
+
+            const orderData = {
+                userId: user.userId || user.sub,
+                orderItems: items.map(item => ({
+                    productId: item.id,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                totalAmount: total,
+                paymentMethod: paymentMethod === 'wallet' ? 'Wallet' : 'Card',
+                orderStatus: 'Pending'
+            };
+
+            const response = await api.post('/orders', orderData);
+
+            if (paymentMethod === 'wallet') {
+                await debit(total, `Order #${response.data.id} - ${items.length} items`);
+            }
+
+            clearCart();
+            alert('Order placed successfully!');
+            navigate('/orders');
+        } catch (error) {
+            console.error('Checkout error:', error);
+            alert(error.response?.data?.message || 'Checkout failed');
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div classname="checkout-page">
-            <h1>Checkout</h1>
+        <div className="checkout-page">
+            <h1>
+                <Icon name="ShoppingCart" size={32} weight="duotone" />
+                Checkout
+            </h1>
 
-            {cart.items.map(item => (
-                <div key={item.productID}>
-                    {item.productName} x {item.quantity}
+            <div className="checkout-content">
+                <div className="order-summary">
+                    <h2>Order Summary</h2>
+                    {items.map(item => (
+                        <div key={item.id} className="summary-item">
+                            <span>{item.name} x{item.quantity}</span>
+                            <span>R {(item.price * item.quantity).toFixed(2)}</span>
+                        </div>
+                    ))}
+                    <div className="summary-total">
+                        <span>Total:</span>
+                        <span>R {total.toFixed(2)}</span>
+                    </div>
                 </div>
-            ))}
 
-            <h3>Total: R{total.toFixed(2)}</h3>
+                <div className="payment-section">
+                    <h2>Payment Method</h2>
+                    
+                    <div className="payment-options">
+                        <label className={`payment-option ${paymentMethod === 'wallet' ? 'active' : ''}`}>
+                            <input
+                                type="radio"
+                                value="wallet"
+                                checked={paymentMethod === 'wallet'}
+                                onChange={() => setPaymentMethod('wallet')}
+                            />
+                            <Icon name="Wallet" size={24} />
+                            <div>
+                                <span>Wallet Balance</span>
+                                <span className="balance">R {wallet?.balance?.toFixed(2) || '0.00'}</span>
+                            </div>
+                            {!canPayWithWallet && (
+                                <span className="insufficient">Insufficient balance</span>
+                            )}
+                        </label>
 
-            <button className="btn btn-primary" onClick={handleCheckout}>
-                Confirm Checkout
-            </button>
+                        <label className={`payment-option ${paymentMethod === 'card' ? 'active' : ''}`}>
+                            <input
+                                type="radio"
+                                value="card"
+                                checked={paymentMethod === 'card'}
+                                onChange={() => setPaymentMethod('card')}
+                            />
+                            <Icon name="CreditCard" size={24} />
+                            <span>Credit/Debit Card</span>
+                        </label>
+                    </div>
+
+                    <button 
+                        onClick={handleCheckout} 
+                        disabled={loading || (paymentMethod === 'wallet' && !canPayWithWallet)}
+                        className="btn-place-order"
+                    >
+                        {loading ? (
+                            <>
+                                <div className="spinner-small" />
+                                Processing...
+                            </>
+                        ) : (
+                            <>
+                                <Icon name="CheckCircle" size={20} />
+                                Place Order - R {total.toFixed(2)}
+                            </>
+                        )}
+                    </button>
+                </div>
+            </div>
         </div>
     );
-}
+};
+
+export default CheckoutPage;

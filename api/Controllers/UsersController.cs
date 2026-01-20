@@ -412,7 +412,7 @@ namespace Api.Controllers
               Lastname = userWithRoles.Lastname,
               EmailAddress = userWithRoles.EmailAddress
             },
-            Wallet = wallet?.ToWalletAccountsDto(),
+            Wallet = wallet?.ToWalletAccountDto(),
             WalletAssigned = wallet != null
           };
 

@@ -73,7 +73,7 @@ builder.Services.AddScoped<Api.Services.Interfaces.IUserService, Api.Services.Us
 builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // BunnyCDN (Note : singleton is fine if thread-safe)
 builder.Services.AddSingleton(new BunnyCDNStorage(

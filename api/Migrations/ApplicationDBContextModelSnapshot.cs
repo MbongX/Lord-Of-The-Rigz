@@ -54,13 +54,26 @@ namespace api.Migrations
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
 
                     b.Property<int>("WalletAccountID")
                         .HasColumnType("int");
 
                     b.HasKey("OrderID");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("WalletAccountID");
 
@@ -78,14 +91,14 @@ namespace api.Migrations
                     b.Property<int>("OrderID")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderItemID");
 
@@ -331,7 +344,8 @@ namespace api.Migrations
 
                     b.HasIndex("ProductsProductID");
 
-                    b.HasIndex("WalletAccountID");
+                    b.HasIndex("WalletAccountID")
+                        .IsUnique();
 
                     b.ToTable("ShoppingCarts");
                 });
@@ -510,6 +524,10 @@ namespace api.Migrations
                     b.Property<DateTime>("LastUpdatedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("TotalDeposits")
                         .HasColumnType("decimal(20, 2)");
 
@@ -526,13 +544,56 @@ namespace api.Migrations
                     b.ToTable("WalletAccounts");
                 });
 
+            modelBuilder.Entity("Api.Models.WalletTransaction", b =>
+                {
+                    b.Property<int>("TransactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TransactionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("WalletAccountId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TransactionId");
+
+                    b.HasIndex("WalletAccountId");
+
+                    b.ToTable("WalletTransactions");
+                });
+
             modelBuilder.Entity("Api.Models.Order", b =>
                 {
+                    b.HasOne("Api.Models.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
                     b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
                         .WithMany()
                         .HasForeignKey("WalletAccountID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
 
                     b.Navigation("WalletAccount");
                 });
@@ -631,8 +692,8 @@ namespace api.Migrations
                         .HasForeignKey("ProductsProductID");
 
                     b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
-                        .WithMany()
-                        .HasForeignKey("WalletAccountID")
+                        .WithOne("ShoppingCart")
+                        .HasForeignKey("Api.Models.ShoppingCarts", "WalletAccountID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -667,6 +728,17 @@ namespace api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Api.Models.WalletTransaction", b =>
+                {
+                    b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
+                        .WithMany()
+                        .HasForeignKey("WalletAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WalletAccount");
                 });
 
             modelBuilder.Entity("Api.Models.Categories", b =>
@@ -711,6 +783,11 @@ namespace api.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("Api.Models.WalletAccounts", b =>
+                {
+                    b.Navigation("ShoppingCart");
                 });
 #pragma warning restore 612, 618
         }

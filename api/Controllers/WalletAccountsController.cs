@@ -3,144 +3,325 @@ namespace Api.Controllers
   using System;
   using System.Linq;
   using System.Threading.Tasks;
+  using System.Security.Claims;
   using Api.Data;
   using Api.Dto.WalletAccounts.Post;
   using Api.Dto.WalletAccounts.Put;
   using Api.Mappers;
   using Microsoft.AspNetCore.Mvc;
   using Microsoft.EntityFrameworkCore;
+  using Microsoft.AspNetCore.Authorization;
 
   [Route("api/wallets")]
   [ApiController]
-
+  [Authorize] // Require authentication for all wallet operations
   public class WalletAccountsController : ControllerBase
   {
     private readonly ApplicationDBContext _context;
+
     public WalletAccountsController(ApplicationDBContext context)
     {
-      _context = context;      
+      _context = context;
     }
 
-    //Gets
-    [HttpGet("all")]
+    private int GetCurrentUserId()
+    {
+      var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                     ?? User.FindFirst("userId")?.Value;
+      return int.TryParse(userIdClaim, out var userId) ? userId : 0;
+    }
+
+    private bool IsAdmin()
+    {
+      return User.IsInRole("Admin");
+    }
+
+    // GET: api/wallets
+    [HttpGet]
+    [Authorize(Roles = "Admin")] // Only admins can see all wallets
     public async Task<IActionResult> GetAllWalletAccounts()
     {
-      //Get All wallet Accounts
-      var walletAccountList = await _context.WalletAccounts.ToListAsync();
-      var walletsAccountDto = walletAccountList.Select(wa => wa.ToWalletAccountsDto());
+      try
+      {
+        var walletAccountList = await _context.WalletAccounts
+            .Include(wa => wa.User)
+            .ToListAsync();
 
-      return Ok(walletAccountList);
+        var walletsAccountDto = walletAccountList.Select(wa => wa.ToWalletAccountDto());
+        return Ok(walletsAccountDto);
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, new { message = "Error retrieving wallets", error = ex.Message });
+      }
     }
 
-    //Get by Wallet ID
-    [HttpGet("wid={walletId}")]
-    public async Task<IActionResult> GetWalletAccountsByID([FromRoute] int walletId)
+    // GET: api/wallets/{id}
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetWalletAccountsById([FromRoute] int id)
     {
-      //Get Wallets Matching the ID
-      var wallets = await _context.WalletAccounts.FindAsync(walletId);
+      try
+      {
+        var wallet = await _context.WalletAccounts
+            .Include(wa => wa.User)
+            .FirstOrDefaultAsync(wa => wa.Id == id);
 
-      //Check if any wallets are returned
-      if (wallets == null)
-      {
-        return NotFound($"No WalletAccount with the ID : {walletId} found!");
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        // Users can only access their own wallet, admins can access any
+        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+          return Forbid();
+
+        return Ok(wallet.ToWalletAccountDto());
       }
-      else 
+      catch (Exception ex)
       {
-        return Ok(wallets.ToWalletAccountsDto());
+        return StatusCode(500, new { message = "Error retrieving wallet", error = ex.Message });
       }
     }
 
-    //Get By UserID
-    [HttpGet("uid={userId}")]
-    public async Task<IActionResult> GetWalletAccountByUserID([FromRoute] int userId)
+    // GET: api/wallets/user/{userId}
+    [HttpGet("user/{userId:int}")]
+    public async Task<IActionResult> GetWalletAccountsByUserId([FromRoute] int userId)
     {
-      // Get a list or a detail of walletAccount assigned to a specific userID
-      var walletByUserId = await _context.WalletAccounts
-        .Where(uid => uid.UserID == userId)
-        .ToListAsync();
+      try
+      {
+        // Users can only access their own wallet, admins can access any
+        if (!IsAdmin() && userId != GetCurrentUserId())
+          return Forbid();
 
-      if (walletByUserId == null)
-      {
-        return NotFound($"No Wallet Account for User : {userId}");
+        var wallet = await _context.WalletAccounts
+            .Include(wa => wa.User)
+            .FirstOrDefaultAsync(wa => wa.UserId == userId);
+
+        if (wallet == null)
+        {
+          // Create wallet if doesn't exist for this user
+          var newWallet = new Api.Models.WalletAccounts
+          {
+            UserId = userId,
+            Balance = 0,
+            Status = "Active",
+            CreatedAt = DateTime.UtcNow
+          };
+
+          _context.WalletAccounts.Add(newWallet);
+          await _context.SaveChangesAsync();
+
+          return Ok(newWallet.ToWalletAccountDto());
+        }
+
+        return Ok(wallet.ToWalletAccountDto());
       }
-      else
+      catch (Exception ex)
       {
-        return Ok(walletByUserId);
+        return StatusCode(500, new { message = "Error retrieving wallet", error = ex.Message });
       }
     }
 
-    // POST ENDPOINTS
-    [HttpPost("uid={userId}")]
-    public async Task<IActionResult> AssignWalletAccountToUser([FromRoute] int userId, [FromBody] AssignWalletAccountDto assignDto)
+    // GET: api/wallets/{walletId}/transactions
+    [HttpGet("{walletId:int}/transactions")]
+    public async Task<IActionResult> GetWalletTransactions([FromRoute] int walletId)
     {
-      //first check if the param uid == body uid
-      if (userId != assignDto.UserID)
+      try
       {
-        return BadRequest("Malformed Request");
+        var wallet = await _context.WalletAccounts.FindAsync(walletId);
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        // Users can only access their own transactions
+        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+          return Forbid();
+
+        var transactions = await _context.WalletTransactions
+            .Where(wt => wt.WalletAccountId == walletId)
+            .OrderByDescending(wt => wt.TransactionDate)
+            .ToListAsync();
+
+        var transactionDtos = transactions.Select(t => t.ToWalletTransactionDto());
+        return Ok(transactionDtos);
       }
-
-        //first check if the user has a wallet assigned
-        bool userIdExists = await _context.WalletAccounts
-          .AnyAsync(u => u.UserID == assignDto.UserID); //need to test
-
-      if (userIdExists)
+      catch (Exception ex)
       {
-        return Conflict(new { message = "User Already has a wallet assigned" });
+        return StatusCode(500, new { message = "Error retrieving transactions", error = ex.Message });
       }
-      //else
-
-      //What if there is no such user ??
-
-      var assignWalletAccountModel = assignDto.ToAssignWalletAccountDto();
-      await _context.WalletAccounts.AddAsync(assignWalletAccountModel);
-      await _context.SaveChangesAsync();
-
-      return CreatedAtAction(nameof(GetWalletAccountByUserID),
-        new { userId = assignWalletAccountModel.UserID }, 
-        assignWalletAccountModel.ToWalletAccountsDto());
     }
-    // PUT ENDPOINTS
-    [HttpPut("uid={userId}")]
-    public async Task<IActionResult> UpdateWallectAccountByUserID([FromRoute] int userId, [FromBody] UpdateWalletAccountDto updateDto)
+
+    // POST: api/wallets
+    [HttpPost]
+    [Authorize(Roles = "Admin")] // Only admins can create wallets manually
+    public async Task<IActionResult> CreateWalletAccount([FromBody] AssignWalletAccountDto walletAccountDto)
     {
-      //Validate url and body input
-      if (userId != updateDto.UserID)
+      try
       {
-        return BadRequest();
+        if (!ModelState.IsValid)
+          return BadRequest(ModelState);
+
+        // Check if wallet already exists for user
+        var existingWallet = await _context.WalletAccounts
+            .FirstOrDefaultAsync(wa => wa.UserId == walletAccountDto.UserId);
+
+        if (existingWallet != null)
+          return BadRequest(new { message = "Wallet already exists for this user" });
+
+        var walletAccountModel = walletAccountDto.FromAssignWalletAccountDto();
+        walletAccountModel.CreatedAt = DateTime.UtcNow;
+        walletAccountModel.Status = "Active";
+
+        await _context.WalletAccounts.AddAsync(walletAccountModel);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(
+            nameof(GetWalletAccountsById),
+            new { id = walletAccountModel.Id },
+            walletAccountModel.ToWalletAccountDto()
+        );
       }
-      //else continue
-      //query db for such userId with a wallet before making and updates onto their wallets
-      var userWalletAccount = await _context.WalletAccounts.FirstOrDefaultAsync(wid => wid.UserID == userId);
-
-      var noConflictsInBody = await _context.WalletAccounts
-        .Where(a => a.WalletAccountID == updateDto.WalletAccountID)
-        .ToListAsync();
-
-      if (userWalletAccount == null)
+      catch (Exception ex)
       {
-        return NotFound($"Wallet update failed. User : {userId}, has no wallet account assigned!");
+        return StatusCode(500, new { message = "Error creating wallet", error = ex.Message });
       }
-      //else if found we can continue with updating the user's wallet account
-      if (noConflictsInBody == null || noConflictsInBody.ToList().Count == 0)
-      { 
-      }
-      //userWalletAccount.WalletAccountID = updateDto.WalletAccountID;
-      userWalletAccount.UserID = updateDto.UserID;
-      userWalletAccount.Balance = updateDto.Balance;
-      userWalletAccount.TotalDeposits = updateDto.TotalDeposits;
-      userWalletAccount.TotalSpent = updateDto.TotalSpent;
-      userWalletAccount.LastUpdatedDateTime = DateTime.Now;
-      userWalletAccount.Description = updateDto.Description;
-
-      await _context.SaveChangesAsync();
-
-      return Ok(userWalletAccount.ToWalletAccountsDto());
     }
-    // DELETE ENDPOINTS -- for testing
-   // [HttpDelete("removeById={id}")]
-   // public async Task<IActionResult> RemoveCartByUserID([FromRoute] int id)
-   // { 
-      // This is the endpoint for ewmoving a 
-   // }
+
+    // POST: api/wallets/{walletId}/credit
+    [HttpPost("{walletId:int}/credit")]
+    public async Task<IActionResult> CreditWallet([FromRoute] int walletId, [FromBody] TransactionRequest request)
+    {
+      try
+      {
+        if (request.Amount <= 0)
+          return BadRequest(new { message = "Amount must be greater than zero" });
+
+        var wallet = await _context.WalletAccounts.FindAsync(walletId);
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        // Users can credit their own wallet, admins can credit any
+        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+          return Forbid();
+
+        wallet.Balance += request.Amount;
+        wallet.UpdatedAt = DateTime.UtcNow;
+
+        var transaction = new Api.Models.WalletTransaction
+        {
+          WalletAccountId = walletId,
+          Amount = request.Amount,
+          TransactionType = "Credit",
+          TransactionDate = DateTime.UtcNow,
+          Reference = request.Reference ?? $"Credit: R{request.Amount:F2}",
+          BalanceAfter = wallet.Balance
+        };
+
+        _context.WalletTransactions.Add(transaction);
+        await _context.SaveChangesAsync();
+
+        return Ok(wallet.ToWalletAccountDto());
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, new { message = "Credit operation failed", error = ex.Message });
+      }
+    }
+
+    // POST: api/wallets/{walletId}/debit
+    [HttpPost("{walletId:int}/debit")]
+    public async Task<IActionResult> DebitWallet([FromRoute] int walletId, [FromBody] TransactionRequest request)
+    {
+      try
+      {
+        if (request.Amount <= 0)
+          return BadRequest(new { message = "Amount must be greater than zero" });
+
+        var wallet = await _context.WalletAccounts.FindAsync(walletId);
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        // Users can debit their own wallet, admins can debit any
+        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+          return Forbid();
+
+        if (wallet.Balance < request.Amount)
+          return BadRequest(new { message = "Insufficient wallet balance" });
+
+        wallet.Balance -= request.Amount;
+        wallet.UpdatedAt = DateTime.UtcNow;
+
+        var transaction = new Api.Models.WalletTransaction
+        {
+          WalletAccountId = walletId,
+          Amount = request.Amount,
+          TransactionType = "Debit",
+          TransactionDate = DateTime.UtcNow,
+          Reference = request.Reference ?? $"Debit: R{request.Amount:F2}",
+          BalanceAfter = wallet.Balance
+        };
+
+        _context.WalletTransactions.Add(transaction);
+        await _context.SaveChangesAsync();
+
+        return Ok(wallet.ToWalletAccountDto());
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, new { message = "Debit operation failed", error = ex.Message });
+      }
+    }
+
+    // PUT: api/wallets/{id}
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")] // Only admins can update wallet status
+    public async Task<IActionResult> UpdateWalletAccount([FromRoute] int id, [FromBody] UpdateWalletAccountDto updateDto)
+    {
+      try
+      {
+        if (!ModelState.IsValid)
+          return BadRequest(ModelState);
+
+        var wallet = await _context.WalletAccounts.FirstOrDefaultAsync(wa => wa.Id == id);
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        wallet.Status = updateDto.Status ?? wallet.Status;
+        wallet.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return Ok(wallet.ToWalletAccountDto());
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, new { message = "Update failed", error = ex.Message });
+      }
+    }
+
+    // DELETE: api/wallets/{id}
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")] // Only admins can delete wallets
+    public async Task<IActionResult> DeleteWalletAccount([FromRoute] int id)
+    {
+      try
+      {
+        var wallet = await _context.WalletAccounts.FindAsync(id);
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        _context.WalletAccounts.Remove(wallet);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+      }
+      catch (Exception ex)
+      {
+        return StatusCode(500, new { message = "Delete failed", error = ex.Message });
+      }
+    }
+  }
+
+  // Transaction Request DTO
+  public class TransactionRequest
+  {
+    public decimal Amount { get; set; }
+    public string Reference { get; set; }
   }
 }
