@@ -12,7 +12,7 @@ namespace Api.Mappers
         OrderItemID = item.OrderItemID,
         ProductID = item.ProductID,
         ProductName = item.Product?.ProductName ?? "Unknown Product",
-        UnitPrice = item.UnitPrice,
+        UnitPrice = item.Price,
         Quantity = item.Quantity
       };
     }

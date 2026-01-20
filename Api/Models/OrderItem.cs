@@ -9,7 +9,6 @@ namespace Api.Models
     public int OrderID { get; set; }
     public Order Order { get; set; }
 
-    // ADD THIS if missing:
     public int ProductID { get; set; }
 
     // Alias for compatibility
@@ -23,7 +22,9 @@ namespace Api.Models
     public Products Product { get; set; }
 
     public int Quantity { get; set; }
+    [Column(TypeName = "decimal(20, 2)")]
     public decimal Price { get; set; }
+
     // ADD ALIAS - UnitPrice maps to Price
     [NotMapped]
     public decimal UnitPrice

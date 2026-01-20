@@ -63,7 +63,7 @@ namespace api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("TotalAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(20, 2)");
 
                     b.Property<int?>("UserId")
                         .HasColumnType("int");
@@ -92,7 +92,7 @@ namespace api.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(20, 2)");
 
                     b.Property<int>("ProductID")
                         .HasColumnType("int");

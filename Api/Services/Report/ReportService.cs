@@ -79,10 +79,10 @@ namespace Api.Services
     {
       var topProducts = await _context.OrderItems
           .Include(oi => oi.Product)
-          .GroupBy(oi => new { oi.ProductId, oi.Product.Name })
+          .GroupBy(oi => new { oi.ProductID, oi.Product.Name })
           .Select(g => new TopProductDto
           {
-            ProductId = g.Key.ProductId,
+            ProductId = g.Key.ProductID,
             ProductName = g.Key.Name,
             QuantitySold = g.Sum(oi => oi.Quantity),
             TotalRevenue = g.Sum(oi => oi.Price * oi.Quantity)
@@ -99,12 +99,12 @@ namespace Api.Services
       var topCustomers = await _context.Orders
           .Include(o => o.User)
           .Where(o => o.OrderStatus == "Completed" && o.UserId != null)  // Filter out nulls
-          .GroupBy(o => new { o.UserId, o.User!.FirstName, o.User.LastName, o.User.Email })
+          .GroupBy(o => new { o.UserId, o.User!.Firstname, o.User.Lastname, o.User.EmailAddress })
           .Select(g => new TopCustomerDto
           {
             UserId = g.Key.UserId ?? 0,  
-            CustomerName = $"{g.Key.FirstName} {g.Key.LastName}",
-            Email = g.Key.Email,
+            CustomerName = $"{g.Key.Firstname} {g.Key.Lastname}",
+            Email = g.Key.EmailAddress,
             TotalOrders = g.Count(),
             TotalSpent = g.Sum(o => o.TotalAmount)
           })

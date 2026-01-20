@@ -16,24 +16,15 @@ namespace Api.Models
     [StringLength(60, MinimumLength = 3)]
     public string Firstname { get; set; } = string.Empty;
     // ADD Alias
-    [NotMapped]
-    public string FirstName
-    {
-      get => Firstname;
-      set => Firstname = value;
-    }
+
     [StringLength(60, MinimumLength = 0)]
     public string? Middlename { get; set; } = string.Empty;
 
     [StringLength(60, MinimumLength = 3)]
     public string Lastname { get; set; } = string.Empty;
     // ADD Alias
-    [NotMapped]
-    public string LastName
-    {
-      get => Lastname;
-      set => Lastname = value;
-    }
+
+
     [StringLength(13)]
     public string IDNumber { get; set; } = string.Empty;
 

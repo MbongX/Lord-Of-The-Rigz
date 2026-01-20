@@ -63,7 +63,7 @@ public class CheckoutService : ICheckoutService
         order.Items.Add(new OrderItem
         {
           ProductID = item.ProductID,
-          UnitPrice = item.Product.Price,
+          Price = item.Product.Price,
           Quantity = item.Quantity
         });
       }

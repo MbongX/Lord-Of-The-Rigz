@@ -12,7 +12,7 @@
 
     [ForeignKey("WalletAccountID")]
     public WalletAccounts WalletAccount { get; set; }
-
+    [Column(TypeName = "decimal(20, 2)")]
     public decimal TotalAmount { get; set; }
 
     public string Status { get; set; } = "Pending";

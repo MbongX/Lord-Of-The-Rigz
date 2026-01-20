@@ -18,12 +18,7 @@ namespace Api.Models
 
 
     public int UserID { get; set; } // FK -> Users table
-    [NotMapped]
-    public int UserId
-    {
-      get => UserID;
-      set => UserID = value;
-    }
+
 
     [Column(TypeName = "decimal(20, 2)")]
     public decimal Balance { get; set; }
@@ -35,19 +30,9 @@ namespace Api.Models
     public decimal TotalSpent { get; set; }
 
     public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-    [NotMapped]
-    public DateTime CreatedAt
-    {
-      get => CreatedDateTime;
-      set => CreatedDateTime = value;
-    }
+    
     public DateTime LastUpdatedDateTime { get; set; }
-    [NotMapped]
-    public DateTime UpdatedAt
-    {
-      get => LastUpdatedDateTime;
-      set => LastUpdatedDateTime = value;
-    }
+
 
     public string Description { get; set; } = string.Empty;
     public string Status { get; set; } = "Active";

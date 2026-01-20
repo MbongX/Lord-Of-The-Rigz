@@ -53,6 +53,7 @@ import {
     ChatCircleIcon, ChatCircleTextIcon, ChatsCircleIcon, ChatIcon,
     BellZIcon, BellSimpleRingingIcon,
 } from '@phosphor-icons/react';
+import {ZapIcon} from "lucide-react";
 
 export const Icons = {
     // User & Profile
@@ -97,7 +98,6 @@ export const Icons = {
 
     // Notifications
     BellIcon, BellRingingIcon, BellSimpleIcon, BellSlashIcon,
-    NotificationIcon,
 
     // Settings
     GearIcon, GearSixIcon, WrenchIcon, NutIcon,

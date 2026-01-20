@@ -56,7 +56,7 @@ namespace Api.Services.Order
                     {
                         ProductID = ci.ProductID,
                         Quantity = ci.Quantity,
-                        UnitPrice = ci.UnitPrice
+                      Price = ci.UnitPrice
                     }).ToList()
                 };
 

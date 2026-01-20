@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 export default function LoginModal({ onClose }) {
     const { loginWithPopup, isAuthenticated:Auth0IsAuthenticated } = useAuth0()
     const apiClient = api()
-    const { login,toiken,user,wallet,isAuthenticated,logout,refresh,topup } = useAuthLegacy();
+    const { login,token,user,wallet,isAuthenticated,logout,refresh,topup } = useAuthLegacy();
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)

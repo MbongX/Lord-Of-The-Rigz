@@ -64,13 +64,13 @@ namespace Api.Controllers
       {
         var wallet = await _context.WalletAccounts
             .Include(wa => wa.User)
-            .FirstOrDefaultAsync(wa => wa.Id == id);
+            .FirstOrDefaultAsync(wa => wa.WalletAccountID == id);
 
         if (wallet == null)
           return NotFound(new { message = "Wallet not found" });
 
         // Users can only access their own wallet, admins can access any
-        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+        if (!IsAdmin() && wallet.UserID != GetCurrentUserId())
           return Forbid();
 
         return Ok(wallet.ToWalletAccountDto());
@@ -93,17 +93,17 @@ namespace Api.Controllers
 
         var wallet = await _context.WalletAccounts
             .Include(wa => wa.User)
-            .FirstOrDefaultAsync(wa => wa.UserId == userId);
+            .FirstOrDefaultAsync(wa => wa.UserID == userId);
 
         if (wallet == null)
         {
           // Create wallet if doesn't exist for this user
           var newWallet = new Api.Models.WalletAccounts
           {
-            UserId = userId,
+            UserID = userId,
             Balance = 0,
             Status = "Active",
-            CreatedAt = DateTime.UtcNow
+            CreatedDateTime = DateTime.UtcNow
           };
 
           _context.WalletAccounts.Add(newWallet);
@@ -131,7 +131,7 @@ namespace Api.Controllers
           return NotFound(new { message = "Wallet not found" });
 
         // Users can only access their own transactions
-        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+        if (!IsAdmin() && wallet.UserID != GetCurrentUserId())
           return Forbid();
 
         var transactions = await _context.WalletTransactions
@@ -160,13 +160,13 @@ namespace Api.Controllers
 
         // Check if wallet already exists for user
         var existingWallet = await _context.WalletAccounts
-            .FirstOrDefaultAsync(wa => wa.UserId == walletAccountDto.UserId);
+            .FirstOrDefaultAsync(wa => wa.UserID == walletAccountDto.UserId);
 
         if (existingWallet != null)
           return BadRequest(new { message = "Wallet already exists for this user" });
 
         var walletAccountModel = walletAccountDto.FromAssignWalletAccountDto();
-        walletAccountModel.CreatedAt = DateTime.UtcNow;
+        walletAccountModel.CreatedDateTime = DateTime.UtcNow;
         walletAccountModel.Status = "Active";
 
         await _context.WalletAccounts.AddAsync(walletAccountModel);
@@ -174,7 +174,7 @@ namespace Api.Controllers
 
         return CreatedAtAction(
             nameof(GetWalletAccountsById),
-            new { id = walletAccountModel.Id },
+            new { id = walletAccountModel.WalletAccountID },
             walletAccountModel.ToWalletAccountDto()
         );
       }
@@ -198,11 +198,11 @@ namespace Api.Controllers
           return NotFound(new { message = "Wallet not found" });
 
         // Users can credit their own wallet, admins can credit any
-        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+        if (!IsAdmin() && wallet.UserID != GetCurrentUserId())
           return Forbid();
 
         wallet.Balance += request.Amount;
-        wallet.UpdatedAt = DateTime.UtcNow;
+        wallet.LastUpdatedDateTime = DateTime.UtcNow;
 
         var transaction = new Api.Models.WalletTransaction
         {
@@ -239,14 +239,14 @@ namespace Api.Controllers
           return NotFound(new { message = "Wallet not found" });
 
         // Users can debit their own wallet, admins can debit any
-        if (!IsAdmin() && wallet.UserId != GetCurrentUserId())
+        if (!IsAdmin() && wallet.UserID != GetCurrentUserId())
           return Forbid();
 
         if (wallet.Balance < request.Amount)
           return BadRequest(new { message = "Insufficient wallet balance" });
 
         wallet.Balance -= request.Amount;
-        wallet.UpdatedAt = DateTime.UtcNow;
+        wallet.LastUpdatedDateTime = DateTime.UtcNow;
 
         var transaction = new Api.Models.WalletTransaction
         {
@@ -279,12 +279,12 @@ namespace Api.Controllers
         if (!ModelState.IsValid)
           return BadRequest(ModelState);
 
-        var wallet = await _context.WalletAccounts.FirstOrDefaultAsync(wa => wa.Id == id);
+        var wallet = await _context.WalletAccounts.FirstOrDefaultAsync(wa => wa.WalletAccountID == id);
         if (wallet == null)
           return NotFound(new { message = "Wallet not found" });
 
         wallet.Status = updateDto.Status ?? wallet.Status;
-        wallet.UpdatedAt = DateTime.UtcNow;
+        wallet.LastUpdatedDateTime = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
         return Ok(wallet.ToWalletAccountDto());
