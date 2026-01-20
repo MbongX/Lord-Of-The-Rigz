@@ -177,7 +177,7 @@ function ProductManagement() {
                                 </td>
 
                                 <td className="table-cell quantity-cell">
-                                        <span className={product.stockQuantity > 0 ? 'in-stock' : 'out-of-stock'}>
+                                        <span className={product.stockQuantity === 0 ? 'in-stock' : product.stockQuantity < 15 ? 'low-stock' : 'out-of-stock'}>
                                             {product.stockQuantity}
                                         </span>
                                 </td>
