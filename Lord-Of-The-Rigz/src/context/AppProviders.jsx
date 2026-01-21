@@ -13,7 +13,7 @@ import {PrimeReactProvider} from 'primereact/api'; // used to wrap the entire ap
 //wrapping all providers
 export const AppProviders = ({children}) => {
     return (
-        <PrimeReactProviders value={{ unstyled: true }}>
+
             <AuthProvider>
                 <UsersProvider>
                     <WalletProvider>
@@ -33,7 +33,7 @@ export const AppProviders = ({children}) => {
                     </WalletProvider>
                 </UsersProvider>
             </AuthProvider>
-        </PrimeReactProviders>
+
     );
 };
 

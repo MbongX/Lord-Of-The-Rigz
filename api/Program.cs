@@ -121,7 +121,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 
-// --- DbContext (clear error if missing) ---
+// --- DbContext ---
+
 var conn = builder.Configuration.GetConnectionString("SecondaryConnection");
 if (string.IsNullOrWhiteSpace(conn))
   throw new InvalidOperationException("Connection string 'SecondaryConnection' not found.");

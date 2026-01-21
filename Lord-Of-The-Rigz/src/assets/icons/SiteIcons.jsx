@@ -184,8 +184,8 @@ export const Icons = {
 // Helper component for easy icon usage
 export const Icon = ({
                          name,
-                         size = 20,
-                         weight = "regular",
+                         size = 34,
+                         weight = "bold",
                          color,
                          className = "",
                          ...props

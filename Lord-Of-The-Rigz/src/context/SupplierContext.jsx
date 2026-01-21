@@ -26,9 +26,11 @@ export const SupplierProvider = ({children}) => {
     {
       setLoading(true);
       setErr(null);
-
+      console.log("📞 getAllSuppliers() called from Supplier Context");
       const data = await suppliersServices.getAllSuppliers();
       setSuppliers(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
+      console.log("📤 Get All Suppliers Data Dump From Context: ",data);
+      return data;
     }
     catch (error)
     {
@@ -131,7 +133,7 @@ export const SupplierProvider = ({children}) => {
   },[suppliers]);
 
   const value = {
-    supplier: suppliers,
+    suppliers,
     loading,
     err,
     getAllSuppliers,

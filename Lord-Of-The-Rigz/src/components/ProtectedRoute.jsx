@@ -23,7 +23,7 @@ const ProtectedRoute = ({ children, requireAuth = true, requireAdmin = false, gu
 
     // Protected routes - require authentication
     if (requireAuth && !isAuthenticated) {
-        return <Navigate to="/login" state={{ from: location }} replace />;
+        return <Navigate to="/" state={{ from: location }} replace />;
     }
 
     // Admin-only routes

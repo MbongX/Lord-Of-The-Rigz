@@ -4,15 +4,17 @@ import Modal from "../../../components/Common/Modal.jsx"
 //import EditSupplierModal from "./EditSupplierModal.jsx";
 import RegisterSupplier from "./RegisterSupplier.jsx";
 import { useSupplierContext } from "../../../context/SupplierContext.jsx";
+import Pagination from "../../../components/Common/Pagination.jsx";
 import {getCategoryName,getSupplierName} from "../../../services/Utils/mappers.js"
 import { PenNibIcon,BinocularsIcon, TrashIcon } from "@phosphor-icons/react";
+import { Icons } from "../../../assets/icons/SiteIcons.jsx";
 import toast from "react-hot-toast";
+
 
 function SupplierManagement() {
     const {
-        suppliers = [],
+        suppliers ,
         getAllSuppliers,
-        loading,
         getSupplierById,
         registerNewSupplier,
         updateSupplierById,
@@ -23,20 +25,53 @@ function SupplierManagement() {
     const [showAddModal, setShowAddModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [selectedSupplier, setSelectedSupplier] = useState(null);
-    const [searchTerm, setSearchTerm] = useState();
+    const [filteredSuppliers, setFilteredSuppliers] = useState([]);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [loading, setLoading] = useState(true);
 
+    //pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const PAGE_SIZE = 5;
 
-    useEffect(() => {
-        getAllSuppliers();
+    useEffect(() =>{
+        console.log("-=:Supplier Management Componented Mounted:=-");
+        const initData = async() => {
+            try {
+                setLoading(true);
+                const data = await getAllSuppliers();
+                console.log("📞 getAllSuppliers() called");
+                console.log("📤 Get All Suppliers Data Dump From Supplier Component: ",data);
+                //data
+            }
+            catch (error)
+            {
+                console.error(error);
+                toast.error("Failed to load suppliers:", error)
+            }
+            finally
+            {
+                setLoading(false);
+            }
+        };
+
+        initData();
     }, [getAllSuppliers]);
 
-    const filteredSuppliers = /*searchTerm.trim() === "" || */ searchTerm === null
-        ? suppliers
-        : suppliers.filter(
-            (supplier) =>
-                supplier.supplierName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                supplier.products?.productName?.toLowerCase().incliudes(searchTerm.toLowerCase())
+    useEffect(() => {
+        const list = Array.isArray(suppliers) ? suppliers : []
+
+        if (!searchTerm.trim())
+        {
+            setFilteredSuppliers(list);
+            return;
+        }
+
+        const filtered = list.filter(s =>
+        s.supplierName?.toLowerCase().includes(searchTerm.toLowerCase())
         );
+
+        setFilteredSuppliers(filtered);
+    }, [suppliers, searchTerm])
 
     const handleAddSupplier = () => {
       setShowAddModal(true);
@@ -65,6 +100,17 @@ function SupplierManagement() {
         getAllSuppliers();
         handleCloseEditModal();
     };
+
+    useEffect(() => {
+        setCurrentPage(1);
+    },[searchTerm]);
+
+    // Pagination Data Slice
+    const startIndex = (currentPage -1) * PAGE_SIZE;
+    const paginatedSuppliers = filteredSuppliers.slice(
+        startIndex,
+        startIndex + PAGE_SIZE
+    );
 
     const handleDeleteSupplier = async (supplierId) => {
         const supplierName = getSupplierName(supplierId, suppliers);
@@ -95,7 +141,7 @@ function SupplierManagement() {
         <div className="supplierManagement-container">
             <p className="productmanagement-header">Supplier Management</p>
             <br/>
-
+            {/* SEARCH */}
             <span className="input-search">
                 <input
                     type="text"
@@ -110,7 +156,8 @@ function SupplierManagement() {
 
             <span className="btn-group">
                 <button className="btn-addSup" onClick={handleAddSupplier}>
-                    + Add Supplier
+                    <Icons.PlusCircleIcon size={32} weight="bold"/>
+                    Add Supplier
                 </button>
             </span>
 
@@ -135,7 +182,8 @@ function SupplierManagement() {
                         </tr>
                         </thead>
                         <tbody>
-                        {filteredSuppliers.map((supplier) => (
+                        {/* Use Pagination data instead */}
+                        {paginatedSuppliers.map((supplier) => (
                             <tr key={supplier.supplierID} className="table-row">
                                 <td className="table-cell id-cell">
                                     {supplier.supplierID.toString()}
@@ -146,10 +194,19 @@ function SupplierManagement() {
                                         {supplier.supplierName}
                                     </span>
                                 </td>
-
+                                <td className="table-cell">
+                                    <span className="supplier-contact-person">
+                                        {supplier.contactPerson}
+                                    </span>
+                                </td>
+                                <td className="table-cell">
+                                    <span className="supplier-contact-number">
+                                        {supplier.phone}
+                                    </span>
+                                </td>
                                 <td className="table-cell">
                                     <span className="supplier-mail">
-                                        {supplier.emailAddress.toString()}
+                                        {supplier.email}
                                     </span>
                                 </td>
 
@@ -167,7 +224,9 @@ function SupplierManagement() {
 
                                 <td className="table-cell">
                                     <span className="last-edited-date">
-                                        {supplier.lastUpdatedDateTime.toLocaleDateString()}
+                                        {supplier.lastUpdatedDateTime
+                                        ? new Date(supplier.lastUpdatedDateTime).toLocaleDateString()
+                                        : "-"}
                                     </span>
                                 </td>
 
@@ -182,7 +241,7 @@ function SupplierManagement() {
                                             onClick={() => handleDeleteSupplier(supplier.supplierID)}
                                             title="Delete supplier"
                                         >
-                                            🗑️
+                                            <Icons.TrashIcon size={32} weight="bold" />
                                         </button>
                                     </div>
                                 </td>
@@ -190,8 +249,11 @@ function SupplierManagement() {
                         ))}
                         </tbody>
                     </table>
+
                 </div>
+
             )}
+
 
             <Modal
                 isOpen={showAddModal}
@@ -214,6 +276,15 @@ function SupplierManagement() {
                         />
                 </Modal>
             )}
+
+            {/* pagination component */}
+            <Pagination
+                align="start"
+                currentPage={currentPage}
+                totalItems={filteredSuppliers.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setCurrentPage}
+            />
 
         </div>
     )

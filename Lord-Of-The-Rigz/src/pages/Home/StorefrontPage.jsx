@@ -13,7 +13,7 @@ import ProductQuickView from './ProductQuickView.jsx';
 const Storefront = () => {
     const navigate = useNavigate();
 
-    /* ✅ FIXED: Correct Auth0 hook invocation */
+    /*  FIXED: Correct Auth0 hook invocation */
     const { user: auth0User } = useAuth0();
 
     const {
@@ -99,7 +99,7 @@ const Storefront = () => {
         setFilteredProducts(filtered);
     }, [products, searchTerm, selectedCategory, priceRange, sortBy]);
 
-    /* ✅ Correct cart interaction */
+    /*  Correct cart interaction */
     const handleAddToCart = async (product) => {
         try {
             await addToCart(product.productID, 1);
