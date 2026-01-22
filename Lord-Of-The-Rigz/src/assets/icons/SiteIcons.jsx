@@ -53,7 +53,7 @@ import {
     ChatCircleIcon, ChatCircleTextIcon, ChatsCircleIcon, ChatIcon,
     BellZIcon, BellSimpleRingingIcon,
 } from '@phosphor-icons/react';
-import {ZapIcon} from "lucide-react";
+
 
 export const Icons = {
     // User & Profile
@@ -171,7 +171,7 @@ export const Icons = {
     CpuIcon, HardDriveIcon, HardDrivesIcon,
 
     // Special Effects
-    LightningIcon, LightningSlashIcon, ZapIcon,
+    LightningIcon, LightningSlashIcon,
     FireIcon, FlameIcon, SparkleIcon, ConfettiIcon,
     SunIcon, MoonIcon, CloudSunIcon, CloudMoonIcon,
 

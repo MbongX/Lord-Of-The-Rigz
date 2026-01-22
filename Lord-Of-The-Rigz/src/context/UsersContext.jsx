@@ -25,7 +25,9 @@ export const UsersProvider = ({children}) => {
         setError(null);
 
         const data = await usersServices.getAllUsers();
-        setUsers(data);
+          setUsers(data);
+        return data;
+
       }
         catch (error)
       {
@@ -98,7 +100,7 @@ export const UsersProvider = ({children}) => {
         catch (error)
         {
             setError(error.message || "Failed to login user");
-            console.error("Error occured when loggin in user ", error);
+            console.error("Error occurred when logging in user ", error);
             return null;
         }
         finally

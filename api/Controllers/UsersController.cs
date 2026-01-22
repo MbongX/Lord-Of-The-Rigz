@@ -84,8 +84,15 @@ namespace Api.Controllers
       {
         _logger.LogInformation("Fetching all users");
 
-        var userList = await _context.Users.ToListAsync();
-        var userDtos = userList.Select(s => s.ToUserDto());
+        var userList = await _context.Users
+          .Include(u => u.UserRoles)
+          .ThenInclude(ur => ur.Role)
+          .ToListAsync();
+        
+        
+        
+        
+        var userDtos = userList.Select(s => s.ToUserDto()).ToList();
 
         _logger.LogInformation($"Retrieved {userList.Count} users");
         return Ok(userDtos);

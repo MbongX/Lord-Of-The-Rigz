@@ -1,3 +1,5 @@
+using Api.Dto.UserRoles;
+
 namespace Api.Mappers
 {
   using Api.Dto.Users;
@@ -29,9 +31,20 @@ namespace Api.Mappers
         Gender = usersModel.Gender,
         ContactNumber = usersModel.ContactNumber,
         Username = usersModel.Username,
-        Password = usersModel.Password,
+        //Password = usersModel.Password,
         AccountStatus = usersModel.AccountStatus,
         CreatedDateTime = usersModel.CreatedDateTime,
+        Roles = usersModel.UserRoles
+          .Select(ur => new UserRolesDto
+          {
+            UserRoleID = ur.UserRoleID,
+            UserID = ur.UserID,
+            RoleID = ur.RoleID,
+            CreatedDateTime = ur.CreatedDateTime,
+            UpdatedDateTime = ur.UpdatedDateTime,
+            Role = ur.Role?.RoleName,
+          })
+          .ToList()
       };
     }
 

@@ -17,7 +17,7 @@ import WalletManagement from "./pages/Admin/WalletManagement/AdminWalletManageme
 import AdminOrdersPage from "./pages/Admin/OrderManagement/AdminOrdersPage.jsx";
 import OrderDetailsModal from "./pages/Admin/OrderManagement/OrderDetailsModal.jsx";
 import SupplierManagement from "./pages/Admin/SupplierManagement/SupplierManagement.jsx";
-
+import AdminUserManagement from "./pages/Admin/UserManagement/AdminUserManagement.jsx";
 
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
 // import OrderHistory from "./pages/Admin/OrderHistory"
@@ -102,6 +102,11 @@ function AppLayout() {
                         />
 
                         {/*User Management*/}
+                        <Route path="/admin/user-management"
+                               element={
+                                  <AdminUserManagement />
+                               }
+                        />
                     </Route>
                 </Routes>
             </main>

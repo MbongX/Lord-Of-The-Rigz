@@ -1,28 +1,53 @@
 import React, { useState, useEffect } from 'react';
-import { Icon } from '../../components/common/SiteIcons';
-import api from '../../services/api/api';
+import {Icon, Icons} from "../../../assets/icons/SiteIcons.jsx"
+//import api from '../../services/api/api';
+import { useUsersContext } from "../../../context/UsersContext.jsx";
 import './AdminUserManagement.css';
+import RoleBadges from './RoleBadges.jsx'
+
 
 const AdminUserManagement = () => {
-    const [users, setUsers] = useState([]);
+    const [user, setUser] = useState([]);
+    //const
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [roleFilter, setRoleFilter] = useState('all');
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
+    // State Deps
+    const {
+        users,
+        getAllUsers,
+        getUserByID,
+        getUserByEmail,
+        updateUserById
+    } = useUsersContext();
 
-    const fetchUsers = async () => {
-        try {
-            const response = await api.get('/users');
-            setUsers(response.data);
-        } catch (error) {
-            console.error('Error fetching users:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    useEffect(() => {
+        console.log("-=: Admin User Management Mounted :=-");
+
+        const fetchUsers = async () => {
+            try {
+                setLoading(true);
+                const user = await getAllUsers();
+
+                console.log("📞 getAllUsers() called from AdminUserManagement");
+                console.log("📤 Get All Users Data Dump From Admin User Management Component: ", user);
+
+                if (!user) return;
+
+                setUser(user);
+
+                //setUsers(response.data);
+            } catch (error) {
+                console.error(error);
+                console.error('Error fetching users:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, [getAllUsers]);
 
     const toggleUserStatus = async (userId, currentStatus) => {
         try {
@@ -35,13 +60,18 @@ const AdminUserManagement = () => {
         }
     };
 
-// Continuing from filteredUsers...
-    const filteredUsers = users.filter(u => {
+
+    const filteredUsers = user.filter(u => {
+        const term = searchTerm.toLowerCase();
         const matchesSearch = u.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                             u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                             u.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                             u.lastName?.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesRole = roleFilter === 'all' || u.role === roleFilter;
+                             u.emailAddress?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             u.firstname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             u.lastname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             u.idNumber?.toString().toLowerCase().includes(searchTerm.toString().toLowerCase()) ||
+                             u.passportNumber?.toLowerCase().includes(searchTerm.toLowerCase());
+
+        const matchesRole = roleFilter === 'all' || (Array.isArray(u.roles) && u.roles.some(r => r.role.toLowerCase() === roleFilter.toLowerCase()));
+
         return matchesSearch && matchesRole;
     });
 
@@ -58,12 +88,12 @@ const AdminUserManagement = () => {
         <div className="admin-user-management">
             <div className="page-header">
                 <h1>
-                    <Icon name="Users" size={36} />
+                    <Icon name="UsersIcon" size={36} />
                     User Management
                 </h1>
                 <div className="header-controls">
                     <div className="search-box">
-                        <Icon name="MagnifyingGlass" size={18} />
+                        {/* <Icons name="MagnifyingGlassIcon" size={18} /> */}
                         <input
                             type="text"
                             placeholder="Search users..."
@@ -73,7 +103,7 @@ const AdminUserManagement = () => {
                     </div>
                     <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="role-filter">
                         <option value="all">All Roles</option>
-                        <option value="Admin">Admin</option>
+                        <option value="SuperUser">SuperUser</option>
                         <option value="User">User</option>
                     </select>
                 </div>
@@ -84,38 +114,68 @@ const AdminUserManagement = () => {
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Name</th>
+                            <th>Firstname</th>
+                            <th>Middlename</th>
+                            <th>Lastname</th>
+                            <th>ID Number</th>
+                            <th>Passport Number</th>
+                            <th>Date Of Birth</th>
+                            <th>Gender</th>
+                            <th>Ethnicity</th>
                             <th>Email</th>
+                            <th>Phone</th>
                             <th>Username</th>
                             <th>Role</th>
                             <th>Status</th>
+                            <th>Created At</th>
+                            <th>Updated At</th>
+                            <th></th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredUsers.map(user => (
                             <tr key={user.id}>
-                                <td>#{user.id}</td>
-                                <td>{user.firstName} {user.lastName}</td>
-                                <td>{user.email}</td>
+                                <td>#{user.userID}</td>
+                                <td>{user.firstname}</td>
+                                <td>{user.middlename}</td>
+                                <td>{user.lastname}</td>
+                                <td>{user.idNumber}</td>
+                                <td>{user.passportNumber}</td>
+                                <td>{user.dob}</td>
+                                <td>{user.gender}</td>
+                                <td>{user.ethnicGroup}</td>
+                                <td>{user.emailAddress}</td>
+                                <td>{user.contactNumber}</td>
                                 <td>{user.username}</td>
                                 <td>
-                                    <span className={`role-badge ${user.role?.toLowerCase()}`}>
-                                        {user.role}
+                                    <RoleBadges roles={user.roles} />
+                                </td>
+                                <td>{user.accountStatus}</td>
+                                <td>{user.createdDateTime}</td>
+                                <td>{user.lastUpdatedDateTime}</td>
+
+                                <td>
+                                    <span className={`status-badge ${user.accountStatus.toLowerCase() === 'active' ? 'active' : user.accountStatus.toLowerCase() === 'inactive' ? 'inactive' : 'pending-verification' }`}>
+                                        {user.accountStatus.toLowerCase() === 'active' ? 'Active' : user.accountStatus.toLowerCase() === 'inactive' ? 'Inactive' : 'Pending Verification'}
                                     </span>
                                 </td>
                                 <td>
-                                    <span className={`status-badge ${user.isActive ? 'active' : 'inactive'}`}>
-                                        {user.isActive ? 'Active' : 'Inactive'}
-                                    </span>
-                                </td>
-                                <td>
+                                    {/* Activate Button */}
                                     <button
-                                        className={`btn-toggle ${user.isActive ? 'deactivate' : 'activate'}`}
+                                        className={`btn-toggle ${user.accountStatus ? 'deactivate' : 'activate'}`}
                                         onClick={() => toggleUserStatus(user.id, user.isActive)}
                                     >
-                                        <Icon name={user.isActive ? 'LockSimple' : 'LockSimpleOpen'} size={16} />
-                                        {user.isActive ? 'Deactivate' : 'Activate'}
+                                        {/*<Icons name={user.accountStatus ? 'LockSimpleIcon' : 'LockSimpleOpenIcon'} size={16} />*/}
+                                        {user.accountStatus ? 'Deactivate' : 'Activate'}
+                                    </button>
+                                    <button className="btn-toggle edit-user">
+
+                                        Edit User
+                                    </button>
+                                    <button className="btn-toggle delete-user">
+
+                                        Delete User
                                     </button>
                                 </td>
                             </tr>

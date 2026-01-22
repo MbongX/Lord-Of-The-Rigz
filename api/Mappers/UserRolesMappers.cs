@@ -15,8 +15,8 @@ namespace Api.Mappers
         RoleID = userRoles.RoleID,
         CreatedDateTime = userRoles.CreatedDateTime,
         UpdatedDateTime = userRoles.UpdatedDateTime,
-        UserName = userRoles.User?.Username ?? string.Empty,
-        UserEmail = userRoles.User?.EmailAddress ?? string.Empty,
+        //UserName = userRoles.User?.Username ?? string.Empty,
+        //UserEmail = userRoles.User?.EmailAddress ?? string.Empty,
         Role = userRoles.Role?.RoleName ?? string.Empty,
       };
     }

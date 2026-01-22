@@ -53,12 +53,13 @@
     background: white;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    overflow: hidden;
+    overflow: scroll;
 }
 
 .users-table {
     width: 100%;
     border-collapse: collapse;
+    overflow-x: auto;
 }
 
 .users-table thead {
@@ -88,7 +89,7 @@
     font-weight: 600;
 }
 
-.role-badge.admin {
+.role-badge.superuser {
     background: #dbeafe;
     color: #1e40af;
 }
@@ -106,6 +107,16 @@
 .status-badge.inactive {
     background: #fee2e2;
     color: #991b1b;
+}
+
+.role-badge.none {
+    background-color: #eee;
+    color: #777;
+}
+
+.status-badge.pending-activation {
+    background: #dbeafe;
+    color: #856404;
 }
 
 .btn-toggle {

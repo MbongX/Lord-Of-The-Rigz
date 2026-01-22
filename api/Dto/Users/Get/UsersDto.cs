@@ -1,3 +1,5 @@
+using Api.Dto.UserRoles;
+
 namespace Api.Dto.Users
 {
   using System;
@@ -23,8 +25,10 @@ namespace Api.Dto.Users
     [Obsolete("Should not be exposed in API responses")]
     public string Password { get; set; } = string.Empty;
     public string AccountStatus { get; set; } = string.Empty;
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-    public DateTime LastUpdatedDateTime { get; set; } = DateTime.Now;
+    public DateTime CreatedDateTime { get; set; } 
+    public DateTime LastUpdatedDateTime { get; set; }
+
+    public List<UserRolesDto> Roles { get; set; }
   }
 }
 
