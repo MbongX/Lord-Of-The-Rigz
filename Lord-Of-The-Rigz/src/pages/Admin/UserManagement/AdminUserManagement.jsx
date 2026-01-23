@@ -19,44 +19,76 @@ const AdminUserManagement = () => {
         getAllUsers,
         getUserByID,
         getUserByEmail,
-        updateUserById
+        updateUserById,
+        updateAccountStatus
     } = useUsersContext();
+
+    //Update template
+    const [request, setRequest] = useState(
+        {
+            UserID: '',
+            AccountStatus: ''
+        }
+    );
+    const fetchUsers = async () => {
+        try {
+            setLoading(true);
+            const user = await getAllUsers();
+
+            console.log("📞 getAllUsers() called from AdminUserManagement");
+            console.log("📤 Get All Users Data Dump From Admin User Management Component: ", user);
+
+            if (!user) return;
+
+            setUser(user);
+
+            //setUsers(response.data);
+        } catch (error) {
+            console.error(error);
+            console.error('Error fetching users:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         console.log("-=: Admin User Management Mounted :=-");
 
-        const fetchUsers = async () => {
-            try {
-                setLoading(true);
-                const user = await getAllUsers();
 
-                console.log("📞 getAllUsers() called from AdminUserManagement");
-                console.log("📤 Get All Users Data Dump From Admin User Management Component: ", user);
-
-                if (!user) return;
-
-                setUser(user);
-
-                //setUsers(response.data);
-            } catch (error) {
-                console.error(error);
-                console.error('Error fetching users:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
 
         fetchUsers();
     }, [getAllUsers]);
 
-    const toggleUserStatus = async (userId, currentStatus) => {
+    const toggleUserStatus = async (id,newAccountStatus) => {
         try {
-            await api.patch(`/users/${userId}/toggle-status`);
+            setLoading(true);
+            console.log('-=: Toggle User Function Called :=-')
+            setRequest(
+                {
+                    UserID: id,
+                    AccountStatus: newAccountStatus
+                }
+            );
+            console.log('Payload Dump : ', request);
+            const results = await updateAccountStatus(                {
+                UserID: id,
+                AccountStatus: newAccountStatus
+            });
+
+            console.log("-=: Result Dump from calling Toggle User Function :=-");
+            console.log(results.data);
+            const payload = results.data;
             fetchUsers();
-            alert(`User ${currentStatus ? 'deactivated' : 'activated'} successfully`);
+
+            alert(`User ${results.accountStatus.toLowerCase() === 'inactive' ? 'deactivated' : 'activated'} successfully`);
         } catch (error) {
             alert('Failed to update user status');
             console.error(error);
+        }
+        finally {
+            {
+                setLoading(false);
+            }
         }
     };
 
@@ -129,7 +161,6 @@ const AdminUserManagement = () => {
                             <th>Status</th>
                             <th>Created At</th>
                             <th>Updated At</th>
-                            <th></th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -151,23 +182,23 @@ const AdminUserManagement = () => {
                                 <td>
                                     <RoleBadges roles={user.roles} />
                                 </td>
-                                <td>{user.accountStatus}</td>
-                                <td>{user.createdDateTime}</td>
-                                <td>{user.lastUpdatedDateTime}</td>
-
                                 <td>
                                     <span className={`status-badge ${user.accountStatus.toLowerCase() === 'active' ? 'active' : user.accountStatus.toLowerCase() === 'inactive' ? 'inactive' : 'pending-verification' }`}>
                                         {user.accountStatus.toLowerCase() === 'active' ? 'Active' : user.accountStatus.toLowerCase() === 'inactive' ? 'Inactive' : 'Pending Verification'}
                                     </span>
                                 </td>
+                                <td>{user.createdDateTime}</td>
+                                <td>{user.lastUpdatedDateTime}</td>
+
+
                                 <td>
                                     {/* Activate Button */}
                                     <button
-                                        className={`btn-toggle ${user.accountStatus ? 'deactivate' : 'activate'}`}
-                                        onClick={() => toggleUserStatus(user.id, user.isActive)}
+                                        className={`btn-toggle ${user.accountStatus.toLowerCase() === 'active' ? 'deactivate' : user.accountStatus.toLowerCase() === 'inactive' || user.accountStatus.toLowerCase() === 'pending verification' ? 'activate' : 'Pending Verification'}`}
+                                        onClick={() => toggleUserStatus(user.userID, user.accountStatus.toLowerCase() === 'active' ? 'Inactive' : 'Active')}
                                     >
-                                        {/*<Icons name={user.accountStatus ? 'LockSimpleIcon' : 'LockSimpleOpenIcon'} size={16} />*/}
-                                        {user.accountStatus ? 'Deactivate' : 'Activate'}
+                                        <Icon name={user.accountStatus.toLowerCase() === 'active' ? 'LockSimpleOpenIcon' : 'LockSimpleIcon'} size={16} />
+                                        {user.accountStatus.toLowerCase() === 'active' ? 'Deactivate' : user.accountStatus.toLowerCase() === 'inactive' || user.accountStatus.toLowerCase() === 'pending verification' ? 'Activate' : 'Pending Verification'}
                                     </button>
                                     <button className="btn-toggle edit-user">
 

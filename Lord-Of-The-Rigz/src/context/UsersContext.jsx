@@ -141,6 +141,23 @@ export const UsersProvider = ({children}) => {
         }
     }, [users]);
 
+    const updateAccountStatus = useCallback(async (requestData) => {
+        try
+        {
+            setError(null);
+
+            const data = await usersServices.updateAccountStatus(requestData);
+            setUsers(users.map(u => u.userID === requestData.userID ? data : u))
+            return data;
+        }
+        catch(error)
+        {
+            setError(error.message || "Failed to update account status");
+            console.error("Error updating account status: ", error);
+            return null;
+        }
+    },[users])
+
     const value = {
         users,
         loading,
@@ -150,7 +167,8 @@ export const UsersProvider = ({children}) => {
         getUserByEmail,
         loginUser,
         registerUser,
-        updateUserById
+        updateUserById,
+        updateAccountStatus
     };
 
     return (

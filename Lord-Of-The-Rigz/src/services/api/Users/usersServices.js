@@ -107,7 +107,13 @@ export const usersServices = {
     updateUser: async (id, requestData) => {
      const response = await api.put(`users/uid=${id}`, requestData);
      return response.data;
+    },
+    //PATCH
+    updateAccountStatus: async (requestData) => {
+        const response = await api.patch('users/update-account-status', requestData);
+        return response.data;
     }
+
 };
 
 export default usersServices;
