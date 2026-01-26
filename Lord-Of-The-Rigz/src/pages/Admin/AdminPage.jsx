@@ -74,6 +74,13 @@ const AdminPage = () => {
             path: "/admin/reporting",
             isLucide: false,
         },
+        {
+            id:"user-backorders",
+            label: "BackOrders",
+            icon: Handshake,
+            path: "/admin/backorder",
+            isLucide:false,
+        }
     ];
 
     const handleMenuClick = (path) => {

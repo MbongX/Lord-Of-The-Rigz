@@ -13,12 +13,12 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import TopUpModal from "./components/Common/TopUpModal.jsx";
 import OrderConfirmationPage from "./components/Common/OrderConfirmationPage.jsx";
 import './App.css'
-import WalletManagement from "./pages/Admin/WalletManagement/AdminWalletManagement.jsx";
+import AdminWalletManagement from "./pages/Admin/WalletManagement/AdminWalletManagement.jsx";
 import AdminOrdersPage from "./pages/Admin/OrderManagement/AdminOrdersPage.jsx";
 import OrderDetailsModal from "./pages/Admin/OrderManagement/OrderDetailsModal.jsx";
 import SupplierManagement from "./pages/Admin/SupplierManagement/SupplierManagement.jsx";
 import AdminUserManagement from "./pages/Admin/UserManagement/AdminUserManagement.jsx";
-
+import AdminBackorder from "./pages/Admin/Backorder/AdminBackorder.jsx";
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
 // import OrderHistory from "./pages/Admin/OrderHistory"
 
@@ -73,9 +73,9 @@ function AppLayout() {
                                   <RegisterProduct />}
                         />
                         {/*Wallet management*/}
-                        <Route path="/admin/wallet"
+                        <Route path="/admin/wallet-management"
                                element={
-                                  <WalletManagement />
+                                  <AdminWalletManagement />
                                }
                         />
                         <Route path="/admin/wallet/top-up"
@@ -106,6 +106,13 @@ function AppLayout() {
                                element={
                                   <AdminUserManagement />
                                }
+                        />
+
+                        {/* back Order */}
+                        <Route path="/admin/backorder"
+                              element={
+                                <AdminBackorder/>
+                              }
                         />
                     </Route>
                 </Routes>
