@@ -9,7 +9,7 @@ import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz
 import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import "../../styles/cyberpunk.css";
 import { ShoppingCart } from "lucide-react";
-import {ProfileDropDown} from "../../pages/Home/ProfileDropDown.jsx"
+import ProfileDropDown from "../../pages/Home/ProfileDropDown.jsx"
 
 export default function Header() {
     const { user: auth0User, isAuthenticated: isAuth0Authenticated } = useAuth0();
