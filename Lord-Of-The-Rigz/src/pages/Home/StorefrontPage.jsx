@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth0 } from "@auth0/auth0-react";
-import { useCartManager } from "../../context/useCartManager.jsx";
-import { useProductContext } from '../../context/ProductContext.jsx';
-import { useCategoryContext } from '../../context/CategoryContext.jsx';
-import { getCategoryName } from '../../services/Utils/mappers.js';
-import { useAuthLegacy } from "../../context/AuthContext.jsx";
+import React, {useState, useEffect, useRef} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useAuth0} from "@auth0/auth0-react";
+import {useCartManager} from "../../context/useCartManager.jsx";
+import {useProductContext} from '../../context/ProductContext.jsx';
+import {useCategoryContext} from '../../context/CategoryContext.jsx';
+import {getCategoryName} from '../../services/Utils/mappers.js';
+import {useAuthLegacy} from "../../context/AuthContext.jsx";
 import toast from 'react-hot-toast';
 import './StorefrontPage.css';
 import ProductQuickView from './ProductQuickView.jsx';
@@ -14,21 +14,22 @@ const Storefront = () => {
     const navigate = useNavigate();
 
     /*  FIXED: Correct Auth0 hook invocation */
-    const { user: auth0User } = useAuth0();
+    const {user: auth0User} = useAuth0();
 
     const {
         user: legacyUser,
-        isAuthenticated
+        isAuthenticated,
+        isAdmin,
     } = useAuthLegacy();
 
     const user = auth0User || legacyUser || null;
 
     /* Contexts */
-    const { products, getAllProducts } = useProductContext();
-    const { categories, getAllCategories } = useCategoryContext();
+    const {products, getAllProducts} = useProductContext();
+    const {categories, getAllCategories} = useCategoryContext();
 
     /* ✅ Cart manager – server authoritative */
-    const { addToCart } = useCartManager();
+    const {addToCart} = useCartManager();
 
     /* State */
     const [filteredProducts, setFilteredProducts] = useState([]);
@@ -191,13 +192,13 @@ const Storefront = () => {
 
 /* ===== Sub Components ===== */
 
-const ProductCard = ({ product, categories, onQuickView, onAddToCart }) => {
+const ProductCard = ({product, categories, onQuickView, onAddToCart}) => {
     const categoryName = getCategoryName(product.categoryID, categories);
     const imageUrl = product.productImage || 'https://via.placeholder.com/300';
 
     return (
         <div className="product-card">
-            <img src={imageUrl} alt={product.productName} />
+            <img src={imageUrl} alt={product.productName}/>
             <h3>{product.productName}</h3>
             <p>{categoryName}</p>
             <p>R{product.price?.toFixed(2)}</p>

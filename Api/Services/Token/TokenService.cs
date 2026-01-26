@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -88,7 +89,8 @@ namespace Api.Services.Token
         {
           if (ur?.Role?.RoleName != null)
           {
-            claims.Add(new Claim(ClaimTypes.Role, ur.Role.RoleName));
+            claims.Add(new Claim("Role", ur.Role.RoleName));
+            //claims[8] = claims.Where(c => c) replace("http://schemas.microsoft.com/ws/2008/06/identity/claims/role","Role");
           }
         }
       }

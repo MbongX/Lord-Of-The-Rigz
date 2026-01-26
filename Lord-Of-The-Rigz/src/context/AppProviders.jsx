@@ -7,16 +7,14 @@ import {CartProvider} from "./CartContext.jsx";
 import {ShoppingCartProvider} from "./ShoppingCartContext.jsx";
 import {AuthProvider} from "./AuthContext.jsx"
 import {OrderProvider} from "./OrderContext.jsx"
-import {WalletProvider} from "./WalletContext.jsx";
-import {PrimeReactProvider} from 'primereact/api'; // used to wrap the entire application using the PrimeReactContext
+import {WalletsProvider} from "./WalletContext.jsx";
 
 //wrapping all providers
 export const AppProviders = ({children}) => {
     return (
-
             <AuthProvider>
                 <UsersProvider>
-                    <WalletProvider>
+                    <WalletsProvider>
                         <ShoppingCartProvider>
                             <OrderProvider>
                                 <ProductProvider>
@@ -30,10 +28,9 @@ export const AppProviders = ({children}) => {
                                 </ProductProvider>
                             </OrderProvider>
                         </ShoppingCartProvider>
-                    </WalletProvider>
+                    </WalletsProvider>
                 </UsersProvider>
             </AuthProvider>
-
     );
 };
 

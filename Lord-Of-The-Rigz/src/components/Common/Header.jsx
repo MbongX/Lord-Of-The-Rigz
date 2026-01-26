@@ -9,6 +9,7 @@ import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz
 import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import "../../styles/cyberpunk.css";
 import { ShoppingCart } from "lucide-react";
+import {ProfileDropDown} from "../../pages/Home/ProfileDropDown.jsx"
 
 export default function Header() {
     const { user: auth0User, isAuthenticated: isAuth0Authenticated } = useAuth0();
@@ -16,6 +17,7 @@ export default function Header() {
         isAuthenticated: isLocalAuthenticated,
         logout,
         user: localUser,
+        isAdmin
     } = useAuthLegacy(false);
 
     const navigate = useNavigate();
@@ -65,9 +67,7 @@ export default function Header() {
                     {/* AUTH SECTION */}
                     {isAuthenticated ? (
                         <div className="user-section">
-              <span className="user-name">
-                {currentUser?.email || currentUser?.Username}
-              </span>
+                            <ProfileDropDown/>
                             <button
                                 className="btn btn-logout"
                                 onClick={() => logout({ returnTo: window.location.origin })}

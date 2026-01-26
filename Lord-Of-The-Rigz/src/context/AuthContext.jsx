@@ -52,6 +52,7 @@ export const AuthProvider = ({ children }) => {
     const [cartId, setCartId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     /* ============================
        Persistence
@@ -184,6 +185,17 @@ export const AuthProvider = ({ children }) => {
 
             const walletDto = userDto?.walletId ?? null;
             const cart = userDto?.cartId ?? null;
+            const roleType = userDto?.role ?? null;
+            if(roleType != null)
+            {
+                switch (roleType)
+                {
+                    case "User":
+                        setIsAdmin(false);
+                    case "SuperUser":
+                        setIsAdmin(true);
+                }
+            }
 
             persist(tokenFromServer, userDto, walletDto, cart);
 
@@ -288,7 +300,8 @@ export const AuthProvider = ({ children }) => {
         logout,
         refresh,
         topUp,
-        setWallet
+        setWallet,
+        isAdmin
     };
 
     return (

@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from "../../../assets/icons/SiteIcons.jsx";
 import api from "../../../services/api/api.js"
+import {useUsersContext} from "../../../context/UsersContext.jsx";
+import {useWalletContext} from "../../../context/WalletContext.jsx"
 import './AdminWalletManagement.css';
 
 const AdminWalletManagement = () => {
@@ -12,6 +14,31 @@ const AdminWalletManagement = () => {
     const [showTopUpModal, setShowTopUpModal] = useState(false);
     const [topUpAmount, setTopUpAmount] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
+
+    const {
+        //users,
+        getAllUsers,
+        getUserById,
+        getUserByEmail,
+        loginUser,
+        registerUser,
+        updateUserById,
+        updateAccountStatus
+    } = useUsersContext();
+
+    const {
+        wallet: authWallet,
+        transactions,
+        error,
+        refreshWallet,
+        loadTransactions,
+        topUp,
+        debit,
+        getAllWallets,
+        getWalletByUserId,
+        getWalletTransactionsByWalletId,
+        getWalletById
+    } = useWalletContext;
 
     useEffect(() => {
         fetchData();
@@ -30,6 +57,7 @@ const AdminWalletManagement = () => {
         } finally {
             setLoading(false);
         }
+
     };
 
     const handleTopUp = async (e) => {

@@ -11,7 +11,7 @@ import {
     CalendarIcon, CalendarBlankIcon, ClockIcon, ClockClockwiseIcon, TimerIcon,
     BellIcon, BellRingingIcon, BellSimpleIcon, BellSlashIcon,
     GearIcon, GearSixIcon, WrenchIcon, NutIcon, SlidersIcon, SlidersHorizontalIcon,
-    SignOutIcon, SignInIcon, DoorOpenIcon, DoorIcon,
+    SignOut, SignInIcon, DoorOpenIcon, DoorIcon,
     HouseIcon, BuildingsIcon, StorefrontIcon, BankIcon,
     ListIcon, ListBulletsIcon, ListDashesIcon, ListNumbersIcon, ListChecksIcon,
     RowsIcon, ColumnsIcon, GridFourIcon, SquaresFourIcon,
@@ -104,7 +104,7 @@ export const Icons = {
     SlidersIcon, SlidersHorizontalIcon,
 
     // Auth & Security
-    SignOutIcon, SignInIcon, DoorOpenIcon, DoorIcon,
+    SignOut, SignInIcon, DoorOpenIcon, DoorIcon,
     LockIcon, LockOpenIcon, LockKeyIcon, LockSimpleIcon, LockSimpleOpenIcon,
     ShieldIcon, ShieldCheckIcon, ShieldCheckeredIcon, ShieldWarningIcon, ShieldSlashIcon,
     KeyIcon, PasswordIcon, FingerprintIcon, IdentificationCardIcon,

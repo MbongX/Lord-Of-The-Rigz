@@ -289,6 +289,6 @@ function SupplierManagement() {
         </div>
     )
 
-};
+}
 
 export default SupplierManagement;
