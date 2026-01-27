@@ -1,9 +1,71 @@
 import React, { useState, useEffect } from 'react';
 import { Icon } from "../../../assets/icons/SiteIcons.jsx";
 import api from "../../../services/api/api.js";
+import {useProductContext} from "../../../context/ProductContext.jsx";
+import {useUsersContext} from "../../../context/UsersContext.jsx";
+import {useWalletContext} from "../../../context/WalletContext.jsx";
+import {useOrderContext} from "../../../context/OrderContext.jsx";
+import {useShoppingCartContext} from "../../../context/ShoppingCartContext.jsx";
+
 import './AdminBackorder.css';
 
 const AdminBackorder = () => {
+
+    const {
+        items,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        getTotal,
+        getItemCount,
+    } = useShoppingCartContext();
+
+    const {
+        orders,
+        getAllOrders,
+        getOrderById,
+        getOrdersByWalletId,
+        checkout,
+        cancelOrder,
+        updateOrderStatus,
+    } = useOrderContext();
+
+    const {
+        products:globalProducts,
+        getAllProducts,
+        getProductById: getProductsById,
+        registerNewProduct: registerProduct,
+        updateProduct,
+        deleteProduct: deleteProductByID,
+    } = useProductContext();
+
+    const {
+        users:globalUsers,
+        error,
+        getAllUsers,
+        getUserById,
+        getUserByEmail,
+        loginUser,
+        registerUser,
+        updateUserById,
+        updateAccountStatus
+    } = useUsersContext();
+
+    const {
+        wallet: authWallet,
+        transactions,
+        refreshWallet,
+        loadTransactions,
+        topUp,
+        debit,
+        getAllWallets,
+        getWalletByUserId,
+        getWalletTransactionsByWalletId,
+        getWalletById,
+        createNewUserWallet
+    } = useWalletContext();
+
     const [users, setUsers] = useState([]);
     const [products, setProducts] = useState([]);
     const [selectedUser, setSelectedUser] = useState('');
@@ -11,18 +73,49 @@ const AdminBackorder = () => {
     const [quantity, setQuantity] = useState(1);
     const [loading, setLoading] = useState(false);
 
+    const formatPrice = (price) => {
+        return new Intl.NumberFormat('en-ZA', {
+            style: 'currency',
+            currency: 'ZAR',
+        }).format(price);
+    };
+
     useEffect(() => {
         fetchData();
     }, []);
 
     const fetchData = async () => {
         try {
-            const [usersRes, productsRes] = await Promise.all([
+
+            const usersRes = await getAllUsers();
+            const productsRes = await getAllProducts();
+
+           /* const [usersRes, productsRes] = await Promise.all([
                 api.get('/users'),
                 api.get('/products')
-            ]);
-            setUsers(usersRes.data);
-            setProducts(productsRes.data);
+            ]); */
+            console.log("DEBUG :: -=:Dumping Products from Admin Back Order Component:=-");
+            console.log(productsRes)
+            //normalizing the data
+            const normalizedUsers =
+                Array.isArray(usersRes) ? usersRes :
+                    Array.isArray(usersRes?.data) ? usersRes.data :
+                        [];
+
+            const normalizedProducts =
+                Array.isArray(productsRes) ? productsRes :
+                    Array.isArray(productsRes?.data) ? productsRes.data :
+                        [];
+
+            console.log("-=: Dumping the Users from AdminBackOrder :=-");
+            console.log(normalizedUsers);
+
+            setUsers(normalizedUsers);
+
+            console.log("-=: Dumping the Products from AdminBackOrder :=-");
+            console.log(normalizedProducts);
+
+            setProducts(normalizedProducts);
         } catch (error) {
             console.error('Error fetching data:', error);
         }
@@ -35,8 +128,8 @@ const AdminBackorder = () => {
             return alert('Please select both user and product');
         }
 
-        const product = products.find(p => p.id === parseInt(selectedProduct));
-        const user = users.find(u => u.id === parseInt(selectedUser));
+        const product = products.find(p => p.productID === parseInt(selectedProduct)?.productID);
+        const user = users.find(u => u.userID === parseInt(selectedUser)?.userID);
         
         if (!product || !user) return;
 
@@ -45,10 +138,21 @@ const AdminBackorder = () => {
         try {
             setLoading(true);
 
+            //check wallet balance
+            const selectedUserWallet = await getWalletByUserId(selectedUser.userID);
+            console.log("DEBUG : -=: Dumping selected User's wallet data :=-");
+            console.log(selectedUserWallet);
+
+            if(!selectedUserWallet) return `No Wallet found for ${selectedUser.username}`;
+
+            const userWalletBalance = selectedUserWallet.balance;
+
+            if (userWalletBalance < totalAmount) return alert('Insufficient Funds! Kindly top-up');
+
             const orderData = {
-                userId: user.id,
+                userId: user.userID,
                 orderItems: [{
-                    productId: product.id,
+                    productId: product.productID,
                     quantity: quantity,
                     price: product.price
                 }],
@@ -80,7 +184,7 @@ const AdminBackorder = () => {
         <div className="admin-backorder">
             <div className="page-header">
                 <h1>
-                    <Icon name="Package" size={36} />
+                    <Icon name="PackageIcon" size={36} />
                     Admin Backorder
                 </h1>
                 <p>Place orders on behalf of users using their wallet balance</p>
@@ -90,7 +194,7 @@ const AdminBackorder = () => {
                 <form onSubmit={handleBackorder} className="backorder-form">
                     <div className="form-group">
                         <label>
-                            <Icon name="User" size={18} />
+                            <Icon name="UserIcon" size={18} />
                             Select User
                         </label>
                         <select
@@ -100,8 +204,8 @@ const AdminBackorder = () => {
                         >
                             <option value="">Choose a user...</option>
                             {users.map(user => (
-                                <option key={user.id} value={user.id}>
-                                    {user.firstName} {user.lastName} ({user.email})
+                                <option key={user.userID} value={user.userID}>
+                                    {user.firstname} {user.lastname} ({user.emailAddress})
                                 </option>
                             ))}
                         </select>
@@ -109,7 +213,7 @@ const AdminBackorder = () => {
 
                     <div className="form-group">
                         <label>
-                            <Icon name="Package" size={18} />
+                            <Icon name="PackageIcon" size={18} />
                             Select Product
                         </label>
                         <select
@@ -119,8 +223,8 @@ const AdminBackorder = () => {
                         >
                             <option value="">Choose a product...</option>
                             {products.map(product => (
-                                <option key={product.id} value={product.id}>
-                                    {product.name} - R{product.price?.toFixed(2)}
+                                <option key={product.productID} value={product.productID}>
+                                    {product.productName} - R{product.price?.toFixed(2)}
                                 </option>
                             ))}
                         </select>
@@ -128,7 +232,7 @@ const AdminBackorder = () => {
 
                     <div className="form-group">
                         <label>
-                            <Icon name="Stack" size={18} />
+                            <Icon name="StackIcon" size={18} />
                             Quantity
                         </label>
                         <input
@@ -145,11 +249,11 @@ const AdminBackorder = () => {
                             <h3>Order Summary</h3>
                             <div className="summary-row">
                                 <span>Product:</span>
-                                <span>{products.find(p => p.id === parseInt(selectedProduct))?.name}</span>
+                                <span>{products.find(p => p.productID === parseInt(selectedProduct))?.productName}</span>
                             </div>
                             <div className="summary-row">
                                 <span>Unit Price:</span>
-                                <span>R {products.find(p => p.id === parseInt(selectedProduct))?.price?.toFixed(2)}</span>
+                                <span>R {products.find(p => p.productID === parseInt(selectedProduct))?.price?.toFixed(2)}</span>
                             </div>
                             <div className="summary-row">
                                 <span>Quantity:</span>
@@ -157,7 +261,7 @@ const AdminBackorder = () => {
                             </div>
                             <div className="summary-row total">
                                 <span>Total Amount:</span>
-                                <span>R {(products.find(p => p.id === parseInt(selectedProduct))?.price * quantity).toFixed(2)}</span>
+                                <span> {  formatPrice((products.find(p => p.productID === parseInt(selectedProduct))?.price * quantity).toFixed(2)) }</span>
                             </div>
                         </div>
                     )}
@@ -170,7 +274,7 @@ const AdminBackorder = () => {
                             </>
                         ) : (
                             <>
-                                <Icon name="CheckCircle" size={20} />
+                                <Icon name="CheckCircleIcon" size={20} />
                                 Place Backorder
                             </>
                         )}

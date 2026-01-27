@@ -559,7 +559,6 @@ namespace api.Migrations
                         .HasColumnType("decimal(20, 2)");
 
                     b.Property<string>("Reference")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 

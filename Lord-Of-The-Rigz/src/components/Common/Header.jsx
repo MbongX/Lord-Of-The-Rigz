@@ -2,7 +2,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCartManager } from "../../context/useCartManager.jsx";
-import CartSidebar from "./CartSidebar.jsx";
+import CartSidebar from "./ShoppingCart/CartSidebar.jsx";
 import LoginModal from "./LoginModal";
 import RegisterModal from "./RegisterModal";
 import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";

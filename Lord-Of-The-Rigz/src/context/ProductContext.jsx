@@ -23,11 +23,12 @@ export const ProductProvider = ({children}) => {
       setErr(null);
       const data = await productServices.getAllProducts();
       //console.log('getAllProducts result:', data);
-      console.log('🔍 RAW API RESPONSE:', data);
+      console.log('🔍 RAW API RESPONSE || Products Context:', data);
       console.log('🔍 data.data:', data.data);
       console.log('🔍 Array.isArray(data):', Array.isArray(data));
       console.log('🔍 Array.isArray(data.data):', Array.isArray(data.data));
       setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
+      return data;
     } catch (err) {
       setErr(err.message || 'Failed to fetch products');
       console.error('Error fetching products: ', err);

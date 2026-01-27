@@ -27,13 +27,13 @@ const ProfileDropDown = () => {
             key: 'profile',
             label: 'Profile',
             icon: Icon.UserIcon ? <Icon.UserIcon size={20} /> : null,  //  Check if it exists,
-            path: "", /* To be defined */
+            path: "/user/profile", /* To be defined */
         },
         {
             key: 'wallet',
             label: 'Wallet',
             icon: Icon.WalletIcon ? <Icon.WalletIcon size={10} /> : null,
-            path: "", /* To be defined */
+            path: "/wallet", /* To be defined */
         },
         {
             key: 'admin-dashboard',

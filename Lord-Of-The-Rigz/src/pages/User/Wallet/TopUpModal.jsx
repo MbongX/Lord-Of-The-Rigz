@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAuthLegacy } from "../../context/AuthContext.jsx";
+import { useAuthLegacy } from "../../../context/AuthContext.jsx";
 import toast from "react-hot-toast";
 
 const MIN_TOPUP = 1000.0;

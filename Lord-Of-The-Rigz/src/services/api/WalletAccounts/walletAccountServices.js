@@ -43,11 +43,8 @@ export const walletAccountService = {
     },
 
     // POST /api/wallets/{walletId}/credit - credit user's account
-    creditWallet: async (walletId, amount, reference) => {
-        const response = await api.post(`/wallets/${walletId}/credit`, {
-            amount,
-            reference
-        });
+    creditWallet: async (walletId, requestData) => {
+        const response = await api.post(`/wallets/${walletId}/credit`, requestData);
         return response.data;
     },
 

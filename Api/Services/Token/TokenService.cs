@@ -104,7 +104,7 @@ namespace Api.Services.Token
       var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
       var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-      var expires = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "15"));
+      var expires = DateTime.UtcNow.AddMinutes(int.Parse(_cfg["Jwt:AccessTokenMinutes"] ?? "60000"));
 
       var token = new JwtSecurityToken(
           issuer: _cfg["Jwt:Issuer"],

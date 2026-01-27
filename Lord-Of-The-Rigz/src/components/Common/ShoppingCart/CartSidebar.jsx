@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { useCartManager } from "../../context/useCartManager";
-import CartItem from "./CartItem";
+import { useCartManager } from "../../../context/useCartManager.jsx";
+import CartItem from "./CartItem.jsx";
 import toast from "react-hot-toast";
-import { PrimeIcons } from 'primereact/api';
+import "./CartSidebar.css"
+
 
 
 export default function CartSidebar({ isOpen, onClose }) {

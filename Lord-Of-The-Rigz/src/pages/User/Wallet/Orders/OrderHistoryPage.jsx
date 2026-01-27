@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { orderServices } from "../../services/api/Orders/orderServices";
-import { useAuthLegacy } from "../../context/AuthContext";
+import { orderServices } from "../../../../services/api/Orders/orderServices.js";
+import { useAuthLegacy } from "../../../../context/AuthContext.jsx";
 
 export default function OrderHistoryPage() {
     const { wallet } = useAuthLegacy();

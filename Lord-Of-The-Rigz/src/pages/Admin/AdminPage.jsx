@@ -6,6 +6,8 @@ import { ReactComponent as UsersIcon } from "/src/assets/icons/Admin/user-manage
 import { ReactComponent as OrdersIcon } from "/src/assets/icons/Admin/orders-sidenav-icon.svg";
 import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
 import { UserRoundCog, WalletMinimal, Handshake } from "lucide-react";
+import {Icon} from "../../assets/icons/SiteIcons.jsx";
+
 
 const AdminPage = () => {
     const navigate = useNavigate();
@@ -31,55 +33,62 @@ const AdminPage = () => {
         {
             id: "product-purchase",
             label: "Product Purchase",
-            icon: InventoryIcon,
+            icon: "ShoppingCartSimpleIcon",
             path: "/admin/",
         },
         {
             id: "product-management",
             label: "Product Management",
-            icon: UsersIcon,
+            icon: "TreasureChestIcon",
             path: "/admin/product-management",
-        },
-        {
-            id: "wallet-management",
-            label: "Wallet",
-            icon: WalletMinimal,
-            path: "/admin/wallet-management",
-            isLucide: true,
-        },
-        {
-            id: "order-history",
-            label: "Order Management",
-            icon: OrdersIcon,
-            path: "/admin/order-management",
         },
         {
             id: "supplier-management",
             label: "Supplier Management",
-            icon: Handshake,
+            icon: "TruckIcon",
             path: "/admin/supplier-management",
-            isLucide: true,
+            isLucide: false,
         },
+        {
+            id: "wallet-management",
+            label: "Wallet Management",
+            icon: "BankIcon",
+            path: "/admin/wallet-management",
+            isLucide: false,
+        },
+        {
+            id: "order-history",
+            label: "Order Management",
+            icon: "BasketIcon",
+            path: "/admin/order-management",
+        },
+
         {
             id: "user-management",
             label: "User Management",
-            icon: UserRoundCog,
+            icon: "UsersThreeIcon",
             path: "/admin/user-management",
-            isLucide: true,
-        },
-        {
-            id: "reporting",
-            label: "Reporting",
-            icon: Handshake,
-            path: "/admin/reporting",
             isLucide: false,
         },
         {
             id:"user-backorders",
             label: "BackOrders",
-            icon: Handshake,
+            icon: "ShippingContainerIcon",
             path: "/admin/backorder",
             isLucide:false,
+        },
+        {
+            id: "reporting",
+            label: "Reporting",
+            icon: "ChartDonutIcon",
+            path: "/admin/reporting",
+            isLucide: false,
+        },
+        {
+            id:'back-to-store',
+            label: 'Back to Store',
+            icon : "StorefrontIcon",
+            path : "/",
         }
     ];
 
@@ -127,11 +136,12 @@ const AdminPage = () => {
                                 }
                             }}
                         >
-                            {item.isLucide ? (
+                            {<Icon name={item.icon} size={32} weight="fill"/>}
+                            {/*{item.isLucide ? (
                                 <item.icon className="menu-icon" />
                             ) : (
                                 <item.icon className="menu-icon" />
-                            )}
+                            )}*/}
                             <span className="menu-label">{item.label}</span>
                         </li>
                     ))}

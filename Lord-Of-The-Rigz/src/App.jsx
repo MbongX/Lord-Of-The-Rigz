@@ -10,8 +10,8 @@ import { AppProviders } from "./context/AppProviders.jsx"
 import { Toaster } from "react-hot-toast"
 import {Auth0Provider} from "@auth0/auth0-react";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import TopUpModal from "./components/Common/TopUpModal.jsx";
-import OrderConfirmationPage from "./components/Common/OrderConfirmationPage.jsx";
+import TopUpModal from "./pages/User/Wallet/TopUpModal.jsx";
+import OrderConfirmationPage from "./pages/User/Wallet/Orders/OrderConfirmationPage.jsx";
 import './App.css'
 import AdminWalletManagement from "./pages/Admin/WalletManagement/AdminWalletManagement.jsx";
 import AdminOrdersPage from "./pages/Admin/OrderManagement/AdminOrdersPage.jsx";
@@ -19,6 +19,8 @@ import OrderDetailsModal from "./pages/Admin/OrderManagement/OrderDetailsModal.j
 import SupplierManagement from "./pages/Admin/SupplierManagement/SupplierManagement.jsx";
 import AdminUserManagement from "./pages/Admin/UserManagement/AdminUserManagement.jsx";
 import AdminBackorder from "./pages/Admin/Backorder/AdminBackorder.jsx";
+import UserWalletPage from "./pages/User/Wallet/UserWalletPage.jsx";
+import UserProfilePage from "./pages/User/Dashboard/Profile/UserProfilePage.jsx"
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
 // import OrderHistory from "./pages/Admin/OrderHistory"
 
@@ -58,10 +60,22 @@ function AppLayout() {
                                 <OrderConfirmationPage />
                             </ProtectedRoute>}
                     />
-
-
+                    <Route path="/wallet"
+                           element={
+                                <UserWalletPage />
+                           }
+                    />
+                    <Route path="/user/profile"
+                           element={
+                            <UserProfilePage/>
+                           }
+                    />
                     {/* Admin Routes (Nested) */}
-                    <Route path="/admin" element={<AdminPage />}>
+                    <Route path="/admin"
+                           element={
+                        <AdminPage />
+                    }
+                    />
                         {/*Product Management*/}
                         <Route path="/admin/product-management"
                                element={
@@ -114,7 +128,6 @@ function AppLayout() {
                                 <AdminBackorder/>
                               }
                         />
-                    </Route>
                 </Routes>
             </main>
 

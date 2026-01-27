@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Icon } from "../../assets/icons/SiteIcons.jsx";
-import api from '../../services/api/api.js';
+import { Icon } from "../../../assets/icons/SiteIcons.jsx";
+import api from '../../../services/api/api.js';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {

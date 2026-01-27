@@ -5,6 +5,7 @@ import api from "../../../services/api/api.js"
 import {useUsersContext} from "../../../context/UsersContext.jsx";
 import {useWalletContext} from "../../../context/WalletContext.jsx"
 import './AdminWalletManagement.css';
+import {XCircleIcon} from "@phosphor-icons/react";
 
 const AdminWalletManagement = () => {
     const [wallets, setWallets] = useState([]);
@@ -38,7 +39,14 @@ const AdminWalletManagement = () => {
         getWalletByUserId,
         getWalletTransactionsByWalletId,
         getWalletById
-    } = useWalletContext;
+    } = useWalletContext();
+
+    const formatPrice = (price) => {
+        return new Intl.NumberFormat('en-ZA', {
+            style: 'currency',
+            currency: 'ZAR',
+        }).format(price);
+    };
 
     useEffect(() => {
         fetchData();
@@ -46,14 +54,31 @@ const AdminWalletManagement = () => {
 
     const fetchData = async () => {
         try {
-            const [walletsRes, usersRes] = await Promise.all([
-                api.get('/wallets'),
-                api.get('/users')
-            ]);
-            setWallets(walletsRes.data);
-            setUsers(usersRes.data);
+        const usersRes = await getAllUsers();
+        const walletsRes = await getAllWallets();
+
+            //normalizing response
+            const normalizedUsers =
+                Array.isArray(usersRes) ? usersRes :
+                    Array.isArray(usersRes?.data) ? usersRes.data :
+                        [];
+
+            const normalizedWallets =
+                Array.isArray(walletsRes) ? walletsRes :
+                    Array.isArray(walletsRes?.data) ? walletsRes.data :
+                        [];
+            console.log("-=: Dumping the Users from walletManagement :=-");
+            console.log(normalizedUsers);
+
+            console.log("-=: Dumping the Wallets from walletManagement :=-");
+            console.log(normalizedWallets);
+
+            setWallets(normalizedWallets);
+            setUsers(normalizedUsers);
         } catch (error) {
             console.error('Error fetching data:', error);
+            setUsers([]);
+            setWallets([]);
         } finally {
             setLoading(false);
         }
@@ -66,15 +91,28 @@ const AdminWalletManagement = () => {
         if (!amount || amount <= 0) return alert('Invalid amount');
 
         try {
-            await api.post(`/wallets/${selectedWallet.id}/credit`, {
-                amount,
-                reference: `Admin Top-Up: R${amount.toFixed(2)}`
-            });
+
+            //const topUp = useCallback(async (amount, reference = null) => {
+            const topUpRequest = await topUp(selectedWallet.walletAccountID,
+                {
+                    Amount:amount.toFixed(2),
+                    Reference: `Admin Top-Up: R${amount}`
+                });
+
+            if (!topUpRequest)
+            {
+                alert('Top-up failed',topUpRequest);
+                console.error("Error topping up account", topUpRequest)
+
+            }
             alert('Top-up successful');
             setShowTopUpModal(false);
             setTopUpAmount('');
             setSelectedWallet(null);
             fetchData();
+
+
+
         } catch (error) {
             alert('Top-up failed');
             console.error(error);
@@ -82,15 +120,18 @@ const AdminWalletManagement = () => {
     };
 
     const getUserName = (userId) => {
-        const user = users.find(u => u.id === userId);
-        return user ? `${user.firstName} ${user.lastName}` : 'Unknown';
+        if (!Array.isArray(users)) return 'Unknown';
+
+        const user = users.find(u => u.userID === userId);
+        return user ? `${user.firstname} ${user.lastname}` : 'Unknown';
     };
 
-    const filteredWallets = wallets.filter(w => {
+    const filteredWallets = Array.isArray(wallets) ? wallets.filter(w => {
         const userName = getUserName(w.userId).toLowerCase();
         return userName.includes(searchTerm.toLowerCase()) || 
-               w.id.toString().includes(searchTerm);
-    });
+               w.walletAccountID.toString().includes(searchTerm);
+    })
+    : [];
 
     if (loading) {
         return (
@@ -105,11 +146,11 @@ const AdminWalletManagement = () => {
         <div className="admin-wallet-management">
             <div className="page-header">
                 <h1>
-                    <Icon name="Wallet" size={36} />
+                    <Icon name="WalletIcon" size={36} />
                     Wallet Management
                 </h1>
                 <div className="search-box">
-                    <Icon name="MagnifyingGlass" size={18} />
+                    <Icon name="MagnifyingGlassIcon" size={18} />
                     <input
                         type="text"
                         placeholder="Search by user name or wallet ID..."
@@ -132,10 +173,10 @@ const AdminWalletManagement = () => {
                     </thead>
                     <tbody>
                         {filteredWallets.map(wallet => (
-                            <tr key={wallet.id}>
-                                <td>#{wallet.id}</td>
-                                <td>{getUserName(wallet.userId)}</td>
-                                <td className="balance">R {wallet.balance?.toFixed(2)}</td>
+                            <tr key={wallet.walletAccountID}>
+                                <td>#{wallet.walletAccountID}</td>
+                                <td>{getUserName(wallet.userID)}</td>
+                                <td className="balance">R {formatPrice(wallet.balance?.toFixed(2))}</td>
                                 <td>
                                     <span className={`status-badge ${wallet.status?.toLowerCase()}`}>
                                         {wallet.status}
@@ -149,7 +190,7 @@ const AdminWalletManagement = () => {
                                             setShowTopUpModal(true);
                                         }}
                                     >
-                                        <Icon name="PlusCircle" size={16} />
+                                        <Icon name="PlusCircleIcon" size={16} />
                                         Top Up
                                     </button>
                                 </td>
@@ -165,12 +206,12 @@ const AdminWalletManagement = () => {
                         <div className="modal-header">
                             <h2>Top Up Wallet</h2>
                             <button className="btn-close" onClick={() => setShowTopUpModal(false)}>
-                                <Icon name="X" size={20} />
+                                <Icon name="XCircleIcon" size={20} />
                             </button>
                         </div>
                         <div className="modal-body">
                             <div className="wallet-info">
-                                <p>User: <strong>{getUserName(selectedWallet?.userId)}</strong></p>
+                                <p>User: <strong>{getUserName(selectedWallet?.userID)}</strong></p>
                                 <p>Current Balance: <strong>R {selectedWallet?.balance?.toFixed(2)}</strong></p>
                             </div>
                             <form onSubmit={handleTopUp}>
@@ -191,7 +232,7 @@ const AdminWalletManagement = () => {
                                         Cancel
                                     </button>
                                     <button type="submit" className="btn-submit">
-                                        <Icon name="CheckCircle" size={18} />
+                                        <Icon name="CheckCircleIcon" size={18} />
                                         Confirm Top-Up
                                     </button>
                                 </div>

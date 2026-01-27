@@ -1,12 +1,31 @@
-// src/pages/UserWalletPage.jsx
+
 import React, { useState, useEffect } from 'react';
-import { useWallet } from '../context/WalletContext';
-import { useAuthLegacy } from '../context/AuthContext';
-import { Icon } from '../components/common/SiteIcons';
+import {useWalletContext} from "../../../context/WalletContext.jsx";
+import {useAuthLegacy} from "../../../context/AuthContext.jsx";
+import {Icon} from '../../../assets/icons/SiteIcons.jsx'
 import './UserWalletPage.css';
 
 const UserWalletPage = () => {
-    const { wallet, transactions, loading, error, refreshWallet, loadTransactions, topUp } = useWallet();
+    const {
+        transactions,
+        loading,
+        error,
+        refreshWallet,
+        loadTransactions,
+        topUp,
+        debit,
+        getAllWallets,
+        getWalletByUserId,
+        getWalletTransactionsByWalletId,
+        getWalletById,
+        createNewUserWallet
+    } = useWalletContext();
+
+    const {
+        wallet,
+        isAuthenticated,
+    } = useAuthLegacy();
+
     const { user } = useAuthLegacy();
     const [showTopUpModal, setShowTopUpModal] = useState(false);
     const [topUpAmount, setTopUpAmount] = useState('');
@@ -15,7 +34,7 @@ const UserWalletPage = () => {
     const [topUpLoading, setTopUpLoading] = useState(false);
 
     useEffect(() => {
-        if (wallet?.id) {
+        if (wallet?.walletID) {
             loadTransactions();
         }
     }, [wallet?.id]);
@@ -91,7 +110,7 @@ const UserWalletPage = () => {
             <div className="wallet-header">
                 <div className="header-left">
                     <h1>
-                        <Icon name="Wallet" size={32} weight="duotone" />
+                        <Icon name="WalletIcon" size={32} weight="duotone" />
                         My Wallet
                     </h1>
                     <p>Manage your wallet balance and view transaction history</p>
@@ -103,7 +122,7 @@ const UserWalletPage = () => {
                         onClick={handleRefresh}
                         disabled={loading || isRefreshing}
                     >
-                        <Icon name="ArrowClockwise" size={18} className={isRefreshing ? 'spinning' : ''} />
+                        <Icon name="ArrowClockwiseIcon" size={18} className={isRefreshing ? 'spinning' : ''} />
                         {isRefreshing ? 'Refreshing...' : 'Refresh'}
                     </button>
 
@@ -112,7 +131,7 @@ const UserWalletPage = () => {
                         onClick={() => setShowTopUpModal(true)}
                         disabled={!wallet || wallet.status !== 'Active'}
                     >
-                        <Icon name="PlusCircle" size={18} />
+                        <Icon name="PlusCircleIcon" size={18} />
                         Top Up
                     </button>
                 </div>
@@ -127,7 +146,7 @@ const UserWalletPage = () => {
 
             {error && (
                 <div className="error-state">
-                    <Icon name="WarningCircle" size={48} />
+                    <Icon name="WarningCircleIcon" size={48} />
                     <p>{error}</p>
                 </div>
             )}
@@ -153,7 +172,7 @@ const UserWalletPage = () => {
                         <div className="stats-grid">
                             <div className="stat-card credit">
                                 <div className="stat-icon-wrapper">
-                                    <Icon name="TrendingUp" size={28} weight="duotone" />
+                                    <Icon name="TrendUpIcon" size={28} weight="duotone" />
                                 </div>
                                 <div className="stat-content">
                                     <span className="stat-label">Total Credits</span>
@@ -163,7 +182,7 @@ const UserWalletPage = () => {
 
                             <div className="stat-card debit">
                                 <div className="stat-icon-wrapper">
-                                    <Icon name="TrendingDown" size={28} weight="duotone" />
+                                    <Icon name="TrendDownIcon" size={28} weight="duotone" />
                                 </div>
                                 <div className="stat-content">
                                     <span className="stat-label">Total Debits</span>
@@ -173,7 +192,7 @@ const UserWalletPage = () => {
 
                             <div className="stat-card transactions">
                                 <div className="stat-icon-wrapper">
-                                    <Icon name="Receipt" size={28} weight="duotone" />
+                                    <Icon name="ReceiptIcon" size={28} weight="duotone" />
                                 </div>
                                 <div className="stat-content">
                                     <span className="stat-label">Transactions</span>
@@ -192,21 +211,21 @@ const UserWalletPage = () => {
                                     className={`filter-tab ${filterType === 'all' ? 'active' : ''}`}
                                     onClick={() => setFilterType('all')}
                                 >
-                                    <Icon name="List" size={16} />
+                                    <Icon name="ListIcon" size={16} />
                                     All
                                 </button>
                                 <button
                                     className={`filter-tab ${filterType === 'credit' ? 'active' : ''}`}
                                     onClick={() => setFilterType('credit')}
                                 >
-                                    <Icon name="ArrowLineUp" size={16} />
+                                    <Icon name="ArrowLineUpIcon" size={16} />
                                     Credits
                                 </button>
                                 <button
                                     className={`filter-tab ${filterType === 'debit' ? 'active' : ''}`}
                                     onClick={() => setFilterType('debit')}
                                 >
-                                    <Icon name="ArrowLineDown" size={16} />
+                                    <Icon name="ArrowLineDownIcon" size={16} />
                                     Debits
                                 </button>
                             </div>
@@ -214,7 +233,7 @@ const UserWalletPage = () => {
 
                         {filteredTransactions.length === 0 ? (
                             <div className="empty-state">
-                                <Icon name="Receipt" size={64} weight="thin" />
+                                <Icon name="ReceiptIcon" size={64} weight="thin" />
                                 <h3>No transactions yet</h3>
                                 <p>
                                     {filterType === 'all'
@@ -228,7 +247,7 @@ const UserWalletPage = () => {
                                     <div key={tx.id} className={`transaction-card ${tx.transactionType.toLowerCase()}`}>
                                         <div className="tx-left">
                                             <Icon
-                                                name={tx.transactionType === 'Credit' ? 'ArrowLineUp' : 'ArrowLineDown'}
+                                                name={tx.transactionType === 'Credit' ? 'ArrowLineUpIcon' : 'ArrowLineDownIcon'}
                                                 size={32}
                                                 weight="duotone"
                                             />
@@ -266,14 +285,14 @@ const UserWalletPage = () => {
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>
-                                <Icon name="CreditCard" size={24} />
+                                <Icon name="CreditCardIcon" size={24} />
                                 Top Up Wallet
                             </h2>
                             <button
                                 className="btn-close"
                                 onClick={() => setShowTopUpModal(false)}
                             >
-                                <Icon name="X" size={20} />
+                                <Icon name="XCircleIcon" size={20} />
                             </button>
                         </div>
 
@@ -286,7 +305,7 @@ const UserWalletPage = () => {
                             <form onSubmit={handleTopUp}>
                                 <div className="form-group">
                                     <label htmlFor="topup-amount">
-                                        <Icon name="Money" size={18} />
+                                        <Icon name="MoneyIcon" size={18} />
                                         Top-Up Amount (ZAR)
                                     </label>
                                     <input

@@ -24,7 +24,7 @@
     public DateTime TransactionDate { get; set; } = DateTime.UtcNow;
 
     [StringLength(255)]
-    public string Reference { get; set; } = string.Empty;
+    public string? Reference { get; set; } = string.Empty;
 
     [Column(TypeName = "decimal(20, 2)")]
     public decimal BalanceAfter { get; set; }

@@ -1,5 +1,5 @@
 import {
-    UserIcon, UserCircleIcon, UserGearIcon, UsersIcon, UsersThreeIcon,
+    TrendUpIcon, TrendDownIcon, ChartLineDownIcon, BasketIcon ,TruckIcon, ShippingContainerIcon,HandshakeIcon, TreasureChestIcon, UserIcon, UserCircleIcon, UserGearIcon, UsersIcon, UsersThreeIcon,
     ShoppingCartIcon, ShoppingCartSimpleIcon, ShoppingBagIcon, BagIcon,
     WalletIcon, MoneyIcon, CreditCardIcon, CoinsIcon, CurrencyDollarIcon,
     PackageIcon, CubeIcon, StackIcon,
@@ -72,7 +72,7 @@ export const Icons = {
 
     // Trends & Analytics
     ChartLineIcon, ChartLineUpIcon, ChartBarIcon, ChartBarHorizontalIcon,
-    ChartPieIcon, ChartDonutIcon,
+    ChartPieIcon, ChartDonutIcon,ChartLineDownIcon,TrendUpIcon, TrendDownIcon,
 
     // Navigation Arrows
     ArrowUpIcon, ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon,
@@ -178,7 +178,10 @@ export const Icons = {
     // Miscellaneous
     GiftIcon, BalloonIcon, TargetIcon, CrosshairIcon,
     FlagIcon, FlagBannerIcon, BookmarkIcon,
-    BookOpenIcon, BookIcon, BookBookmarkIcon, BooksIcon, NewspaperIcon
+    BookOpenIcon, BookIcon, BookBookmarkIcon, BooksIcon, NewspaperIcon,
+    TreasureChestIcon, HandshakeIcon,ShippingContainerIcon, TruckIcon,
+    BasketIcon
+
 };
 
 // Helper component for easy icon usage
@@ -208,4 +211,4 @@ export const Icon = ({
     );
 };
 
-export default Icons;
+export default Icon;

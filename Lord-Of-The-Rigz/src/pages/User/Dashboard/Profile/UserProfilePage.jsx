@@ -1,8 +1,8 @@
 // src/pages/UserProfilePage.jsx
 import React, { useState, useEffect } from 'react';
-import { useAuthLegacy } from '../context/AuthContext';
-import { Icon } from '../components/common/SiteIcons';
-import api from '../services/api/api';
+import {useAuthLegacy} from "../../../../context/AuthContext.jsx";
+import {Icon} from "../../../../assets/icons/SiteIcons.jsx"
+import api from "../../../../services/api/api.js";
 import './UserProfilePage.css';
 
 const UserProfilePage = () => {

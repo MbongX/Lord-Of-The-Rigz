@@ -15,7 +15,7 @@ export const useWalletContext = () => {
 };
 
 export const WalletsProvider = ({children}) => {
-   const { wallet: authWallet, updateWallet: updateAuthWallet, user } = useAuthLegacy();
+   const { wallet: authWallet, updateWallet: updateAuthWallet, user, isAdmin } = useAuthLegacy();
    const [wallets, setWallets] = useState([]);
    const [transactions, setTransactions] = useState([]);
    const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ export const WalletsProvider = ({children}) => {
 
    //let's first start with Get,Post,Put and Delete
    const getAllWallets = useCallback(async () => {
-       if (!authWallet?.id) return;
+       //if (!authWallet?.sub) return;
 
        setLoading(true);
        setError(null);
@@ -31,6 +31,8 @@ export const WalletsProvider = ({children}) => {
        try
        {
            const response = await walletAccountService.getAllWallets();
+           console.log("-=: Console Dump from Wallet Context for all wallets api call :=-");
+           console.log(response);
            setWallets(response);
            return response;
        }
@@ -44,14 +46,14 @@ export const WalletsProvider = ({children}) => {
        {
            setLoading(false);
        }
-   }, [wallets]);
+   }, []);
 
    // Obtain all wallets when deps changes
    useEffect(() => {
         //debugging
         console.log("-=:Wallets Provider Mounted:=-");
         getAllWallets();
-   },[getAllWallets])
+   },[])
 
    const getWalletById = useCallback(async (walletId) => {
        if (!authWallet?.id) return;
@@ -164,7 +166,7 @@ export const WalletsProvider = ({children}) => {
    }, [authWallet?.id, updateAuthWallet]);
 
    //assign new wallet to user
-    const createNewuserWallet = useCallback(async (userId) => {
+    const createNewUserWallet = useCallback(async (userId) => {
         if (!authWallet?.id) return null;
 
         setLoading(true);
@@ -181,14 +183,14 @@ export const WalletsProvider = ({children}) => {
             console.log("Error creating a new wallet for user: ",error);
             setError(error || "Failed to assign a new wallet to user")
         }
-    },[wallets, updateAuthWallet]);
+    },[updateAuthWallet]);
 
-   const topUp = useCallback(async (amount, reference = null) => {
-       if (!authWallet?.id) {
+   const topUp = useCallback(async (id,requestData) => {
+       /*if (!authWallet?.id) {
            throw new Error('No wallet available');
        }
-
-       if (amount <= 0) {
+*/
+       if (requestData.amount <= 0) {
            throw new Error('Amount must be greater than zero');
        }
 
@@ -196,18 +198,21 @@ export const WalletsProvider = ({children}) => {
        setError(null);
 
        try {
-           const response = await api.post(`/wallets/${authWallet.id}/credit`, {
-               amount,
-               reference: reference || `Top-up: R${amount.toFixed(2)}`
+           const response = await walletAccountService.creditWallet(id, {
+               Amount: requestData.Amount,
+               Reference: requestData.Reference || `Top-up: R${requestData.amount}`
            });
 
-           updateAuthWallet(response.data);
-           await loadTransactions(); // Refresh transactions
+           if(isAdmin)
+           {
+               updateAuthWallet(response);
+               await loadTransactions(); // Refresh transactions
+           }
 
-           return response.data;
+           return response;
        } catch (err) {
            console.error('Error topping up wallet:', err);
-           const errorMsg = err.response?.data?.message || 'Top-up failed';
+           const errorMsg = err.response?.message || 'Top-up failed';
            setError(errorMsg);
            throw new Error(errorMsg);
        } finally {
@@ -232,9 +237,9 @@ export const WalletsProvider = ({children}) => {
        setError(null);
 
        try {
-           const response = await api.post(`/wallets/${authWallet.id}/debit`, {
-               amount,
-               reference: reference || `Payment: R${amount.toFixed(2)}`
+           const response = await walletAccountService.debitWallet(authWallet.id, {
+               amount},
+               {reference: reference || `Payment: R${amount.toFixed(2)}`
            });
 
            updateAuthWallet(response.data);
@@ -263,7 +268,8 @@ export const WalletsProvider = ({children}) => {
        getAllWallets,
        getWalletByUserId,
        getWalletTransactionsByWalletId,
-       getWalletById
+       getWalletById,
+       createNewUserWallet
    };
 
    return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

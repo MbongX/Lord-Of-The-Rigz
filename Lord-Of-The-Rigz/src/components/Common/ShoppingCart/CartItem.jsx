@@ -1,4 +1,4 @@
-import { useShoppingCartContext } from '../../context/ShoppingCartContext.jsx'
+import { useShoppingCartContext } from '../../../context/ShoppingCartContext.jsx'
 import toast from "react-hot-toast";
 import { PrimeIcons } from "primereact/api";
 
