@@ -1,5 +1,5 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useShoppingCartContext } from "../../context/ShoppingCartContext.jsx";
 import CartSidebar from "./ShoppingCart/CartSidebar.jsx";
@@ -8,7 +8,8 @@ import RegisterModal from "./RegisterModal";
 import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
 import { useAuthLegacy } from "../../context/AuthContext.jsx";
 import { ShoppingCart } from "lucide-react";
-import ProfileDropDown from "../../pages/Home/ProfileDropDown.jsx";
+import ProfileDropDown from "../../pages/Home/ProfileDropDownNew.jsx";
+import TopUpModal from "./Wallet/TopUpModal.jsx";
 import "./Header.css";
 
 export default function Header() {
@@ -32,8 +33,19 @@ export default function Header() {
     const [showLogin, setShowLogin] = useState(false);
     const [showRegister, setShowRegister] = useState(false);
     const [showCart, setShowCart] = useState(false);
+    const [showTopUpModal, setShowTopUpModal] = useState(false);
 
     const itemCount = getItemCount();
+
+    // Set up registration success callback
+    useEffect(() => {
+        window.onRegistrationSuccess = () => {
+            setShowTopUpModal(true);
+        };
+        return () => {
+            window.onRegistrationSuccess = null;
+        };
+    }, []);
 
     return (
         <header className="header">
@@ -68,12 +80,6 @@ export default function Header() {
                     {isAuthenticated ? (
                         <div className="user-section">
                             <ProfileDropDown/>
-                            <button
-                                className="btn btn-logout"
-                                onClick={() => logout({ returnTo: window.location.origin })}
-                            >
-                                LOGOUT
-                            </button>
                         </div>
                     ) : (
                         <div className="auth-buttons">
@@ -107,6 +113,14 @@ export default function Header() {
             {showRegister && (
                 <RegisterModal onClose={() => setShowRegister(false)} />
             )}
+            
+            {/* TopUp Modal for new registrations */}
+            <TopUpModal
+                isOpen={showTopUpModal}
+                onClose={() => setShowTopUpModal(false)}
+                requiredAmount={500}
+                persistOnClose={true}
+            />
 
             <div className="header-divider" />
         </header>

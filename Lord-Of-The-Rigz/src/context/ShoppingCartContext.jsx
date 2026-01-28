@@ -2,18 +2,20 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useAuthLegacy } from './AuthContext';
 import { shoppingCartServices } from '../services/api/ShoppingCarts/shoppingCartServices';
 import { checkoutServices } from '../services/api/Checkout/checkoutServices';
+import { useProductContext } from './ProductContext';
 import toast from 'react-hot-toast';
 
 const ShoppingCartContext = createContext();
 
 export const ShoppingCartProvider = ({ children }) => {
   const { user, wallet, isAuthenticated } = useAuthLegacy();
+  const { getAllProducts } = useProductContext();
   const [cart, setCart] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pendingOperations, setPendingOperations] = useState(0);
 
-  const walletId = wallet?.WalletAccountID || wallet?.WalletID || null;
+  const walletId = wallet?.WalletAccountID || wallet?.WalletID || wallet?.id || null;
 
   // Load cart from server when user is authenticated
   const refreshCart = useCallback(async () => {
@@ -53,7 +55,7 @@ export const ShoppingCartProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, walletId]);
+  }, [isAuthenticated, walletId, getAllProducts]);
 
   // Initial load and when auth state changes
   useEffect(() => {
@@ -80,7 +82,7 @@ export const ShoppingCartProvider = ({ children }) => {
     setPendingOperations(prev => prev + 1);
     try {
       await shoppingCartServices.addItemToCart(walletId, productId, quantity);
-      await refreshCart();
+      await Promise.all([refreshCart(), getAllProducts()]); // Refresh cart and products for live stock
       toast.success("Item added to cart");
       return true;
     } catch (error) {
@@ -90,7 +92,7 @@ export const ShoppingCartProvider = ({ children }) => {
     } finally {
       setPendingOperations(prev => prev - 1);
     }
-  }, [isAuthenticated, walletId, refreshCart]);
+  }, [isAuthenticated, walletId, refreshCart, getAllProducts]);
 
   // Update item quantity
   const updateItemQuantity = useCallback(async (cartItemId, quantity) => {
@@ -99,7 +101,7 @@ export const ShoppingCartProvider = ({ children }) => {
     setPendingOperations(prev => prev + 1);
     try {
       await shoppingCartServices.updateCartItemQuantity(cartItemId, { quantity });
-      await refreshCart();
+      await Promise.all([refreshCart(), getAllProducts()]); // Refresh cart and products for live stock
       toast.success("Quantity updated");
       return true;
     } catch (error) {
@@ -109,7 +111,7 @@ export const ShoppingCartProvider = ({ children }) => {
     } finally {
       setPendingOperations(prev => prev - 1);
     }
-  }, [refreshCart]);
+  }, [refreshCart, getAllProducts]);
 
   // Remove item from cart
   const removeItem = useCallback(async (cartItemId) => {
@@ -118,7 +120,7 @@ export const ShoppingCartProvider = ({ children }) => {
     setPendingOperations(prev => prev + 1);
     try {
       await shoppingCartServices.removeItemFromCart(cartItemId);
-      await refreshCart();
+      await Promise.all([refreshCart(), getAllProducts()]); // Refresh cart and products for live stock
       toast.success("Item removed from cart");
       return true;
     } catch (error) {
@@ -128,7 +130,7 @@ export const ShoppingCartProvider = ({ children }) => {
     } finally {
       setPendingOperations(prev => prev - 1);
     }
-  }, [refreshCart]);
+  }, [refreshCart, getAllProducts]);
 
   // Clear cart
   const clearCart = useCallback(async () => {

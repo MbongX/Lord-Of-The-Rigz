@@ -113,23 +113,24 @@ export const UsersProvider = ({children}) => {
         try
         {
             const data = await usersServices.registerUser(requestData);
-            setUsers([...users, data]);
+            setUsers(prevUsers => [...prevUsers, data]);
             return data;
         }
         catch (error)
         {
-            setError(error.messgae || "Failed to register user");
+            setError(error.message || "Failed to register user");
             console.error("Error registering user");
+            throw error;
         }
-    }, [users]);
+    });
 
     const updateUserById = useCallback(async (id,requestData) => {
         try
         {
             setError(null);
 
-            await usersServices.updateUser(id,requestData);
-            setUsers(users.map(u => u.userID === id ? data : u));
+            const data = await usersServices.updateUser(id,requestData);
+            setUsers(prevUsers => prevUsers.map(u => u.userID === id ? data : u));
             return data;
 
         }
@@ -139,7 +140,7 @@ export const UsersProvider = ({children}) => {
             console.error("Error updating user: ", error);
             return null;
         }
-    }, [users]);
+    }, []);
 
     const updateAccountStatus = useCallback(async (requestData) => {
         try
@@ -147,7 +148,7 @@ export const UsersProvider = ({children}) => {
             setError(null);
 
             const data = await usersServices.updateAccountStatus(requestData);
-            setUsers(users.map(u => u.userID === requestData.userID ? data : u))
+            setUsers(prevUsers => prevUsers.map(u => u.userID === requestData.userID ? data : u))
             return data;
         }
         catch(error)
@@ -156,7 +157,7 @@ export const UsersProvider = ({children}) => {
             console.error("Error updating account status: ", error);
             return null;
         }
-    },[users])
+    }, [])
 
     const value = {
         users,

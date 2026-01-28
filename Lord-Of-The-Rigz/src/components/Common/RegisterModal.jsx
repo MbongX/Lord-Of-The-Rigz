@@ -3,7 +3,7 @@ import { useUsersContext } from "../../context/UsersContext.jsx"
 import "../../styles/cyberpunk.css"
 import toast from "react-hot-toast";
 
-export default function RegisterModal({ onClose }) {
+function RegisterModal({ onClose })  {
     const {users, loadingUser, errorUser, registerUser} = useUsersContext();
     const [formData, setFormData] = useState({
         Firstname: "",
@@ -98,7 +98,13 @@ export default function RegisterModal({ onClose }) {
             //const data = await response.json()
             setSuccess(`Welcome ${data.Username}!`); //Please check your email to verify.
             //navigate("/topUp");
-            setTimeout(onClose, 2000)
+            setTimeout(() => {
+                onClose();
+                // Show TopUpModal with persistence - this will be handled by the parent component
+                if (window.onRegistrationSuccess) {
+                    window.onRegistrationSuccess();
+                }
+            }, 2000)
         } catch (err) {
             setError(err.message)
             toast.error(err.message);
@@ -296,3 +302,5 @@ export default function RegisterModal({ onClose }) {
         </>
     )
 }
+
+export default RegisterModal;

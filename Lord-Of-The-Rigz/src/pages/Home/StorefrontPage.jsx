@@ -25,15 +25,15 @@ const Storefront = () => {
     const user = auth0User || legacyUser || null;
 
     /* Contexts */
-    const {products, getAllProducts} = useProductContext();
-    const {categories, getAllCategories} = useCategoryContext();
+    const {products, getAllProducts, loading: productsLoading} = useProductContext();
+    const {categories, getAllCategories, loading: categoriesLoading} = useCategoryContext();
 
     /* ✅ Cart context – server authoritative */
     const {addItem, isInCart, getItemQuantity} = useShoppingCartContext();
 
     /* State */
     const [filteredProducts, setFilteredProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const loading = productsLoading || categoriesLoading;
 
     const [viewMode, setViewMode] = useState('list');
     const [selectedProduct, setSelectedProduct] = useState(null);
@@ -55,22 +55,22 @@ const Storefront = () => {
     useEffect(() => {
         const initializeData = async () => {
             try {
-                setLoading(true);
+                console.log('🚀 StorefrontPage: Initializing data...');
                 await getAllProducts();
                 await getAllCategories();
+                console.log('✅ StorefrontPage: Data loaded');
             } catch (error) {
                 console.error(error);
                 toast.error('Failed to load products');
-            } finally {
-                setLoading(false);
             }
         };
 
         initializeData();
-    }, [getAllProducts, getAllCategories]);
+    }, []);
 
     /* Apply filters */
     useEffect(() => {
+        console.log('🔍 StorefrontPage: Applying filters...', { productsLength: products.length, categoriesLength: categories.length });
         let filtered = [...products];
 
         if (searchTerm.trim()) {
@@ -109,6 +109,7 @@ const Storefront = () => {
             }
         });
 
+        console.log('✅ StorefrontPage: Filtered products:', filtered.length);
         setFilteredProducts(filtered);
     }, [products, searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
 
@@ -145,6 +146,7 @@ const Storefront = () => {
         <div className="storefront">
             <div className="storefront-header">
                 <h1>Our Products</h1>
+                <p>Debug: Products: {products.length}, Loading: {loading.toString()}, Filtered: {filteredProducts.length}</p>
                 <p>Discover our amazing collection of quality products</p>
             </div>
 
@@ -270,7 +272,7 @@ const ProductCard = ({product, categories, onQuickView, onAddToCart}) => {
             <img src={imageUrl} alt={product.productName}/>
             <h3>{product.productName}</h3>
             <p>{categoryName}</p>
-            <p>R{product.price?.toFixed(2)}</p>
+            <div className="price">R{product.price?.toFixed(2)}</div>
             
             <div className="stock-info">
                 {isOutOfStock ? (
@@ -280,14 +282,16 @@ const ProductCard = ({product, categories, onQuickView, onAddToCart}) => {
                 )}
             </div>
 
-            <button onClick={() => onQuickView(product)}>Quick View</button>
-            <button
-                onClick={() => onAddToCart(product)}
-                disabled={isOutOfStock}
-                className={isOutOfStock ? 'disabled' : ''}
-            >
-                {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-            </button>
+            <div className="card-actions">
+                <button onClick={() => onQuickView(product)}>Quick View</button>
+                <button
+                    onClick={() => onAddToCart(product)}
+                    disabled={isOutOfStock}
+                    className={isOutOfStock ? 'disabled' : ''}
+                >
+                    {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+                </button>
+            </div>
         </div>
     );
 };

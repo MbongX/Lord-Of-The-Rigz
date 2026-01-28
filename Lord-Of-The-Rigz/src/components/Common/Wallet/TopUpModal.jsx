@@ -1,22 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthLegacy } from '../../../context/AuthContext.jsx';
-import { walletServices } from '../../../services/api/WalletAccounts/walletAccountServices.js';
+import { useWalletContext } from '../../../context/WalletContext.jsx';
 import toast from 'react-hot-toast';
 import './TopUpModal.css';
 
-export default function TopUpModal({ isOpen, onClose, requiredAmount = 500, persistOnClose = false }) {
-    const { wallet, refreshWallet } = useAuthLegacy();
+export default function TopUpModal({ isOpen, onClose, requiredAmount = 500 }) {
+    const { token, user } = useAuthLegacy();
+    const { topUp, refreshWallet, wallet: authWallet } = useWalletContext();
     const [amount, setAmount] = useState(requiredAmount);
     const [isProcessing, setIsProcessing] = useState(false);
-    const [showPersistWarning, setShowPersistWarning] = useState(false);
+    const [walletId, setWalletId] = useState(null);
 
     useEffect(() => {
-        if (isOpen && wallet?.Balance >= requiredAmount) {
-            setShowPersistWarning(false);
-        } else if (isOpen && persistOnClose) {
-            setShowPersistWarning(true);
+        if (token) {
+            try {
+                // Decode JWT to get wallet ID from token
+                const payload = token.split('.')[1];
+                const decoded = JSON.parse(atob(payload));
+                // Try different possible wallet ID fields
+                const id = decoded.WalletAccountID || decoded.walletId || decoded.walletID || decoded.walletid;
+                setWalletId(id);
+            } catch (error) {
+                console.error('Error decoding token:', error);
+            }
         }
-    }, [isOpen, wallet?.Balance, requiredAmount, persistOnClose]);
+    }, [token]);
 
     const handleTopUp = async () => {
         if (amount < requiredAmount) {
@@ -24,39 +32,39 @@ export default function TopUpModal({ isOpen, onClose, requiredAmount = 500, pers
             return;
         }
 
+        // Use wallet ID from token or from authWallet as fallback
+        const id = walletId || authWallet?.WalletAccountID || authWallet?.id || authWallet?.walletID;
+        
+        if (!id) {
+            toast.error('Wallet ID not found');
+            return;
+        }
+
         setIsProcessing(true);
         try {
-            const result = await walletServices.topUp(wallet.WalletAccountID, amount);
-            if (result) {
-                toast.success(`Successfully topped up R${amount}`);
-                await refreshWallet();
-                setShowPersistWarning(false);
-                if (!persistOnClose || wallet?.Balance + amount >= requiredAmount) {
-                    onClose();
-                }
-            }
+            const result = await topUp(id, {
+                Amount: amount,
+                Reference: `Top-up R ${amount.toFixed(2)}`
+            });
+            
+            toast.success(`Successfully topped up R${amount}`);
+            await refreshWallet();
+            onClose(); // Always close after successful top-up
         } catch (error) {
             console.error('Top-up failed:', error);
-            toast.error(error.response?.data?.message || 'Top-up failed');
+            toast.error(error.response?.data?.message || error.message || 'Top-up failed');
         } finally {
             setIsProcessing(false);
         }
     };
 
     const handleClose = () => {
-        if (persistOnClose && showPersistWarning) {
-            const confirmClose = window.confirm(
-                'You haven\'t completed the required minimum deposit. Are you sure you want to close this modal?'
-            );
-            if (!confirmClose) return;
-        }
-        setShowPersistWarning(false);
-        onClose();
+        onClose(); // Simply close without any persistence
     };
 
     if (!isOpen) return null;
 
-    const currentBalance = wallet?.Balance || 0;
+    const currentBalance = authWallet?.Balance || 0;
     const newBalance = currentBalance + amount;
     const meetsRequirement = newBalance >= requiredAmount;
 
@@ -69,16 +77,6 @@ export default function TopUpModal({ isOpen, onClose, requiredAmount = 500, pers
                 </div>
                 
                 <div className="topup-modal-content">
-                    {showPersistWarning && (
-                        <div className="persist-warning">
-                            <h3>⚠️ Action Required</h3>
-                            <p>
-                                A minimum deposit of R{requiredAmount} is required to continue using the platform.
-                                This modal will persist until the requirement is met.
-                            </p>
-                        </div>
-                    )}
-
                     <div className="balance-display">
                         <div className="current-balance">
                             <span className="balance-label">Current Balance:</span>
@@ -135,7 +133,7 @@ export default function TopUpModal({ isOpen, onClose, requiredAmount = 500, pers
                         className="btn-cancel"
                         disabled={isProcessing}
                     >
-                        {persistOnClose ? 'Skip for Now' : 'Cancel'}
+                        Cancel
                     </button>
                     <button
                         onClick={handleTopUp}

@@ -1,3 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+    --primary-font: 'Orbitron', sans-serif;
+}
+
+* {
+    font-family: var(--primary-font);
+}
+
 .productCard{
     border: 1px solid #181717;
     border-radius: 10px;

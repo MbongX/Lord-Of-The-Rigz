@@ -32,6 +32,8 @@ const UserWalletPage = () => {
     const [filterType, setFilterType] = useState('all'); // all, credit, debit
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [topUpLoading, setTopUpLoading] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const transactionsPerPage = 10;
 
     useEffect(() => {
         if (wallet?.walletID) {
@@ -79,6 +81,21 @@ const UserWalletPage = () => {
         if (filterType === 'debit') return tx.transactionType === 'Debit';
         return true;
     });
+
+    // Pagination logic
+    const indexOfLastTransaction = currentPage * transactionsPerPage;
+    const indexOfFirstTransaction = indexOfLastTransaction - transactionsPerPage;
+    const currentTransactions = filteredTransactions.slice(indexOfFirstTransaction, indexOfLastTransaction);
+    const totalPages = Math.ceil(filteredTransactions.length / transactionsPerPage);
+
+    const handlePageChange = (pageNumber) => {
+        setCurrentPage(pageNumber);
+    };
+
+    // Reset page when filter changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [filterType]);
 
     const getTotalCredits = () => {
         return transactions
@@ -242,8 +259,9 @@ const UserWalletPage = () => {
                                 </p>
                             </div>
                         ) : (
-                            <div className="transactions-list">
-                                {filteredTransactions.map(tx => (
+                            <>
+                                <div className="transactions-list">
+                                    {currentTransactions.map(tx => (
                                     <div key={tx.id} className={`transaction-card ${tx.transactionType.toLowerCase()}`}>
                                         <div className="tx-left">
                                             <Icon
@@ -274,6 +292,57 @@ const UserWalletPage = () => {
                                     </div>
                                 ))}
                             </div>
+                            
+                            {/* Pagination Controls */}
+                            {totalPages > 1 && (
+                                <div className="pagination">
+                                    <button
+                                        className="pagination-btn"
+                                        onClick={() => handlePageChange(currentPage - 1)}
+                                        disabled={currentPage === 1}
+                                    >
+                                        <Icon name="CaretLeftIcon" size={16} />
+                                        Previous
+                                    </button>
+                                    
+                                    <div className="pagination-pages">
+                                        {[...Array(totalPages)].map((_, idx) => {
+                                            const pageNum = idx + 1;
+                                            if (
+                                                pageNum === 1 ||
+                                                pageNum === totalPages ||
+                                                (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+                                            ) {
+                                                return (
+                                                    <button
+                                                        key={pageNum}
+                                                        className={`pagination-page ${currentPage === pageNum ? 'active' : ''}`}
+                                                        onClick={() => handlePageChange(pageNum)}
+                                                    >
+                                                        {pageNum}
+                                                    </button>
+                                                );
+                                            } else if (
+                                                pageNum === currentPage - 2 ||
+                                                pageNum === currentPage + 2
+                                            ) {
+                                                return <span key={pageNum} className="pagination-ellipsis">...</span>;
+                                            }
+                                            return null;
+                                        })}
+                                    </div>
+                                    
+                                    <button
+                                        className="pagination-btn"
+                                        onClick={() => handlePageChange(currentPage + 1)}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        Next
+                                        <Icon name="CaretRightIcon" size={16} />
+                                    </button>
+                                </div>
+                            )}
+                            </>
                         )}
                     </div>
                 </>

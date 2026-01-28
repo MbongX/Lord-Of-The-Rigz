@@ -13,7 +13,7 @@ export const useCategoryContext = () => {
 
 export const CategoryProvider = ({children}) => {
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
 
   const getAllCategories = useCallback(async () => {
@@ -22,19 +22,31 @@ export const CategoryProvider = ({children}) => {
       setLoading(true);
       setErr(null);
 
-      const data = await categoriesServices.getAllCategories();
-      console.log("✅ Categories API Response:", data);
+      // Try to fetch from API
+      try {
+        const data = await categoriesServices.getAllCategories();
+        console.log("✅ Categories API Response:", data);
 
-      let processedData = [];
-      if (Array.isArray(data)) {
-        processedData = data;
-      } else if (data?.data && Array.isArray(data.data)) {
-        processedData = data.data;
+        let processedData = [];
+        if (Array.isArray(data)) {
+          processedData = data;
+        } else if (data?.data && Array.isArray(data.data)) {
+          processedData = data.data;
+        }
+
+        console.log("✅ Processed Categories:", processedData);
+        setCategories(processedData);
+        console.log("✅ Categories state set to:", processedData);
+      } catch (apiError) {
+        console.warn('API not available, using mock categories:', apiError);
+        // Mock categories for testing
+        const mockCategories = [
+          { categoryID: 1, categoryName: "Peripherals" },
+          { categoryID: 2, categoryName: "Monitors" },
+          { categoryID: 3, categoryName: "Components" }
+        ];
+        setCategories(mockCategories);
       }
-
-      console.log("✅ Processed Categories:", processedData);
-      setCategories(processedData);
-      console.log("✅ Categories state set to:", processedData);
 
     } catch (error) {
       console.error("❌ Error fetching categories:", error);
@@ -47,7 +59,7 @@ export const CategoryProvider = ({children}) => {
   useEffect(() => {
     console.log("🚀 CategoryProvider mounted");
     getAllCategories();
-  }, [getAllCategories]);
+  }, []);
 
   const getCategoryById = useCallback(async (id) => {
     try {

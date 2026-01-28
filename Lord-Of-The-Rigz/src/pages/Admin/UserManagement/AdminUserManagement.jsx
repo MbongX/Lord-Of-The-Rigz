@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {Icon, Icons} from "../../../assets/icons/SiteIcons.jsx"
 //import api from '../../services/api/api';
 import { useUsersContext } from "../../../context/UsersContext.jsx";
-import './AdminUserManagement.css';
+import "../../../styles/admin-styles.css";
 import RoleBadges from './RoleBadges.jsx'
 
 
@@ -117,17 +117,20 @@ const AdminUserManagement = () => {
     }
 
     return (
-        <div className="admin-user-management">
+        <div className="admin-page">
             <div className="page-header">
-                <h1>
-                    <Icon name="UsersIcon" size={36} />
-                    User Management
-                </h1>
+                <div className="header-left">
+                    <h1>
+                        <Icon name="UsersIcon" size={36} />
+                        User Management
+                    </h1>
+                </div>
                 <div className="header-controls">
                     <div className="search-box">
                         {/* <Icons name="MagnifyingGlassIcon" size={18} /> */}
                         <input
                             type="text"
+                            className="form-control"
                             placeholder="Search users..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -141,8 +144,12 @@ const AdminUserManagement = () => {
                 </div>
             </div>
 
-            <div className="users-table-container">
-                <table className="users-table">
+            <div className="admin-card">
+                <div className="card-header">
+                    <h2 className="card-title">Users List</h2>
+                </div>
+                <div className="admin-table">
+                    <table>
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -213,6 +220,7 @@ const AdminUserManagement = () => {
                         ))}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     );

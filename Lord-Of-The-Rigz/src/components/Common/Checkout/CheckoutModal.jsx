@@ -11,6 +11,7 @@ export default function CheckoutModal({ isOpen, onClose, onCheckoutComplete }) {
     const [isProcessing, setIsProcessing] = useState(false);
     
     const subtotal = getTotal();
+    // UI-only delivery cost display (authoritative calc is in context)
     const deliveryCost = deliveryOption === 'delivery' ? (subtotal > 5000 ? 250 : 75) : 0;
     const total = subtotal + deliveryCost;
     

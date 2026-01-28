@@ -10,7 +10,7 @@ const ProductQuickView = ({ product, categories, onClose, onAddToCart }) => {
 
     const handleQuantityChange = (e) => {
         const value = parseInt(e.target.value);
-        if (value > 0 && value <= product.productQuantity) {
+        if (value > 0 && value <= (product.stockQuantity || 0)) {
             setQuantity(value);
         }
     };
@@ -66,21 +66,21 @@ const ProductQuickView = ({ product, categories, onClose, onAddToCart }) => {
                         <div className="price-stock-info">
                             <div className="price-section">
                                 <span className="price-label">Price</span>
-                                <span className="price-value">R{product.Price?.toFixed(2)}</span>
+                                <span className="price-value">R{product.price?.toFixed(2)}</span>
                             </div>
 
                             <div className="stock-section">
                                 <span className="stock-label">Stock</span>
-                                <span className={`stock-value ${product.StockQuantity > 0 ? 'in-stock' : 'out-of-stock'}`}>
-                  {product.StockQuantity > 0
-                      ? `${product.StockQuantity} available`
+                                <span className={`stock-value ${(product.stockQuantity || 0) > 0 ? 'in-stock' : 'out-of-stock'}`}>
+                  {(product.stockQuantity || 0) > 0
+                      ? `${product.stockQuantity} available`
                       : 'Out of stock'}
                 </span>
                             </div>
                         </div>
 
                         {/* Quantity Selector */}
-                        {product.StockQuantity > 0 && (
+                        {(product.stockQuantity || 0) > 0 && (
                             <div className="quantity-selector">
                                 <label className="quantity-label">Quantity</label>
                                 <div className="quantity-input-group">
@@ -93,14 +93,14 @@ const ProductQuickView = ({ product, categories, onClose, onAddToCart }) => {
                                     <input
                                         type="number"
                                         min="1"
-                                        max={product.StockQuantity}
+                                        max={product.stockQuantity || 0}
                                         value={quantity}
                                         onChange={handleQuantityChange}
                                         className="quantity-input"
                                     />
                                     <button
                                         className="quantity-btn"
-                                        onClick={() => setQuantity(Math.min(product.StockQuantity, quantity + 1))}
+                                        onClick={() => setQuantity(Math.min(product.stockQuantity || 0, quantity + 1))}
                                     >
                                         +
                                     </button>
@@ -127,7 +127,7 @@ const ProductQuickView = ({ product, categories, onClose, onAddToCart }) => {
                             <button
                                 className="btn btn-primary"
                                 onClick={handleAddToCart}
-                                disabled={product.StockQuantity === 0}
+                                disabled={(product.stockQuantity || 0) === 0}
                             >
                                 Add to Cart
                             </button>

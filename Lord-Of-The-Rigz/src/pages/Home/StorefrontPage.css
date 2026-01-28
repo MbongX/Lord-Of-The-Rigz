@@ -113,9 +113,25 @@
 
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
+    padding: 1rem 0;
     animation: fadeIn 0.5s ease-in;
+}
+
+@media (max-width: 1200px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
 }
 
 @keyframes fadeIn {
@@ -132,6 +148,10 @@
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 450px;
 }
 
 .product-card::before {
@@ -167,6 +187,7 @@
     object-fit: cover;
     border-radius: 6px;
     margin-bottom: 1rem;
+    flex-shrink: 0;
 }
 
 .product-card h3 {
@@ -175,16 +196,72 @@
     margin-bottom: 0.5rem;
     font-weight: 700;
     text-shadow: 0 0 5px rgba(0, 255, 65, 0.3);
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .product-card p {
     color: rgba(0, 255, 65, 0.8);
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
+    flex-grow: 1;
+    line-height: 1.4;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 
 .product-card .stock-info {
     margin: 1rem 0;
+    flex-shrink: 0;
+}
+
+.product-card .price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #00ff41;
+    margin: 0.5rem 0;
+    flex-shrink: 0;
+}
+
+.product-card .card-actions {
+    margin-top: auto;
+    padding-top: 1rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.product-card button {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent-color);
+    background: rgba(0, 255, 65, 0.1);
+    color: var(--text-primary);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.product-card button:hover:not(:disabled) {
+    background: rgba(0, 255, 65, 0.2);
+    box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+    transform: translateY(-1px);
+}
+
+.product-card button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: #666;
+    color: #666;
 }
 
 .stock-count {

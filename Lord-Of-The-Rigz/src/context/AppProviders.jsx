@@ -10,15 +10,14 @@ import {OrderProvider} from "./OrderContext.jsx"
 import {WalletsProvider} from "./WalletContext.jsx";
 import RegistrationWrapper from "../components/Common/Auth/RegistrationWrapper.jsx";
 
-//wrapping all providers
 export const AppProviders = ({children}) => {
     return (
             <AuthProvider>
                 <UsersProvider>
                     <WalletsProvider>
-                        <ShoppingCartProvider>
-                            <OrderProvider>
-                                <ProductProvider>
+                        <ProductProvider>
+                            <ShoppingCartProvider>
+                                <OrderProvider>
                                     <CartProvider>
                                         <CategoryProvider>
                                             <SupplierProvider>
@@ -28,9 +27,9 @@ export const AppProviders = ({children}) => {
                                             </SupplierProvider>
                                         </CategoryProvider>
                                     </CartProvider>
-                                </ProductProvider>
-                            </OrderProvider>
-                        </ShoppingCartProvider>
+                                </OrderProvider>
+                            </ShoppingCartProvider>
+                        </ProductProvider>
                     </WalletsProvider>
                 </UsersProvider>
             </AuthProvider>

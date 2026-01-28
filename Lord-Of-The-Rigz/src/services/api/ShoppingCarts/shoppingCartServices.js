@@ -73,14 +73,5 @@ export const shoppingCartServices = {
     return response.data;
   },
 
-  // ======================================================
-  // CHECKOUT CATRT
-  // ======================================================
-
-  checkout: async (walletId) =>{
-    const response = await api.post("/shoppingcart/checkout", {
-      walletId
-    });
-    return response.data;
-  }
+  // Note: Checkout is handled by checkoutServices - this method is deprecated
 };

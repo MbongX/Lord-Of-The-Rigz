@@ -20,6 +20,7 @@ import AdminUserManagement from "./pages/Admin/UserManagement/AdminUserManagemen
 import AdminBackorder from "./pages/Admin/Backorder/AdminBackorder.jsx";
 import UserWalletPage from "./pages/User/Wallet/UserWalletPage.jsx";
 import UserProfilePage from "./pages/User/Dashboard/Profile/UserProfilePage.jsx"
+import TopUpModal from "./pages/User/Wallet/TopUpModal.jsx"
 // import SupplierManagement from "./pages/Admin/SupplierManagement"
 // import OrderHistory from "./pages/Admin/OrderHistory"
 
@@ -38,7 +39,7 @@ function AppLayout() {
                     {/* Public Routes || Storefront - Open to everyone */}
                     <Route path="/"
                            element={
-                                <ProtectedRoute requireFundedWallet={false}>
+                                <ProtectedRoute>
                                     <StorefrontPage />
                                 </ProtectedRoute>
                            }

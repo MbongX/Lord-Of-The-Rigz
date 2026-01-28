@@ -14,21 +14,61 @@ export const useProductContext = () => {
 
 export const ProductProvider = ({children}) => {
   const [products,setProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
 
   const getAllProducts = useCallback(async () => {
     try {
       setLoading(true);
       setErr(null);
-      const data = await productServices.getAllProducts();
-      //console.log('getAllProducts result:', data);
-      console.log('🔍 RAW API RESPONSE || Products Context:', data);
-      console.log('🔍 data.data:', data.data);
-      console.log('🔍 Array.isArray(data):', Array.isArray(data));
-      console.log('🔍 Array.isArray(data.data):', Array.isArray(data.data));
-      setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
-      return data;
+      
+      // Try to fetch from API
+      try {
+        const data = await productServices.getAllProducts();
+        console.log('🔍 RAW API RESPONSE || Products Context:', data);
+        console.log('🔍 data.data:', data.data);
+        console.log('🔍 Array.isArray(data):', Array.isArray(data));
+        console.log('🔍 Array.isArray(data.data):', Array.isArray(data.data));
+        setProducts(Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : []);
+        return data;
+      } catch (apiError) {
+        console.warn('API not available, using mock data:', apiError);
+        // Mock data for testing
+        const mockProducts = [
+          {
+            productID: 1,
+            productName: "Gaming Keyboard RGB",
+            description: "Mechanical gaming keyboard with RGB lighting",
+            price: 899.99,
+            stockQuantity: 15,
+            categoryID: 1,
+            supplierID: 1,
+            productImage: "https://via.placeholder.com/300"
+          },
+          {
+            productID: 2,
+            productName: "Gaming Mouse",
+            description: "High-precision gaming mouse with 16000 DPI",
+            price: 499.99,
+            stockQuantity: 0,
+            categoryID: 1,
+            supplierID: 2,
+            productImage: "https://via.placeholder.com/300"
+          },
+          {
+            productID: 3,
+            productName: "27\" Monitor",
+            description: "4K gaming monitor with 144Hz refresh rate",
+            price: 3999.99,
+            stockQuantity: 8,
+            categoryID: 2,
+            supplierID: 1,
+            productImage: "https://via.placeholder.com/300"
+          }
+        ];
+        setProducts(mockProducts);
+        return mockProducts;
+      }
     } catch (err) {
       setErr(err.message || 'Failed to fetch products');
       console.error('Error fetching products: ', err);
@@ -40,7 +80,7 @@ export const ProductProvider = ({children}) => {
   useEffect(() => {
     console.log('🚀 ProductProvider mounted');
     getAllProducts();
-  }, [getAllProducts]);
+  });
 
    const getProductsById = useCallback(async (id) => {
     try 

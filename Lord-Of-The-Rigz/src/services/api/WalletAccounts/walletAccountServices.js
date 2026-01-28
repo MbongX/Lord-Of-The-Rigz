@@ -49,8 +49,8 @@ export const walletAccountService = {
     },
 
     // POST /api/wallets/{walletId}/topup - Top up user's wallet account
-    topUp: async (walletId, amount) => {
-        const response = await api.post(`/wallets/${walletId}/topup`, { amount });
+    topUp: async (walletId, requestData) => {
+        const response = await api.post(`/wallets/${walletId}/topup`, requestData);
         return response.data;
     },
 
