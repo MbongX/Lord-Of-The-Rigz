@@ -1,145 +1,78 @@
-import React, { useState } from 'react';
-import { getCategoryName } from '../../services/Utils/mappers.js';
-import toast from 'react-hot-toast';
+import React from 'react';
+import Modal from "../../components/Common/Modal";
 import './ProductQuickView.css';
 
-const ProductQuickView = ({ product, categories, onClose, onAddToCart }) => {
-    const [quantity, setQuantity] = useState(1);
-    const categoryName = getCategoryName(product.categoryID, categories);
-    const imageUrl = product.productImage || 'https://via.placeholder.com/400x400?text=No+Image';
+const ProductQuickView = ({ product, isOpen, onClose, onAddToCart }) => {
+  if (!product) return null;
 
-    const handleQuantityChange = (e) => {
-        const value = parseInt(e.target.value);
-        if (value > 0 && value <= product.productQuantity) {
-            setQuantity(value);
-        }
-    };
+  const isOutOfStock = product.stockQuantity === 0;
+  const discountedPrice = product.discountPercentage > 0
+    ? product.price - (product.price * product.discountPercentage / 100)
+    : product.price;
 
-    const handleAddToCart = () => {
-        onAddToCart({ ...product, quantity });
-        setQuantity(1);
-        onClose();
-    };
-
-    const handleBackdropClick = (e) => {
-        if (e.target === e.currentTarget) {
-            onClose();
-        }
-    };
-
-    return (
-        <div className="quick-view-backdrop" onClick={handleBackdropClick}>
-            <div className="quick-view-modal">
-                <button className="close-btn" onClick={onClose}>×</button>
-
-                <div className="quick-view-content">
-                    {/* Product Image */}
-                    <div className="quick-view-image">
-                        <img src={imageUrl} alt={product.productName} />
-                    </div>
-
-                    {/* Product Details */}
-                    <div className="quick-view-details">
-                        <p className="product-category">{categoryName}</p>
-
-                        <h2 className="product-name">{product.productName}</h2>
-
-                        <div className="product-rating">
-                            <div className="stars">
-                                {[...Array(5)].map((_, i) => (
-                                    <span
-                                        key={i}
-                                        className={`star ${i < Math.floor(product.productRating || 0) ? 'filled' : ''}`}
-                                    >
-                    ★
-                  </span>
-                                ))}
-                            </div>
-                            <span className="rating-text">
-                {product.productRating ? `${product.productRating.toFixed(1)} / 5` : 'No ratings'}
-              </span>
-                        </div>
-
-                        <p className="product-description">{product.productDescription}</p>
-
-                        {/* Price and Stock */}
-                        <div className="price-stock-info">
-                            <div className="price-section">
-                                <span className="price-label">Price</span>
-                                <span className="price-value">R{product.Price?.toFixed(2)}</span>
-                            </div>
-
-                            <div className="stock-section">
-                                <span className="stock-label">Stock</span>
-                                <span className={`stock-value ${product.StockQuantity > 0 ? 'in-stock' : 'out-of-stock'}`}>
-                  {product.StockQuantity > 0
-                      ? `${product.StockQuantity} available`
-                      : 'Out of stock'}
-                </span>
-                            </div>
-                        </div>
-
-                        {/* Quantity Selector */}
-                        {product.StockQuantity > 0 && (
-                            <div className="quantity-selector">
-                                <label className="quantity-label">Quantity</label>
-                                <div className="quantity-input-group">
-                                    <button
-                                        className="quantity-btn"
-                                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                    >
-                                        −
-                                    </button>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        max={product.StockQuantity}
-                                        value={quantity}
-                                        onChange={handleQuantityChange}
-                                        className="quantity-input"
-                                    />
-                                    <button
-                                        className="quantity-btn"
-                                        onClick={() => setQuantity(Math.min(product.StockQuantity, quantity + 1))}
-                                    >
-                                        +
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Specifications */}
-                        <div className="product-specs">
-                            <div className="spec">
-                                <span className="spec-label">Product ID:</span>
-                                <span className="spec-value">#{product.productID}</span>
-                            </div>
-                            {product.supplierID && (
-                                <div className="spec">
-                                    <span className="spec-label">Supplier ID:</span>
-                                    <span className="spec-value">#{product.supplierID}</span>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="quick-view-actions">
-                            <button
-                                className="btn btn-primary"
-                                onClick={handleAddToCart}
-                                disabled={product.StockQuantity === 0}
-                            >
-                                Add to Cart
-                            </button>
-                            <button className="btn btn-secondary" onClick={onClose}>
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <Modal isOpen={isOpen} onClose={onClose}>
+      <div className="productquickview-container">
+        <div className="productquickview-image">
+          {isOutOfStock && (
+            <div className="productquickview-outofstock">OUT OF STOCK</div>
+          )}
+          <img src={product.productImage} alt={product.productName} />
         </div>
-    );
+
+        <div className="productquickview-details">
+          <h2 className="productquickview-name">{product.productName}</h2>
+          
+          <div className="productquickview-pricing">
+            {product.discountPercentage > 0 ? (
+              <>
+                <span className="productquickview-price-original">
+                  R {product.price.toFixed(2)}
+                </span>
+                <span className="productquickview-price">
+                  R {discountedPrice.toFixed(2)}
+                </span>
+                <span className="productquickview-discount">
+                  Save {product.discountPercentage}%
+                </span>
+              </>
+            ) : (
+              <span className="productquickview-price">
+                                R {product.price.toFixed(2)}
+              </span>
+            )}
+          </div>
+
+          <p className="productquickview-description">{product.productDescription}</p>
+
+          <div className="productquickview-stock">
+            {isOutOfStock ? (
+              <span className="productquickview-stock-out">Out of Stock</span>
+            ) : product.stockQuantity < 10 ? (
+              <span className="productquickview-stock-low">
+                Only {product.stockQuantity} remaining
+              </span>
+            ) : (
+              <span className="productquickview-stock-available">
+                {product.stockQuantity} in stock
+              </span>
+            )}
+          </div>
+
+          <div className="productquickview-actions">
+            <button
+              className={`cyberpunk-btn ${isOutOfStock ? 'disabled' : ''}`}
+              onClick={() => !isOutOfStock && onAddToCart(product.productID)}
+              disabled={isOutOfStock}
+            >
+              {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
 };
 
 export default ProductQuickView;
+

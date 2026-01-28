@@ -1,137 +1,134 @@
-import React, { useState } from 'react';
-import { useShoppingCart } from '../context/ShoppingCartContext';
-import { useWallet } from '../context/WalletContext';
-import { useAuthLegacy } from '../context/AuthContext';
-import { Icon } from '../components/common/SiteIcons';
-import { useNavigate } from 'react-router-dom';
-import api from '../services/api/api';
+import React, { useState, useEffect } from 'react';
+import {useShoppingCartContext} from "../../../context/ShoppingCartContext";
+import { useWalletContext } from '../../../context/WalletContext';
+import Modal from '../Modal';
 import './CheckoutPage.css';
 
-const CheckoutPage = () => {
-    const { items, getTotal, clearCart } = useShoppingCart();
-    const { wallet, debit } = useWallet();
-    const { user } = useAuthLegacy();
-    const navigate = useNavigate();
-    const [paymentMethod, setPaymentMethod] = useState('wallet');
-    const [loading, setLoading] = useState(false);
+const CheckoutPage = ({ isOpen, onClose, onSuccess }) => {
+  const { cart, cartItems, cartSubtotal, checkout } = useShoppingCartContext();
+  const { wallet, refreshWallet } = useWalletContext();
+  const [deliveryOption, setDeliveryOption] = useState('PICKUP');
+  const [showDeliveryModal, setShowDeliveryModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState(null);
 
-    const total = getTotal();
-    const canPayWithWallet = wallet && wallet.balance >= total;
+  const getDeliveryFee = () => {
+    if (deliveryOption === 'PICKUP') return 0;
+    return cartSubtotal >= 5000 ? 250 : 75;
+  };
 
-    const handleCheckout = async () => {
-        if (paymentMethod === 'wallet' && !canPayWithWallet) {
-            alert(`Insufficient wallet balance. You need R${(total - wallet.balance).toFixed(2)} more.`);
-            return;
-        }
+  const deliveryFee = getDeliveryFee();
+  const totalAmount = cartSubtotal + deliveryFee;
+  const hasSufficientBalance = wallet?.balance >= totalAmount;
 
-        try {
-            setLoading(true);
+  useEffect(() => {
+    if (isOpen) {
+      setShowDeliveryModal(true);
+    }
+  }, [isOpen]);
 
-            const orderData = {
-                userId: user.userId || user.sub,
-                orderItems: items.map(item => ({
-                    productId: item.id,
-                    quantity: item.quantity,
-                    price: item.price
-                })),
-                totalAmount: total,
-                paymentMethod: paymentMethod === 'wallet' ? 'Wallet' : 'Card',
-                orderStatus: 'Pending'
-            };
+  const handleDeliveryConfirm = () => {
+    setShowDeliveryModal(false);
+  };
 
-            const response = await api.post('/orders', orderData);
+  const handleCheckout = async () => {
+    if (!hasSufficientBalance) {
+      setError('Insufficient wallet balance. Please top up your wallet.');
+      return;
+    }
 
-            if (paymentMethod === 'wallet') {
-                await debit(total, `Order #${response.data.id} - ${items.length} items`);
-            }
+    setIsProcessing(true);
+    setError(null);
 
-            clearCart();
-            alert('Order placed successfully!');
-            navigate('/orders');
-        } catch (error) {
-            console.error('Checkout error:', error);
-            alert(error.response?.data?.message || 'Checkout failed');
-        } finally {
-            setLoading(false);
-        }
-    };
+    try {
+      await checkout(deliveryOption);
+      await refreshWallet();
+      alert(`Order placed successfully!`);
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      console.error('Checkout error:', err);
+      setError(err.message || 'Checkout failed. Please try again.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
-    return (
-        <div className="checkout-page">
-            <h1>
-                <Icon name="ShoppingCart" size={32} weight="duotone" />
-                Checkout
-            </h1>
+  if (!isOpen) return null;
 
-            <div className="checkout-content">
-                <div className="order-summary">
-                    <h2>Order Summary</h2>
-                    {items.map(item => (
-                        <div key={item.id} className="summary-item">
-                            <span>{item.name} x{item.quantity}</span>
-                            <span>R {(item.price * item.quantity).toFixed(2)}</span>
-                        </div>
-                    ))}
-                    <div className="summary-total">
-                        <span>Total:</span>
-                        <span>R {total.toFixed(2)}</span>
-                    </div>
-                </div>
-
-                <div className="payment-section">
-                    <h2>Payment Method</h2>
-                    
-                    <div className="payment-options">
-                        <label className={`payment-option ${paymentMethod === 'wallet' ? 'active' : ''}`}>
-                            <input
-                                type="radio"
-                                value="wallet"
-                                checked={paymentMethod === 'wallet'}
-                                onChange={() => setPaymentMethod('wallet')}
-                            />
-                            <Icon name="Wallet" size={24} />
-                            <div>
-                                <span>Wallet Balance</span>
-                                <span className="balance">R {wallet?.balance?.toFixed(2) || '0.00'}</span>
-                            </div>
-                            {!canPayWithWallet && (
-                                <span className="insufficient">Insufficient balance</span>
-                            )}
-                        </label>
-
-                        <label className={`payment-option ${paymentMethod === 'card' ? 'active' : ''}`}>
-                            <input
-                                type="radio"
-                                value="card"
-                                checked={paymentMethod === 'card'}
-                                onChange={() => setPaymentMethod('card')}
-                            />
-                            <Icon name="CreditCard" size={24} />
-                            <span>Credit/Debit Card</span>
-                        </label>
-                    </div>
-
-                    <button 
-                        onClick={handleCheckout} 
-                        disabled={loading || (paymentMethod === 'wallet' && !canPayWithWallet)}
-                        className="btn-place-order"
-                    >
-                        {loading ? (
-                            <>
-                                <div className="spinner-small" />
-                                Processing...
-                            </>
-                        ) : (
-                            <>
-                                <Icon name="CheckCircle" size={20} />
-                                Place Order - R {total.toFixed(2)}
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
+  return (
+    <>
+      <Modal isOpen={showDeliveryModal} onClose={() => setShowDeliveryModal(false)}>
+        <div className="checkoutpage-delivery-modal">
+          <h2>Select Delivery Option</h2>
+          <div className="checkoutpage-delivery-options">
+            <label className={`checkoutpage-delivery-option ${deliveryOption === 'PICKUP' ? 'selected' : ''}`}>
+              <input type="radio" name="delivery" value="PICKUP" checked={deliveryOption === 'PICKUP'} onChange={(e) => setDeliveryOption(e.target.value)} />
+              <div className="checkoutpage-option-content">
+                <h3>Pick-up / Collection</h3>
+                                <p>Free - Collect from our store</p>
+              </div>
+            </label>
+            <label className={`checkoutpage-delivery-option ${deliveryOption === 'DELIVERY' ? 'selected' : ''}`}>
+              <input type="radio" name="delivery" value="DELIVERY" checked={deliveryOption === 'DELIVERY'} onChange={(e) => setDeliveryOption(e.target.value)} />
+              <div className="checkoutpage-option-content">
+                <h3>Delivery</h3>
+                <p>{cartSubtotal >= 5000 ? 'R 250.00 - Includes delivery insurance for high-value orders' : 'R 75.00 - Standard delivery'}</p>
+              </div>
+            </label>
+          </div>
+          <button className="cyberpunk-btn checkoutpage-confirm-btn" onClick={handleDeliveryConfirm}>Confirm Selection</button>
         </div>
-    );
+      </Modal>
+
+      <div className="checkoutpage-overlay" onClick={onClose} />
+      <div className="checkoutpage-container">
+        <div className="checkoutpage-header">
+          <h2>Checkout</h2>
+          <button className="checkoutpage-close" onClick={onClose}>×</button>
+        </div>
+        <div className="checkoutpage-content">
+          <div className="checkoutpage-section">
+            <h3>Order Summary</h3>
+            <div className="checkoutpage-items">
+              {cartItems.map(item => (
+                <div key={item.shoppingCartItemID} className="checkoutpage-item">
+                  <span>{item.product?.productName} x {item.quantity}</span>
+                  <span>R {(item.unitPrice * item.quantity).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="checkoutpage-section">
+            <h3>Delivery Information</h3>
+            <div className="checkoutpage-delivery-info">
+              <div className="checkoutpage-info-row">
+                <span>Delivery Method:</span>
+                <span className="checkoutpage-delivery-method">{deliveryOption === 'PICKUP' ? 'Pick-up / Collection' : 'Delivery'}</span>
+              </div>
+              <button className="cyberpunk-btn-secondary checkoutpage-change-btn" onClick={() => setShowDeliveryModal(true)}>Change Delivery Option</button>
+            </div>
+          </div>
+          <div className="checkoutpage-section">
+            <h3>Payment Summary</h3>
+            <div className="checkoutpage-payment">
+              <div className="checkoutpage-payment-row"><span>Subtotal:</span><span>R {cartSubtotal.toFixed(2)}</span></div>
+              <div className="checkoutpage-payment-row"><span>Delivery Fee:</span><span>R {deliveryFee.toFixed(2)}</span></div>
+              <div className="checkoutpage-payment-row checkoutpage-total"><span>Total:</span><span>R {totalAmount.toFixed(2)}</span></div>
+              <div className="checkoutpage-payment-row checkoutpage-balance">
+                <span>Wallet Balance:</span>
+                <span className={hasSufficientBalance ? 'sufficient' : 'insufficient'}>R {wallet?.balance?.toFixed(2) || '0.00'}</span>
+              </div>
+            </div>
+          </div>
+          {error && <div className="checkoutpage-error">{error}</div>}
+          <div className="checkoutpage-actions">
+            <button className="cyberpunk-btn-secondary" onClick={onClose} disabled={isProcessing}>Cancel</button>
+            <button className="cyberpunk-btn" onClick={handleCheckout} disabled={isProcessing || !hasSufficientBalance}>{isProcessing ? 'Processing...' : 'Complete Order'}</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default CheckoutPage;

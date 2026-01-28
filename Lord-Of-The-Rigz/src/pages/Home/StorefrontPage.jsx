@@ -1,217 +1,262 @@
-import React, {useState, useEffect, useRef} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {useAuth0} from "@auth0/auth0-react";
-import {useCartManager} from "../../context/useCartManager.jsx";
-import {useProductContext} from '../../context/ProductContext.jsx';
-import {useCategoryContext} from '../../context/CategoryContext.jsx';
-import {getCategoryName} from '../../services/Utils/mappers.js';
-import {useAuthLegacy} from "../../context/AuthContext.jsx";
-import toast from 'react-hot-toast';
+import React, { useState, useEffect } from 'react';
+import { useProductContext } from '../../context/ProductContext';
+import { useCategoryContext } from '../../context/CategoryContext';
+import { useShoppingCartContext } from '../../context/ShoppingCartContext';
+import ProductCard from '../../components/Products/ProductCard';
+import ProductQuickView from './ProductQuickView';
+import Pagination from '../../components/Common/Pagination';
 import './StorefrontPage.css';
-import ProductQuickView from './ProductQuickView.jsx';
 
-const Storefront = () => {
-    const navigate = useNavigate();
+const StorefrontPage = () => {
+  const { products, loading, error, fetchProducts } = useProductsContext();
+  const { categories } = useCategoriesContext();
+  const { addToCart } = useShoppingCartContext();
 
-    /*  FIXED: Correct Auth0 hook invocation */
-    const {user: auth0User} = useAuth0();
+  // Filter states
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [priceRange, setPriceRange] = useState({ min: '', max: '' });
+  const [sortBy, setSortBy] = useState('name');
+  const [showInStock, setShowInStock] = useState(false);
 
-    const {
-        user: legacyUser,
-        isAuthenticated,
-        isAdmin,
-    } = useAuthLegacy();
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
 
-    const user = auth0User || legacyUser || null;
+  // Quick view
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
 
-    /* Contexts */
-    const {products, getAllProducts} = useProductContext();
-    const {categories, getAllCategories} = useCategoryContext();
+  // Filter and sort products
+  const getFilteredProducts = () => {
+    let filtered = [...products];
 
-    /* ✅ Cart manager – server authoritative */
-    const {addToCart} = useCartManager();
+    // Category filter
+    if (selectedCategory) {
+      filtered = filtered.filter(p => p.categoryID === parseInt(selectedCategory));
+    }
 
-    /* State */
-    const [filteredProducts, setFilteredProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(p => 
+        p.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.productDescription.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
 
-    const [viewMode, setViewMode] = useState('list');
-    const [selectedProduct, setSelectedProduct] = useState(null);
-    const [showQuickView, setShowQuickView] = useState(false);
+    // Price range filter
+    if (priceRange.min) {
+      filtered = filtered.filter(p => p.price >= parseFloat(priceRange.min));
+    }
+    if (priceRange.max) {
+      filtered = filtered.filter(p => p.price <= parseFloat(priceRange.max));
+    }
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('all');
-    const [priceRange, setPriceRange] = useState([0, 100000]);
-    const [sortBy, setSortBy] = useState('newest');
+    // Stock filter
+    if (showInStock) {
+      filtered = filtered.filter(p => p.stockQuantity > 0);
+    }
 
-    const reconnectTimeoutRef = useRef(null);
+    // Sort
+    switch (sortBy) {
+      case 'name':
+        filtered.sort((a, b) => a.productName.localeCompare(b.productName));
+        break;
+      case 'price-low':
+        filtered.sort((a, b) => a.price - b.price);
+        break;
+      case 'price-high':
+        filtered.sort((a, b) => b.price - a.price);
+        break;
+      case 'newest':
+        filtered.sort((a, b) => new Date(b.createdDateTime) - new Date(a.createdDateTime));
+        break;
+      default:
+        break;
+    }
 
-    /* Load initial data */
-    useEffect(() => {
-        const initializeData = async () => {
-            try {
-                setLoading(true);
-                await getAllProducts();
-                await getAllCategories();
-            } catch (error) {
-                console.error(error);
-                toast.error('Failed to load products');
-            } finally {
-                setLoading(false);
-            }
-        };
+    return filtered;
+  };
 
-        initializeData();
-    }, [getAllProducts, getAllCategories]);
+  const filteredProducts = getFilteredProducts();
+  
+  // Pagination logic
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
 
-    /* Apply filters */
-    useEffect(() => {
-        let filtered = [...products];
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchTerm, priceRange, sortBy, showInStock]);
 
-        if (searchTerm.trim()) {
-            filtered = filtered.filter(p =>
-                p.productName.toLowerCase().includes(searchTerm.toLowerCase())
-            );
-        }
+  const handleAddToCart = async (productId) => {
+    const result = await addToCart(productId, 1);
+    if (result.success) {
+      alert('Product added to cart!');
+    } else {
+      alert(result.error || 'Failed to add product to cart');
+    }
+  };
 
-        if (selectedCategory !== 'all') {
-            filtered = filtered.filter(
-                p => p.categoryID.toString() === selectedCategory
-            );
-        }
+  const handleQuickView = (product) => {
+    setQuickViewProduct(product);
+  };
 
-        filtered = filtered.filter(
-            p => p.price >= priceRange[0] && p.price <= priceRange[1]
-        );
+  const handleClearFilters = () => {
+    setSelectedCategory('');
+    setSearchTerm('');
+    setPriceRange({ min: '', max: '' });
+    setSortBy('name');
+    setShowInStock(false);
+  };
 
-        filtered.sort((a, b) => {
-            switch (sortBy) {
-                case 'price-low':
-                    return a.price - b.price;
-                case 'price-high':
-                    return b.price - a.price;
-                case 'popularity':
-                    return (b.productRating || 0) - (a.productRating || 0);
-                default:
-                    return new Date(b.createdDateTime || 0) - new Date(a.createdDateTime || 0);
-            }
-        });
-
-        setFilteredProducts(filtered);
-    }, [products, searchTerm, selectedCategory, priceRange, sortBy]);
-
-    /*  Correct cart interaction */
-    const handleAddToCart = async (product) => {
-        try {
-            await addToCart(product.productID, 1);
-            toast.success('Item added to cart');
-        } catch (error) {
-            console.error(error);
-            toast.error('Failed to add item to cart');
-        }
-    };
-
-    const handleQuickView = (product) => {
-        setSelectedProduct(product);
-        setShowQuickView(true);
-    };
-
-    const maxPrice = Math.max(...products.map(p => p.price || 0), 100000);
-
+  if (error) {
     return (
-        <div className="storefront">
-            <div className="storefront-header">
-                <h1>Our Products</h1>
-                <p>Discover our amazing collection of quality products</p>
-            </div>
+      <div className="storefront-error">
+        <p>Error loading products: {error}</p>
+      </div>
+    );
+  }
 
-            <div className="storefront-container">
-                <aside className="storefront-sidebar">
-                    <div className="filter-section">
-                        <h3>Filters</h3>
+  return (
+    <div className="storefront-container">
+      {/* Filters Section */}
+      <div className="storefront-filters">
+        <h2>Filters</h2>
 
-                        <input
-                            type="text"
-                            placeholder="Search products..."
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                        />
+        {/* Search */}
+        <div className="storefront-filter-group">
+          <label>Search</label>
+          <input
+            type="text"
+            className="storefront-input"
+            placeholder="Search products..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
 
-                        <select
-                            value={selectedCategory}
-                            onChange={e => setSelectedCategory(e.target.value)}
-                        >
-                            <option value="all">All Categories</option>
-                            {categories.map(c => (
-                                <option key={c.categoryID} value={c.categoryID}>
-                                    {c.categoryName}
-                                </option>
-                            ))}
-                        </select>
+        {/* Category */}
+        <div className="storefront-filter-group">
+          <label>Category</label>
+          <select
+            className="storefront-select"
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">All Categories</option>
+            {categories.map(cat => (
+              <option key={cat.categoryID} value={cat.categoryID}>
+                {cat.categoryName}
+              </option>
+            ))}
+          </select>
+        </div>
 
-                        <input
-                            type="range"
-                            min="0"
-                            max={maxPrice}
-                            value={priceRange[1]}
-                            onChange={e => setPriceRange([0, Number(e.target.value)])}
-                        />
-                    </div>
-                </aside>
+        {/* Price Range */}
+        <div className="storefront-filter-group">
+          <label>Price Range</label>
+          <div className="storefront-price-inputs">
+            <input
+              type="number"
+              className="storefront-input"
+              placeholder="Min"
+              value={priceRange.min}
+              onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
+            />
+            <span>-</span>
+            <input
+              type="number"
+              className="storefront-input"
+              placeholder="Max"
+              value={priceRange.max}
+              onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
+            />
+          </div>
+        </div>
 
-                <main className="storefront-main">
-                    {loading ? (
-                        <p>Loading products...</p>
-                    ) : (
-                        <div className="products-grid">
-                            {filteredProducts.map(product => (
-                                <ProductCard
-                                    key={product.productID}
-                                    product={product}
-                                    categories={categories}
-                                    onQuickView={handleQuickView}
-                                    onAddToCart={handleAddToCart}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </main>
-            </div>
+        {/* In Stock Only */}
+        <div className="storefront-filter-group">
+          <label className="storefront-checkbox-label">
+            <input
+              type="checkbox"
+              checked={showInStock}
+              onChange={(e) => setShowInStock(e.target.checked)}
+            />
+            <span>In Stock Only</span>
+          </label>
+        </div>
 
-            {showQuickView && selectedProduct && (
-                <ProductQuickView
-                    product={selectedProduct}
-                    categories={categories}
-                    onClose={() => setShowQuickView(false)}
-                    onAddToCart={handleAddToCart}
+        {/* Sort By */}
+        <div className="storefront-filter-group">
+          <label>Sort By</label>
+          <select
+            className="storefront-select"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="name">Name (A-Z)</option>
+            <option value="price-low">Price (Low to High)</option>
+            <option value="price-high">Price (High to Low)</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </div>
+
+        <button className="cyberpunk-btn-secondary storefront-clear-btn" onClick={handleClearFilters}>
+          Clear Filters
+        </button>
+      </div>
+
+      {/* Products Grid */}
+      <div className="storefront-main">
+        <div className="storefront-header">
+          <h1>Gaming PC Components</h1>
+          <p>{filteredProducts.length} products found</p>
+        </div>
+
+        {loading ? (
+          <div className="storefront-loading">Loading products...</div>
+        ) : paginatedProducts.length === 0 ? (
+                    <div className="storefront-empty">
+            <p>No products found matching your criteria.</p>
+          </div>
+        ) : (
+          <>
+            <div className="storefront-grid">
+              {paginatedProducts.map(product => (
+                <ProductCard
+                  key={product.productID}
+                  product={product}
+                  onAddToCart={handleAddToCart}
+                  onQuickView={handleQuickView}
                 />
-            )}
-        </div>
-    );
+              ))}
+            </div>
+
+            {/* Pagination */}
+            <div className="storefront-pagination">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Quick View Modal */}
+      {quickViewProduct && (
+        <ProductQuickView
+          product={quickViewProduct}
+          isOpen={!!quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+          onAddToCart={handleAddToCart}
+        />
+      )}
+    </div>
+  );
 };
 
-/* ===== Sub Components ===== */
+export default StorefrontPage;
 
-const ProductCard = ({product, categories, onQuickView, onAddToCart}) => {
-    const categoryName = getCategoryName(product.categoryID, categories);
-    const imageUrl = product.productImage || 'https://via.placeholder.com/300';
-
-    return (
-        <div className="product-card">
-            <img src={imageUrl} alt={product.productName}/>
-            <h3>{product.productName}</h3>
-            <p>{categoryName}</p>
-            <p>R{product.price?.toFixed(2)}</p>
-
-            <button onClick={() => onQuickView(product)}>Quick View</button>
-            <button
-                onClick={() => onAddToCart(product)}
-                disabled={product.stockQuantity === 0}
-            >
-                Add to Cart
-            </button>
-        </div>
-    );
-};
-
-export default Storefront;

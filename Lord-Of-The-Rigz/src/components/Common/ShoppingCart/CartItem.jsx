@@ -1,102 +1,86 @@
-import { useShoppingCartContext } from '../../../context/ShoppingCartContext.jsx'
-import toast from "react-hot-toast";
-import { PrimeIcons } from "primereact/api";
+import React, { useState } from 'react';
+import {useShoppingCartContext} from "../../../context/ShoppingCartContext";
+import './CartItem.css';
 
-export default function CartItem({ item, disabled = false }) {
-    const {
-        updateCartItemQuantity,
-        removeFromCart,
-        pendingOperations
-    } = useShoppingCartContext()
+const CartItem = ({ item }) => {
+  const { updateQuantity, removeFromCart } = useShoppingCartContext();
+  const [isUpdating, setIsUpdating] = useState(false);
 
-    const itemSubtotal = (item.price || 0) * (item.quantity || 1)
-
-    const handleIncrement = async () => {
-        if (disabled || pendingOperations > 0) return
-        await updateCartItemQuantity(item.productID, (item.quantity || 1) + 1)
+  const handleQuantityChange = async (newQuantity) => {
+    if (newQuantity < 0) return;
+    
+    setIsUpdating(true);
+    try {
+      const result = await updateQuantity(item.shoppingCartItemID, newQuantity);
+      if (!result.success) {
+        alert(result.error || 'Failed to update quantity');
+      }
+    } finally {
+      setIsUpdating(false);
     }
+  };
 
-    const handleDecrement = async () => {
-        if (disabled || pendingOperations > 0) return
-        const newQuantity = Math.max(1, (item.quantity || 1) - 1)
-        await updateCartItemQuantity(item.productID, newQuantity)
+  const handleRemove = async () => {
+    if (!window.confirm('Remove this item from cart?')) return;
+    
+    setIsUpdating(true);
+    try {
+      const result = await removeFromCart(item.shoppingCartItemID);
+      if (!result.success) {
+        alert(result.error || 'Failed to remove item');
+      }
+    } finally {
+      setIsUpdating(false);
     }
+  };
 
-    const handleRemove = async () => {
-        if (disabled || pendingOperations > 0) return
-        if (window.confirm(`Remove ${item.productName} from cart?`)) {
-            await removeFromCart(item.productID)
-            toast.success('Item removed!')
-        }
-    }
+  const itemTotal = (item.unitPrice * item.quantity).toFixed(2);
 
-    return (
-        <div className="cart-item" style={{ opacity: disabled ? 0.6 : 1 }}>
-            <div className="cart-item-content">
-                {/* Product Image */}
-                {item.productImage && (
-                    <div className="item-image">
-                        <img
-                            src={item.productImage}
-                            alt={item.productName}
-                            title={item.productName}
-                        />
-                    </div>
-                )}
-
-                {/* Product Info */}
-                <div className="item-details">
-                    <h4 className="cart-item-name">{item.productName}</h4>
-
-                    {item.category && (
-                        <p className="item-category">{item.category}</p>
-                    )}
-
-                    <div className="item-price">
-                        R{(item.price || 0).toLocaleString()} each
-                    </div>
-
-                    <div className="item-quantity">
-                        <button
-                            className="qty-btn"
-                            onClick={handleDecrement}
-                            disabled={disabled || (item.quantity || 1) === 1}
-                            title="Decrease quantity"
-                        >
-                            −
-                        </button>
-                        <span className="qty-display">{item.quantity || 1}</span>
-                        <button
-                            className="qty-btn"
-                            onClick={handleIncrement}
-                            disabled={disabled}
-                            title="Increase quantity"
-                        >
-                            +
-                        </button>
-                    </div>
-                </div>
-
-                {/* Subtotal and Remove */}
-                <div className="item-actions">
-                    <div className="item-subtotal">
-                        <div className="subtotal-label">Subtotal:</div>
-                        <div className="subtotal-value">
-                            R{itemSubtotal.toLocaleString()}
-                        </div>
-                    </div>
-
-                    <button
-                        className="btn-remove"
-                        onClick={handleRemove}
-                        disabled={disabled}
-                        title="Remove from cart"
-                        aria-label={`Remove ${item.productName} from cart`}
-                    >
-                        <i className="pi pi-trash"></i>
-                    </button>
-                </div>
-            </div>
+  return (
+    <div className="cartitem-container">
+      <div className="cartitem-image">
+        <img src={item.product?.productImage || '/placeholder.png'} alt={item.product?.productName} />
+      </div>
+      
+      <div className="cartitem-details">
+        <h4 className="cartitem-name">{item.product?.productName}</h4>
+        <p className="cartitem-price">R {item.unitPrice.toFixed(2)}</p>
+        
+        <div className="cartitem-quantity">
+          <button 
+            className="cyberpunk-btn cartitem-qty-btn"
+            onClick={() => handleQuantityChange(item.quantity - 1)}
+            disabled={isUpdating}
+          >
+            -
+          </button>
+          <span className="cartitem-qty-value">{item.quantity}</span>
+          <button 
+            className="cyberpunk-btn cartitem-qty-btn"
+            onClick={() => handleQuantityChange(item.quantity + 1)}
+            disabled={isUpdating || item.quantity >= item.product?.stockQuantity}
+          >
+            +
+          </button>
         </div>
-    )
-}
+        
+        <p className="cartitem-stock">
+          {item.product?.stockQuantity - item.quantity} remaining in stock
+        </p>
+      </div>
+      
+      <div className="cartitem-actions">
+        <p className="cartitem-total">R {itemTotal}</p>
+        <button 
+          className="cyberpunk-btn-danger cartitem-remove"
+          onClick={handleRemove}
+          disabled={isUpdating}
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default CartItem;

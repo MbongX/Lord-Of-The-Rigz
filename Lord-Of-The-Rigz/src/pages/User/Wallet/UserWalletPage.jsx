@@ -1,386 +1,182 @@
-
 import React, { useState, useEffect } from 'react';
-import {useWalletContext} from "../../../context/WalletContext.jsx";
-import {useAuthLegacy} from "../../../context/AuthContext.jsx";
-import {Icon} from '../../../assets/icons/SiteIcons.jsx'
+import { useWalletContext } from '../../../context/WalletContext';
+import { useOrderContext } from '../../../context/OrderContext';
+import TopUpModal from './TopUpModal';
 import './UserWalletPage.css';
 
 const UserWalletPage = () => {
-    const {
-        transactions,
-        loading,
-        error,
-        refreshWallet,
-        loadTransactions,
-        topUp,
-        debit,
-        getAllWallets,
-        getWalletByUserId,
-        getWalletTransactionsByWalletId,
-        getWalletById,
-        createNewUserWallet
-    } = useWalletContext();
+  const { wallet, transactions, getWalletTransactionsByWalletId, refreshWallet, loading } = useWalletContext();
+  const { orders, getOrdersByUserId } = useOrderContext();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [showTopUpModal, setShowTopUpModal] = useState(false);
+  
+  const [transactionFilters, setTransactionFilters] = useState({ type: '', startDate: '', endDate: '' });
+  const [orderFilters, setOrderFilters] = useState({ status: '', startDate: '', endDate: '', minAmount: '', maxAmount: '' });
+  const [transactionPage, setTransactionPage] = useState(1);
+  const [orderPage, setOrderPage] = useState(1);
+  const itemsPerPage = 10;
 
-    const {
-        wallet,
-        isAuthenticated,
-    } = useAuthLegacy();
+  useEffect(() => {
+    if (wallet?.walletAccountID) {
+      getWalletTransactionsByWalletId(wallet.walletAccountID);
+    }
+  }, [wallet?.walletAccountID]);
 
-    const { user } = useAuthLegacy();
-    const [showTopUpModal, setShowTopUpModal] = useState(false);
-    const [topUpAmount, setTopUpAmount] = useState('');
-    const [filterType, setFilterType] = useState('all'); // all, credit, debit
-    const [isRefreshing, setIsRefreshing] = useState(false);
-    const [topUpLoading, setTopUpLoading] = useState(false);
+  useEffect(() => {
+    getOrdersByUserId();
+  }, []);
 
-    useEffect(() => {
-        if (wallet?.walletID) {
-            loadTransactions();
-        }
-    }, [wallet?.id]);
+  const handleTopUp = async () => {
+    await refreshWallet();
+    if (wallet?.walletAccountID) {
+      await getWalletTransactionsByWalletId(wallet.walletAccountID);
+    }
+    setShowTopUpModal(false);
+  };
 
-    const handleRefresh = async () => {
-        setIsRefreshing(true);
-        await refreshWallet();
-        await loadTransactions();
-        setIsRefreshing(false);
-    };
+  const getFilteredTransactions = () => {
+    let filtered = [...(transactions || [])];
+    if (transactionFilters.type) filtered = filtered.filter(t => t.transactionType === transactionFilters.type);
+    if (transactionFilters.startDate) filtered = filtered.filter(t => new Date(t.transactionDate) >= new Date(transactionFilters.startDate));
+    if (transactionFilters.endDate) filtered = filtered.filter(t => new Date(t.transactionDate) <= new Date(transactionFilters.endDate));
+    return filtered;
+  };
 
-    const handleTopUp = async (e) => {
-        e.preventDefault();
-        const amount = parseFloat(topUpAmount);
+  const getFilteredOrders = () => {
+    let filtered = [...(orders || [])];
+    if (orderFilters.status) filtered = filtered.filter(o => o.status === orderFilters.status);
+    if (orderFilters.startDate) filtered = filtered.filter(o => new Date(o.createdDateTime) >= new Date(orderFilters.startDate));
+    if (orderFilters.endDate) filtered = filtered.filter(o => new Date(o.createdDateTime) <= new Date(orderFilters.endDate));
+    if (orderFilters.minAmount) filtered = filtered.filter(o => o.totalAmount >= parseFloat(orderFilters.minAmount));
+    if (orderFilters.maxAmount) filtered = filtered.filter(o => o.totalAmount <= parseFloat(orderFilters.maxAmount));
+    return filtered;
+  };
 
-        if (!amount || amount <= 0) {
-            alert('Please enter a valid amount');
-            return;
-        }
+  const filteredTransactions = getFilteredTransactions();
+  const filteredOrders = getFilteredOrders();
+  const paginatedTransactions = filteredTransactions.slice((transactionPage - 1) * itemsPerPage, transactionPage * itemsPerPage);
+  const paginatedOrders = filteredOrders.slice((orderPage - 1) * itemsPerPage, orderPage * itemsPerPage);
 
-        if (amount > 50000) {
-            alert('Maximum top-up amount is R50,000');
-            return;
-        }
+  return (
+    <div className="userwallet-container">
+      <div className="userwallet-header">
+        <h1>My Wallet</h1>
+        <button className="cyberpunk-btn userwallet-refresh-btn" onClick={refreshWallet}>🔄 Refresh</button>
+      </div>
 
-        try {
-            setTopUpLoading(true);
-            await topUp(amount);
-            setShowTopUpModal(false);
-            setTopUpAmount('');
-            alert(`Successfully added R${amount.toFixed(2)} to your wallet`);
-        } catch (err) {
-            alert(err.message || 'Top-up failed');
-        } finally {
-            setTopUpLoading(false);
-        }
-    };
-
-    const filteredTransactions = transactions.filter(tx => {
-        if (filterType === 'all') return true;
-        if (filterType === 'credit') return tx.transactionType === 'Credit';
-        if (filterType === 'debit') return tx.transactionType === 'Debit';
-        return true;
-    });
-
-    const getTotalCredits = () => {
-        return transactions
-            .filter(tx => tx.transactionType === 'Credit')
-            .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-    };
-
-    const getTotalDebits = () => {
-        return transactions
-            .filter(tx => tx.transactionType === 'Debit')
-            .reduce((sum, tx) => sum + (tx.amount || 0), 0);
-    };
-
-    const formatDate = (dateString) => {
-        if (!dateString) return '';
-        return new Date(dateString).toLocaleString('en-ZA', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
-
-    const quickAmounts = [100, 500, 1000, 2000, 5000];
-
-    return (
-        <div className="user-wallet-page">
-            <div className="wallet-header">
-                <div className="header-left">
-                    <h1>
-                        <Icon name="WalletIcon" size={32} weight="duotone" />
-                        My Wallet
-                    </h1>
-                    <p>Manage your wallet balance and view transaction history</p>
-                </div>
-
-                <div className="header-actions">
-                    <button
-                        className="btn-refresh"
-                        onClick={handleRefresh}
-                        disabled={loading || isRefreshing}
-                    >
-                        <Icon name="ArrowClockwiseIcon" size={18} className={isRefreshing ? 'spinning' : ''} />
-                        {isRefreshing ? 'Refreshing...' : 'Refresh'}
-                    </button>
-
-                    <button
-                        className="btn-top-up"
-                        onClick={() => setShowTopUpModal(true)}
-                        disabled={!wallet || wallet.status !== 'Active'}
-                    >
-                        <Icon name="PlusCircleIcon" size={18} />
-                        Top Up
-                    </button>
-                </div>
-            </div>
-
-            {loading && !wallet && (
-                <div className="loading-state">
-                    <div className="spinner" />
-                    <p>Loading your wallet...</p>
-                </div>
-            )}
-
-            {error && (
-                <div className="error-state">
-                    <Icon name="WarningCircleIcon" size={48} />
-                    <p>{error}</p>
-                </div>
-            )}
-
-            {wallet && (
-                <>
-                    <div className="wallet-overview">
-                        <div className="balance-card">
-                            <div className="balance-header">
-                                <span className="balance-label">Current Balance</span>
-                                <span className={`status-badge ${wallet.status?.toLowerCase()}`}>
-                                    {wallet.status}
-                                </span>
-                            </div>
-                            <div className="balance-amount">
-                                R {wallet.balance?.toFixed(2) || '0.00'}
-                            </div>
-                            <div className="balance-footer">
-                                <span className="wallet-id">Wallet ID: {wallet.id}</span>
-                            </div>
-                        </div>
-
-                        <div className="stats-grid">
-                            <div className="stat-card credit">
-                                <div className="stat-icon-wrapper">
-                                    <Icon name="TrendUpIcon" size={28} weight="duotone" />
-                                </div>
-                                <div className="stat-content">
-                                    <span className="stat-label">Total Credits</span>
-                                    <span className="stat-value">R {getTotalCredits().toFixed(2)}</span>
-                                </div>
-                            </div>
-
-                            <div className="stat-card debit">
-                                <div className="stat-icon-wrapper">
-                                    <Icon name="TrendDownIcon" size={28} weight="duotone" />
-                                </div>
-                                <div className="stat-content">
-                                    <span className="stat-label">Total Debits</span>
-                                    <span className="stat-value">R {getTotalDebits().toFixed(2)}</span>
-                                </div>
-                            </div>
-
-                            <div className="stat-card transactions">
-                                <div className="stat-icon-wrapper">
-                                    <Icon name="ReceiptIcon" size={28} weight="duotone" />
-                                </div>
-                                <div className="stat-content">
-                                    <span className="stat-label">Transactions</span>
-                                    <span className="stat-value">{transactions.length}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="transactions-section">
-                        <div className="transactions-header">
-                            <h2>Transaction History</h2>
-
-                            <div className="filter-tabs">
-                                <button
-                                    className={`filter-tab ${filterType === 'all' ? 'active' : ''}`}
-                                    onClick={() => setFilterType('all')}
-                                >
-                                    <Icon name="ListIcon" size={16} />
-                                    All
-                                </button>
-                                <button
-                                    className={`filter-tab ${filterType === 'credit' ? 'active' : ''}`}
-                                    onClick={() => setFilterType('credit')}
-                                >
-                                    <Icon name="ArrowLineUpIcon" size={16} />
-                                    Credits
-                                </button>
-                                <button
-                                    className={`filter-tab ${filterType === 'debit' ? 'active' : ''}`}
-                                    onClick={() => setFilterType('debit')}
-                                >
-                                    <Icon name="ArrowLineDownIcon" size={16} />
-                                    Debits
-                                </button>
-                            </div>
-                        </div>
-
-                        {filteredTransactions.length === 0 ? (
-                            <div className="empty-state">
-                                <Icon name="ReceiptIcon" size={64} weight="thin" />
-                                <h3>No transactions yet</h3>
-                                <p>
-                                    {filterType === 'all'
-                                        ? 'Your transactions will appear here once you start using your wallet.'
-                                        : `No ${filterType} transactions found.`}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="transactions-list">
-                                {filteredTransactions.map(tx => (
-                                    <div key={tx.id} className={`transaction-card ${tx.transactionType.toLowerCase()}`}>
-                                        <div className="tx-left">
-                                            <Icon
-                                                name={tx.transactionType === 'Credit' ? 'ArrowLineUpIcon' : 'ArrowLineDownIcon'}
-                                                size={32}
-                                                weight="duotone"
-                                            />
-                                            <div className="tx-details">
-                                                <span className="tx-type">{tx.transactionType}</span>
-                                                <span className="tx-reference">
-                                                    {tx.reference || 'No reference'}
-                                                </span>
-                                                <span className="tx-date">
-                                                    {formatDate(tx.transactionDate)}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div className="tx-right">
-                                            <span className={`tx-amount ${tx.transactionType.toLowerCase()}`}>
-                                                {tx.transactionType === 'Credit' ? '+' : '-'}
-                                                R {tx.amount?.toFixed(2)}
-                                            </span>
-                                            <span className="tx-balance">
-                                                Balance: R {tx.balanceAfter?.toFixed(2)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </>
-            )}
-
-            {/* Top-Up Modal */}
-            {showTopUpModal && (
-                <div className="modal-overlay" onClick={() => setShowTopUpModal(false)}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h2>
-                                <Icon name="CreditCardIcon" size={24} />
-                                Top Up Wallet
-                            </h2>
-                            <button
-                                className="btn-close"
-                                onClick={() => setShowTopUpModal(false)}
-                            >
-                                <Icon name="XCircleIcon" size={20} />
-                            </button>
-                        </div>
-
-                        <div className="modal-body">
-                            <div className="current-balance">
-                                <span>Current Balance</span>
-                                <span className="balance">R {wallet?.balance?.toFixed(2)}</span>
-                            </div>
-
-                            <form onSubmit={handleTopUp}>
-                                <div className="form-group">
-                                    <label htmlFor="topup-amount">
-                                        <Icon name="MoneyIcon" size={18} />
-                                        Top-Up Amount (ZAR)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        id="topup-amount"
-                                        className="form-input"
-                                        placeholder="Enter amount"
-                                        value={topUpAmount}
-                                        onChange={(e) => setTopUpAmount(e.target.value)}
-                                        min="1"
-                                        max="50000"
-                                        step="0.01"
-                                        required
-                                        disabled={topUpLoading}
-                                    />
-                                </div>
-
-                                <div className="quick-amounts">
-                                    <span className="quick-label">Quick amounts:</span>
-                                    <div className="quick-buttons">
-                                        {quickAmounts.map((amt) => (
-                                            <button
-                                                key={amt}
-                                                type="button"
-                                                className="btn-quick"
-                                                onClick={() => setTopUpAmount(amt.toString())}
-                                                disabled={topUpLoading}
-                                            >
-                                                R{amt}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="new-balance-preview">
-                                    <span>New balance will be:</span>
-                                    <span className="new-balance">
-                                        R {(wallet.balance + parseFloat(topUpAmount || 0)).toFixed(2)}
-                                    </span>
-                                </div>
-
-                                <div className="modal-actions">
-                                    <button
-                                        type="button"
-                                        className="btn-secondary"
-                                        onClick={() => setShowTopUpModal(false)}
-                                        disabled={topUpLoading}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="btn-primary"
-                                        disabled={topUpLoading || !topUpAmount}
-                                    >
-                                        {topUpLoading ? (
-                                            <>
-                                                <div className="spinner-small" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Icon name="CheckCircle" size={18} />
-                                                Top Up Wallet
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            )}
+      <div className="userwallet-overview">
+        <div className="userwallet-card">
+          <h3>Current Balance</h3>
+          <p className="userwallet-balance">R {wallet?.balance?.toFixed(2) || '0.00'}</p>
         </div>
-    );
+        <div className="userwallet-card">
+          <h3>Total Deposits</h3>
+          <p className="userwallet-total">R {wallet?.totalDeposits?.toFixed(2) || '0.00'}</p>
+        </div>
+        <div className="userwallet-card">
+          <h3>Total Spent</h3>
+          <p className="userwallet-total">R {wallet?.totalSpent?.toFixed(2) || '0.00'}</p>
+        </div>
+        <div className="userwallet-card userwallet-topup-card">
+          <button className="cyberpunk-btn userwallet-topup-btn" onClick={() => setShowTopUpModal(true)}>💰 Top Up Wallet</button>
+        </div>
+      </div>
+
+      <div className="userwallet-tabs">
+        <button className={`userwallet-tab ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>Overview</button>
+        <button className={`userwallet-tab ${activeTab === 'transactions' ? 'active' : ''}`} onClick={() => setActiveTab('transactions')}>Transactions</button>
+        <button className={`userwallet-tab ${activeTab === 'orders' ? 'active' : ''}`} onClick={() => setActiveTab('orders')}>Orders</button>
+      </div>
+
+      <div className="userwallet-content">
+        {activeTab === 'transactions' && (
+          <div className="userwallet-transactions">
+            <div className="userwallet-filters">
+              <h3>Filter Transactions</h3>
+              <div className="userwallet-filter-row">
+                <select className="userwallet-select" value={transactionFilters.type} onChange={(e) => setTransactionFilters({...transactionFilters, type: e.target.value})}>
+                  <option value="">All Types</option>
+                  <option value="DEPOSIT">Deposits</option>
+                  <option value="DEBIT">Debits</option>
+                </select>
+                <input type="date" className="userwallet-input" value={transactionFilters.startDate} onChange={(e) => setTransactionFilters({...transactionFilters, startDate: e.target.value})} />
+                <input type="date" className="userwallet-input" value={transactionFilters.endDate} onChange={(e) => setTransactionFilters({...transactionFilters, endDate: e.target.value})} />
+              </div>
+            </div>
+            <div className="userwallet-list">
+              {paginatedTransactions.length === 0 ? <p className="userwallet-empty">No transactions found</p> : paginatedTransactions.map(transaction => (
+                <div key={transaction.transactionId} className="userwallet-transaction-item">
+                  <div className="userwallet-transaction-info">
+                    <span className={`userwallet-transaction-type ${transaction.transactionType.toLowerCase()}`}>{transaction.transactionType}</span>
+                    <span className="userwallet-transaction-date">{new Date(transaction.transactionDate).toLocaleString()}</span>
+                  </div>
+                  <div className="userwallet-transaction-details">
+                    <span className="userwallet-transaction-reference">{transaction.reference}</span>
+                    <span className={`userwallet-transaction-amount ${transaction.transactionType === 'DEPOSIT' ? 'credit' : 'debit'}`}>{transaction.transactionType === 'DEPOSIT' ? '+' : '-'}R {transaction.amount.toFixed(2)}</span>
+                  </div>
+                  <div className="userwallet-transaction-balance">Balance: R {transaction.balanceAfter.toFixed(2)}</div>
+                </div>
+              ))}
+            </div>
+            {filteredTransactions.length > itemsPerPage && (
+              <div className="userwallet-pagination">
+                <button onClick={() => setTransactionPage(p => Math.max(1, p - 1))} disabled={transactionPage === 1} className="cyberpunk-btn-secondary">Previous</button>
+                <span>{transactionPage} / {Math.ceil(filteredTransactions.length / itemsPerPage)}</span>
+                <button onClick={() => setTransactionPage(p => Math.min(Math.ceil(filteredTransactions.length / itemsPerPage), p + 1))} disabled={transactionPage === Math.ceil(filteredTransactions.length / itemsPerPage)} className="cyberpunk-btn-secondary">Next</button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'orders' && (
+          <div className="userwallet-orders">
+            <div className="userwallet-filters">
+              <h3>Filter Orders</h3>
+              <div className="userwallet-filter-row">
+                <select className="userwallet-select" value={orderFilters.status} onChange={(e) => setOrderFilters({...orderFilters, status: e.target.value})}>
+                  <option value="">All Status</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="PROCESSING">Processing</option>
+                  <option value="SHIPPED">Shipped</option>
+                  <option value="DELIVERED">Delivered</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+                <input type="date" className="userwallet-input" placeholder="Start Date" value={orderFilters.startDate} onChange={(e) => setOrderFilters({...orderFilters, startDate: e.target.value})} />
+                <input type="date" className="userwallet-input" placeholder="End Date" value={orderFilters.endDate} onChange={(e) => setOrderFilters({...orderFilters, endDate: e.target.value})} />
+                <input type="number" className="userwallet-input" placeholder="Min Amount" value={orderFilters.minAmount} onChange={(e) => setOrderFilters({...orderFilters, minAmount: e.target.value})} />
+                <input type="number" className="userwallet-input" placeholder="Max Amount" value={orderFilters.maxAmount} onChange={(e) => setOrderFilters({...orderFilters, maxAmount: e.target.value})} />
+              </div>
+            </div>
+            <div className="userwallet-orders-grid">
+              {paginatedOrders.length === 0 ? <p className="userwallet-empty">No orders found</p> : paginatedOrders.map(order => (
+                <div key={order.orderID} className="userwallet-order-card">
+                  <div className="userwallet-order-header">
+                    <span className="userwallet-order-id">Order #{order.orderID}</span>
+                    <span className={`userwallet-order-status ${order.status.toLowerCase()}`}>{order.status}</span>
+                  </div>
+                  <div className="userwallet-order-body">
+                    <p className="userwallet-order-date">{new Date(order.createdDateTime).toLocaleDateString()}</p>
+                    <p className="userwallet-order-items">{order.items?.length || 0} item(s)</p>
+                    <p className="userwallet-order-amount">R {order.totalAmount.toFixed(2)}</p>
+                  </div>
+                  <button className="cyberpunk-btn-secondary userwallet-order-view">View Details</button>
+                </div>
+              ))}
+            </div>
+            {filteredOrders.length > itemsPerPage && (
+              <div className="userwallet-pagination">
+                <button onClick={() => setOrderPage(p => Math.max(1, p - 1))} disabled={orderPage === 1} className="cyberpunk-btn-secondary">Previous</button>
+                <span>{orderPage} / {Math.ceil(filteredOrders.length / itemsPerPage)}</span>
+                <button onClick={() => setOrderPage(p => Math.min(Math.ceil(filteredOrders.length / itemsPerPage), p + 1))} disabled={orderPage === Math.ceil(filteredOrders.length / itemsPerPage)} className="cyberpunk-btn-secondary">Next</button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <TopUpModal isOpen={showTopUpModal} onClose={() => setShowTopUpModal(false)} onSuccess={handleTopUp} />
+    </div>
+  );
 };
 
 export default UserWalletPage;

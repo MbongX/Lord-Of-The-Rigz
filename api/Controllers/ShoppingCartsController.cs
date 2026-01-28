@@ -1,16 +1,17 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using api.Migrations;
 using Api.Data;
 using Api.Dto.ShoppingCarts;
 using Api.Dto.ShoppingCarts.Items.Post;
 using Api.Dto.ShoppingCarts.Items.Put;
+using Api.Dto.ShoppingCarts.Put;
 using Api.Mappers;
 using Api.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Api.Dto.ShoppingCarts.Put;
 
 namespace Api.Controllers
 {
@@ -101,17 +102,6 @@ namespace Api.Controllers
             return Ok(cart.ToDto());
         }
 
-        // =========================================================
-        // CHECKOUT CART
-        // =========================================================
-
-        [HttpPost("checkout")]
-        [Authorize(Roles = "Admin, User")]
-        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
-        {
-          // process the checkout via a service
-          return Ok();
-        }
 
         // =========================================================
         // UPDATE ITEM QUANTITY
@@ -225,5 +215,125 @@ namespace Api.Controllers
 
             return Ok(new { message = "Cart cleared successfully." });
         }
+
+    // =========================================================
+    // CHECKOUT CART - COMPLETE IMPLEMENTATION
+    // =========================================================
+    [HttpPost("checkout")]
+    [Authorize(Roles = "Admin, User")]
+    public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
+    {
+      using var transaction = await _context.Database.BeginTransactionAsync();
+      try
+      {
+        // Get wallet
+        var wallet = await _context.WalletAccounts
+            .FirstOrDefaultAsync(w => w.WalletAccountID == request.WalletAccountID);
+
+        if (wallet == null)
+          return NotFound(new { message = "Wallet not found" });
+
+        // Get active cart with items
+        var cart = await _context.ShoppingCarts
+            .Include(c => c.Items)
+            .ThenInclude(i => i.Product)
+            .FirstOrDefaultAsync(c => c.WalletAccountID == request.WalletAccountID && c.CartStatus == "Active");
+
+        if (cart == null || !cart.Items.Any())
+          return BadRequest(new { message = "Cart is empty" });
+
+        // Calculate totals
+        decimal subtotal = cart.Items.Sum(item => item.UnitPrice * item.Quantity);
+        decimal deliveryFee = request.DeliveryOption == "PICKUP" ? 0 : (subtotal >= 5000 ? 250 : 75);
+        decimal totalAmount = subtotal + deliveryFee;
+
+        // Validate balance
+        if (wallet.Balance < totalAmount)
+          return BadRequest(new { message = "Insufficient wallet balance" });
+
+        // Validate and deduct stock
+        foreach (var item in cart.Items)
+        {
+          if (item.Product.StockQuantity < item.Quantity)
+            return BadRequest(new { message = $"Insufficient stock for {item.Product.ProductName}" });
+
+          item.Product.StockQuantity -= item.Quantity;
+        }
+
+        // Debit wallet
+        wallet.Balance -= totalAmount;
+        wallet.TotalSpent += totalAmount;
+        wallet.LastUpdatedDateTime = DateTime.UtcNow;
+
+        // Create wallet transaction
+        var walletTransaction = new WalletTransactions
+        {
+          WalletAccountId = wallet.WalletAccountID,
+          Amount = totalAmount,
+          TransactionType = "DEBIT",
+          TransactionDate = DateTime.UtcNow,
+          Reference = $"Order Payment - {request.DeliveryOption}",
+          BalanceAfter = wallet.Balance
+        };
+        _context.WalletTransactions.Add(walletTransaction);
+
+        // Create order
+        var order = new Orders
+        {
+          WalletAccountID = wallet.WalletAccountID,
+          UserId = wallet.UserID,
+          TotalAmount = totalAmount,
+          CreatedDateTime = DateTime.UtcNow,
+          PaymentMethod = "WALLET",
+          Status = "PENDING"
+        };
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+
+        // Create order items
+        foreach (var cartItem in cart.Items)
+        {
+          var orderItem = new OrderItems
+          {
+            OrderID = order.OrderID,
+            ProductID = cartItem.ProductID,
+            Price = cartItem.UnitPrice,
+            Quantity = cartItem.Quantity
+          };
+          _context.OrderItems.Add(orderItem);
+        }
+
+        // Mark cart as checked out
+        cart.CartStatus = "CheckedOut";
+        cart.UpdatedDateTime = DateTime.UtcNow;
+
+        // Create new active cart
+        var newCart = new ShoppingCarts
+        {
+          WalletAccountID = wallet.WalletAccountID,
+          CartStatus = "Active",
+          CreatedDateTime = DateTime.UtcNow,
+          UpdatedDateTime = DateTime.UtcNow
+        };
+        _context.ShoppingCarts.Add(newCart);
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Ok(new
+        {
+          orderId = order.OrderID,
+          message = "Checkout successful",
+          totalAmount = totalAmount
+        });
+      }
+      catch (Exception ex)
+      {
+        await transaction.RollbackAsync();
+        return StatusCode(500, new { message = "Checkout failed", error = ex.Message });
+      }
     }
+
+
+  }
 }

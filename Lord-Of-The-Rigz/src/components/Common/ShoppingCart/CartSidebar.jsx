@@ -1,122 +1,72 @@
-import { useNavigate } from "react-router-dom";
-import { useCartManager } from "../../../context/useCartManager.jsx";
-import CartItem from "./CartItem.jsx";
-import toast from "react-hot-toast";
-import "./CartSidebar.css"
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useShoppingCartContext } from '../../../context/ShoppingCartContext';
+import CartItem from './CartItem';
+import CheckoutPage from './CheckoutPage';
+import './CartSidebar.css';
 
+const CartSidebar = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
+  const { items, getTotalItems, getTotalPrice, loading } = useShoppingCartContext();
+  const [showCheckout, setShowCheckout] = useState(false);
 
+  const totalItems = getTotalItems();
+  const totalPrice = getTotalPrice();
 
-export default function CartSidebar({ isOpen, onClose }) {
-    const navigate = useNavigate();
+  const handleCheckout = () => {
+    setShowCheckout(true);
+  };
 
-    const {
-        items,
-        clearCart,
-        getTotalItems,
-        getTotalPrice,
-        checkout
-    } = useCartManager();
+  const handleCheckoutClose = () => {
+    setShowCheckout(false);
+  };
 
-    const isEmpty = !items || items.length === 0;
-    const subtotal = getTotalPrice();
-    const tax = subtotal * 0.15;
-    const total = subtotal + tax;
+  if (!isOpen) return null;
 
-    const handleCheckout = async () => {
-        if (isEmpty) {
-            toast.error("Your cart is empty");
-            return;
-        }
+  return (
+    <>
+      <div className="cartsidebar-overlay" onClick={onClose} />
+      <div className={`cartsidebar-container ${isOpen ? 'cartsidebar-open' : ''}`}>
+        <div className="cartsidebar-header">
+          <h2>Shopping Cart</h2>
+          {totalItems > 0 && <span className="cartsidebar-badge">{totalItems}</span>}
+          <button className="cartsidebar-close" onClick={onClose}>×</button>
+        </div>
 
-        const orderId = await checkout();
+        <div className="cartsidebar-content">
+          {loading && <div className="cartsidebar-loading">Loading...</div>}
+          
+          {!loading && items.length === 0 && (
+            <div className="cartsidebar-empty"><p>Your cart is empty</p></div>
+          )}
 
-        if(orderId){
-        onClose();
-        navigate(`/orders/${orderId}`);
-        toast.success("Order placed successfully");
-        }
-    };
+          {!loading && items.length > 0 && (
+            <>
+              <div className="cartsidebar-items">
+                {items.map(item => <CartItem key={item.shoppingCartItemID} item={item} />)}
+              </div>
 
-    const handleClearCart = async () => {
-        if (window.confirm('Are you sure you want to clear your cart?')) {
-            await clearCart()
-            toast.success('Cart cleared!')
-        }
-    }
-
-    return (
-        <>
-            {isOpen && <div className="cart-backdrop" onClick={onClose} />}
-
-            <aside className={`cart-sidebar ${isOpen ? "open" : ""}`}>
-                {/* Header */}
-                <div className="cart-header">
-                    <h2>Shopping Cart ({getTotalItems()})</h2>
-                    <button onClick={onClose} aria-label="Close cart"  >
-                    x
-                    </button>
+              <div className="cartsidebar-footer">
+                <div className="cartsidebar-total">
+                  <span>Subtotal:</span>
+                  <span className="cartsidebar-total-amount">R {totalPrice.toFixed(2)}</span>
                 </div>
+                <button className="cyberpunk-btn cartsidebar-checkout-btn" onClick={handleCheckout}>Proceed to Checkout</button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
 
-                {isEmpty ? (
-                    <div className="cart-empty">
-                        <i className="pi pi-shopping-cart"></i>
-                        Your cart is empty
-                        <p className="empty-hint">Add products to get started!</p>
-                    </div>
-                ) : (
-                    <>
-                        <div className="cart-items">
-                            {items.map(item => (
-                                <CartItem
-                                    key={item.productId}
-                                    item={item}
-                                />
-                            ))}
-                        </div>
+      {showCheckout && (
+        <CheckoutPage 
+          isOpen={showCheckout} 
+          onClose={handleCheckoutClose} 
+          onSuccess={() => { handleCheckoutClose(); onClose(); }} 
+        />
+      )}
+    </>
+  );
+};
 
-                        <div className="cart-foooter">
-                            <div className="cart-summary">
-                                <div className="summary-row">
-                                    <span>Subtotal</span>
-                                    <span>R{subtotal || 0}</span>
-                                </div>
-
-                                <div className="summary-row">
-                                    <span>Tax (15%)</span>
-                                    <span>R{tax || 0}</span>
-                                </div>
-
-                                <div className="summary-row total">
-                                    <span>Total</span>
-                                    <span>R{total}</span>
-                                </div>
-
-                            </div>
-
-
-                            <button
-                                className="btn btn-checkout"
-                                onClick={handleCheckout}
-                                >
-                                Checkout
-                            </button>
-
-                            <button
-                                className="btn btn-continue"
-                                onClick={onClose}>
-                                Continue Shopping
-                            </button>
-
-                            <button
-                                className="btn btn-clear"
-                                onClick={clearCart}
-                            >
-                                Clear Cart
-                            </button>
-                        </div>
-                    </>
-                )}
-            </aside>
-        </>
-    );
-}
+export default CartSidebar;

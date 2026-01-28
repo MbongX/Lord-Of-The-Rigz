@@ -12,7 +12,10 @@ public class CheckoutService : ICheckoutService
     _context = context;
   }
 
-  public async Task<int> CheckoutAsync(int walletAccountId)
+  /// <summary>
+  /// Existing CheckoutAsync - ENHANCED with delivery options and auto cart creation
+  /// </summary>
+  public async Task<int> CheckoutAsync(int walletAccountId, string deliveryOption = "Pick-up")
   {
     using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -30,15 +33,25 @@ public class CheckoutService : ICheckoutService
         throw new InvalidOperationException("Cart is empty");
 
       //Recalculate total (authoritative)
-      decimal total = 0;
-
+      decimal cartTotal = 0;
       foreach (var item in cart.Items)
       {
         if (item.Product == null)
           throw new InvalidOperationException("Invalid product in cart");
 
-        total += item.Product.Price * item.Quantity;
+        // Validate stock
+        if (item.Product.StockQuantity < item.Quantity)
+          throw new InvalidOperationException($"Insufficient stock for {item.Product.ProductName}");
+
+        cartTotal += item.Product.Price * item.Quantity;
       }
+
+      // Calculate delivery cost
+      decimal deliveryCost = deliveryOption == "Delivery"
+          ? (cartTotal > 5000 ? 250 : 75)
+          : 0;
+
+      decimal totalAmount = cartTotal + deliveryCost;
 
       //Load wallet
       var wallet = await _context.WalletAccounts
@@ -47,14 +60,16 @@ public class CheckoutService : ICheckoutService
       if (wallet == null)
         throw new InvalidOperationException("Wallet not found");
 
-      if (wallet.Balance < total)
-        throw new InvalidOperationException("Insufficient balance");
+      if (wallet.Balance < totalAmount)
+        throw new InvalidOperationException($"Insufficient balance. Required: R{totalAmount:F2}, Available: R{wallet.Balance:F2}");
 
       //Create Order
       var order = new Order
       {
         WalletAccountID = walletAccountId,
-        TotalAmount = total,
+        TotalAmount = totalAmount,
+        PaymentMethod = "Wallet",
+        Status = deliveryOption == "Delivery" ? "Pending Delivery" : "Ready for Pickup",
         CreatedDateTime = DateTime.UtcNow
       };
 
@@ -66,16 +81,43 @@ public class CheckoutService : ICheckoutService
           Price = item.Product.Price,
           Quantity = item.Quantity
         });
+
+        // Deduct stock quantities
+        item.Product.StockQuantity -= item.Quantity;
       }
 
       _context.Orders.Add(order);
 
       //Deduct wallet balance
-      wallet.Balance -= total;
+      wallet.Balance -= totalAmount;
+      wallet.TotalSpent += totalAmount;
+      wallet.LastUpdatedDateTime = DateTime.UtcNow;
 
-      //Mark cart items as CHECKED_OUT
+      // Add wallet transaction record
+      var transaction_record = new WalletTransaction
+      {
+        WalletAccountId = walletAccountId,
+        Amount = -totalAmount,
+        TransactionType = "Purchase",
+        TransactionDate = DateTime.UtcNow,
+        Reference = $"Order {order.OrderID} - {deliveryOption}",
+        BalanceAfter = wallet.Balance
+      };
+      _context.WalletTransactions.Add(transaction_record);
+
+      //Mark cart as CHECKED_OUT
       cart.CartStatus = "CHECKED_OUT";
       cart.UpdatedDateTime = DateTime.UtcNow;
+
+      // Create NEW ACTIVE cart for user
+      var newCart = new Models.ShoppingCart
+      {
+        WalletAccountID = walletAccountId,
+        CartStatus = "ACTIVE",
+        CreatedDateTime = DateTime.UtcNow,
+        UpdatedDateTime = DateTime.UtcNow
+      };
+      _context.ShoppingCarts.Add(newCart);
 
       await _context.SaveChangesAsync();
       await transaction.CommitAsync();
@@ -87,5 +129,31 @@ public class CheckoutService : ICheckoutService
       await transaction.RollbackAsync();
       throw;
     }
+  }
+
+  /// <summary>
+  ///  Get or create active cart (for login)
+  /// </summary>
+  public async Task<Models.ShoppingCart> GetOrCreateActiveCartAsync(int walletAccountId)
+  {
+    var activeCart = await _context.ShoppingCarts
+        .FirstOrDefaultAsync(sc => sc.WalletAccountID == walletAccountId && sc.CartStatus == "ACTIVE");
+
+    if (activeCart != null)
+      return activeCart;
+
+    // Create new active cart
+    var newCart = new Models.ShoppingCart
+    {
+      WalletAccountID = walletAccountId,
+      CartStatus = "ACTIVE",
+      CreatedDateTime = DateTime.UtcNow,
+      UpdatedDateTime = DateTime.UtcNow
+    };
+
+    _context.ShoppingCarts.Add(newCart);
+    await _context.SaveChangesAsync();
+
+    return newCart;
   }
 }

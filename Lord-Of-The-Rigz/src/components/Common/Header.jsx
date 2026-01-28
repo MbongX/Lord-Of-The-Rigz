@@ -1,114 +1,96 @@
-import { useAuth0 } from "@auth0/auth0-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useCartManager } from "../../context/useCartManager.jsx";
-import CartSidebar from "./ShoppingCart/CartSidebar.jsx";
-import LoginModal from "./LoginModal";
-import RegisterModal from "./RegisterModal";
-import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
-import { useAuthLegacy } from "../../context/AuthContext.jsx";
-import "../../styles/cyberpunk.css";
-import { ShoppingCart } from "lucide-react";
-import ProfileDropDown from "../../pages/Home/ProfileDropDown.jsx"
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthLegacy } from '../../context/AuthContext'; // CORRECT
+import { useShoppingCartContext } from '../../context/ShoppingCartContext';
+import { useWalletContext } from '../../context/WalletContext';
+import CartSidebar from './ShoppingCart/CartSidebar';
+import LoginModal from './LoginModal';
+import RegisterModal from './RegisterModal';
+import './Header.css';
 
-export default function Header() {
-    const { user: auth0User, isAuthenticated: isAuth0Authenticated } = useAuth0();
-    const {
-        isAuthenticated: isLocalAuthenticated,
-        logout,
-        user: localUser,
-        isAdmin
-    } = useAuthLegacy(false);
+const Header = () => {
+  const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuthLegacy(); // CORRECT
+  const { cartItemCount } = useShoppingCartContext();
+  const { wallet } = useWalletContext();
+  
+  const [showCartSidebar, setShowCartSidebar] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const dropdownRef = useRef(null);
 
-    const navigate = useNavigate();
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowProfileDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-    const isAuthenticated = isAuth0Authenticated || isLocalAuthenticated;
-    const currentUser = auth0User || localUser || null;
+  const handleLogout = () => {
+    logout();
+    setShowProfileDropdown(false);
+    navigate('/login');
+  };
 
-    // ✅ Cart data via manager only
-    const { getTotalItems } = useCartManager();
+  return (
+    <>
+      <header className="header-container">
+        <div className="header-content">
+          <div className="header-logo" onClick={() => navigate('/')}>
+            <h1>LORD OF THE RIGZ</h1>
+          </div>
 
-    // UI state
-    const [showLogin, setShowLogin] = useState(false);
-    const [showRegister, setShowRegister] = useState(false);
-    const [showCart, setShowCart] = useState(false);
+          <nav className="header-nav">
+            <button className="header-nav-btn" onClick={() => navigate('/')}>Store</button>
+          </nav>
 
-    const itemCount = getTotalItems();
+          <div className="header-actions">
+            {isAuthenticated ? (
+              <>
+                <button className="header-cart-btn cyberpunk-btn" onClick={() => setShowCartSidebar(true)}>
+                  <span>🛒 Cart</span>
+                  {cartItemCount > 0 && <span className="header-cart-badge">{cartItemCount}</span>}
+                </button>
 
-    return (
-        <header className="header">
-            <div className="header-container">
-                {/* LEFT: Logo */}
-                <div className="header-left">
-                    <div className="brand">
-                        <SiteLogo className="brand-icon" />
-                        <span className="brand-text">LORD </span>
-                        <span className="brand-accent">OF The RIGZ</span>
+                <div className="header-profile" ref={dropdownRef}>
+                  <button className="header-profile-btn" onClick={() => setShowProfileDropdown(!showProfileDropdown)}>
+                    <span className="header-username">{user?.username || user?.email}</span>
+                    <span className="header-dropdown-icon">▼</span>
+                  </button>
+
+                  {showProfileDropdown && (
+                    <div className="header-profile-dropdown">
+                      <div className="header-dropdown-header">
+                        <span className="header-dropdown-username">{user?.username || user?.email}</span>
+                        <span className="header-dropdown-balance">R {wallet?.balance?.toFixed(2) || '0.00'}</span>
+                      </div>
+                      <div className="header-dropdown-menu">
+                        <button className="header-dropdown-item" onClick={() => { navigate('/profile'); setShowProfileDropdown(false); }}>👤 Profile</button>
+                        <button className="header-dropdown-item" onClick={() => { navigate('/wallet'); setShowProfileDropdown(false); }}>💰 Wallet</button>
+                        <button className="header-dropdown-item" onClick={() => { navigate('/orders'); setShowProfileDropdown(false); }}>📦 Orders</button>
+                        <div className="header-dropdown-divider"></div>
+                        <button className="header-dropdown-item header-logout" onClick={handleLogout}>🚪 Logout</button>
+                      </div>
                     </div>
+                  )}
                 </div>
-
-                {/* RIGHT: Cart + Auth */}
-                <div className="header-right">
-                    {/* CART ICON */}
-                    {isAuthenticated && (
-                        <button
-                            className="cart-icon-button"
-                            onClick={() => setShowCart(true)}
-                            title="Shopping Cart"
-                        >
-                            <ShoppingCart size={17} width={25} />
-
-                            {itemCount > 0 && (
-                                <span className="cart-badge">{itemCount}</span>
-                            )}
-                        </button>
-                    )}
-
-                    {/* AUTH SECTION */}
-                    {isAuthenticated ? (
-                        <div className="user-section">
-                            <ProfileDropDown/>
-                            <button
-                                className="btn btn-logout"
-                                onClick={() => logout({ returnTo: window.location.origin })}
-                            >
-                                LOGOUT
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="auth-buttons">
-                            <button
-                                className="btn btn-login"
-                                onClick={() => setShowLogin(true)}
-                            >
-                                LOGIN
-                            </button>
-                            <button
-                                className="btn btn-register"
-                                onClick={() => setShowRegister(true)}
-                            >
-                                REGISTER
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* CART SIDEBAR */}
-            {isAuthenticated && (
-                <CartSidebar
-                    isOpen={showCart}
-                    onClose={() => setShowCart(false)}
-                />
+              </>
+            ) : (
+              <button className="cyberpunk-btn header-login-btn" onClick={() => setShowLoginModal(true)}>Login</button>
             )}
+          </div>
+        </div>
+      </header>
 
-            {/* MODALS */}
-            {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
-            {showRegister && (
-                <RegisterModal onClose={() => setShowRegister(false)} />
-            )}
+      <CartSidebar isOpen={showCartSidebar} onClose={() => setShowCartSidebar(false)} />
+      <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} onSwitchToRegister={() => { setShowLoginModal(false); setShowRegisterModal(true); }} />
+      <RegisterModal isOpen={showRegisterModal} onClose={() => setShowRegisterModal(false)} onSwitchToLogin={() => { setShowRegisterModal(false); setShowLoginModal(true); }} />
+    </>
+  );
+};
 
-            <div className="header-divider" />
-        </header>
-    );
-}
+export default Header;

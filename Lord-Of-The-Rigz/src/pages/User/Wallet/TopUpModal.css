@@ -1,0 +1,76 @@
+.topupmodal-container {
+  padding: 2rem;
+  font-family: 'Orbitron', sans-serif;
+  min-width: 400px;
+}
+
+.topupmodal-container h2 {
+  color: var(--cyberpunk-green);
+  margin: 0 0 2rem 0;
+  text-align: center;
+}
+
+.topupmodal-presets {
+  margin-bottom: 2rem;
+}
+
+.topupmodal-presets p {
+  color: #ccc;
+  margin: 0 0 1rem 0;
+}
+
+.topupmodal-preset-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.topupmodal-preset-btn {
+  padding: 0.75rem;
+  font-size: 1rem;
+}
+
+.topupmodal-input-group {
+  margin-bottom: 1.5rem;
+}
+
+.topupmodal-input-group label {
+  display: block;
+  color: var(--cyberpunk-green);
+  margin-bottom: 0.5rem;
+}
+
+.topupmodal-input {
+  width: 100%;
+  padding: 1rem;
+  background: #0a0e27;
+  border: 1px solid var(--cyberpunk-green);
+  color: var(--cyberpunk-green);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2rem;
+  border-radius: 4px;
+}
+
+.topupmodal-input:focus {
+  outline: none;
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+}
+
+.topupmodal-error {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid #ff4444;
+  color: #ff4444;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.topupmodal-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.topupmodal-actions button {
+  flex: 1;
+  padding: 1rem;
+}

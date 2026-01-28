@@ -1,86 +1,48 @@
-// src/services/shoppingCartServices.js
-import api from "../api.js";
+import api from '../api';
 
-export const shoppingCartServices = {
-
-  // ======================================================
-  // READ
-  // ======================================================
-
-  getCartByWalletId: async (walletId) => {
-    const response = await api.get(`/shoppingcarts/wallet/${walletId}`);
+const ShoppingCartService = {
+  // Get current user's active cart with items
+  getActiveCart: async () => {
+    const response = await api.get('/ShoppingCarts/active');
     return response.data;
   },
 
-  // ======================================================
-  // ADD ITEM (implicit cart creation)
-  // ======================================================
-
-  addItemToCart: async (walletId, productId, quantity) => {
-    const response = await api.post(
-        `/shoppingcarts/wallet/${walletId}/items`,
-        {
-          productID: productId,
-          quantity: quantity
-        }
-    );
+  // Add item to cart
+  addItemToCart: async (productId, quantity = 1) => {
+    const response = await api.post('/ShoppingCarts/items', {
+      productId,
+      quantity
+    });
     return response.data;
   },
 
-  // ======================================================
-  // UPDATE ITEM QUANTITY
-  // ======================================================
-
+  // Update cart item quantity
   updateCartItemQuantity: async (cartItemId, quantity) => {
-    const response = await api.put(
-        `/shoppingcarts/items/${cartItemId}`,
-        { quantity }
-    );
+    const response = await api.put(`/ShoppingCarts/items/${cartItemId}`, {
+      quantity
+    });
     return response.data;
   },
 
-  // ======================================================
-  // REMOVE ITEM
-  // ======================================================
-
-  removeItemFromCart: async (cartItemId) => {
-    const response = await api.delete(
-        `/shoppingcarts/items/${cartItemId}`
-    );
+  // Remove item from cart
+  removeCartItem: async (cartItemId) => {
+    const response = await api.delete(`/ShoppingCarts/items/${cartItemId}`);
     return response.data;
   },
 
-  // ======================================================
-  // UPDATE CART STATUS
-  // ======================================================
-
-  updateCartStatus: async (walletId, status) => {
-    const response = await api.put(
-        `/shoppingcarts/wallet/${walletId}/status`,
-        { cartStatus: status }
-    );
+  // Get cart item count
+  getCartItemCount: async () => {
+    const response = await api.get('/ShoppingCarts/items/count');
     return response.data;
   },
 
-  // ======================================================
-  // CLEAR CART (optional UI action)
-  // ======================================================
-
-  clearCart: async (walletId) => {
-    const response = await api.delete(
-        `/shoppingcarts/wallet/${walletId}`
-    );
-    return response.data;
-  },
-
-  // ======================================================
-  // CHECKOUT CATRT
-  // ======================================================
-
-  checkout: async (walletId) =>{
-    const response = await api.post("/shoppingcart/checkout", {
-      walletId
+  // Checkout
+  checkout: async (deliveryOption) => {
+    const response = await api.post('/ShoppingCarts/checkout', {
+      deliveryOption // 'PICKUP' or 'DELIVERY'
     });
     return response.data;
   }
 };
+
+export default ShoppingCartService;

@@ -1,61 +1,108 @@
-import React, { useState } from "react";
-import { useAuthLegacy } from "../../../context/AuthContext.jsx";
-import toast from "react-hot-toast";
+import React, { useState } from 'react';
+import Modal from '../../../components/Common/Modal';
+import { useWalletContext } from '../../../context/WalletContext';
+import './TopUpModal.css';
 
-const MIN_TOPUP = 1000.0;
+const TopUpModal = ({ isOpen, onClose, onSuccess, minAmount = 10, isFirstDeposit = false }) => {
+  const { topUp, wallet, loading } = useWalletContext();
+  const [amount, setAmount] = useState('');
+  const [error, setError] = useState(null);
 
-export default function TopUpModal({ open, onClose }) {
-    const { wallet, topUp } = useAuthLegacy();
-    const [amount, setAmount] = useState(MIN_TOPUP);
-    const [loading, setLoading] = useState(false);
+  const presetAmounts = isFirstDeposit ? [500, 1000, 2000, 5000] : [100, 500, 1000, 2000, 5000];
+  const minimumAmount = isFirstDeposit ? 500 : minAmount;
 
-    if (!open) return null;
+  const handleTopUp = async () => {
+    const topUpAmount = parseFloat(amount);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const numeric = Number(amount);
-        if (isNaN(numeric) || numeric < MIN_TOPUP) {
-            toast.error(`Minimum top-up is R${MIN_TOPUP}`);
-            return;
-        }
-        setLoading(true);
-        try {
-            const res = await topUp(wallet.WalletAccountID, numeric);
-            if (res.success) {
-                toast.success("Top-up successful");
-                onClose();
-            } else {
-                toast.error("Top-up failed");
-            }
-        } catch (err) {
-            toast.error("Top-up failed");
-        } finally {
-            setLoading(false);
-        }
-    };
+    if (isNaN(topUpAmount) || topUpAmount < minimumAmount) {
+      setError(`Minimum ${isFirstDeposit ? 'first deposit' : 'top-up'} amount is R ${minimumAmount}`);
+      return;
+    }
 
-    return (
-        <div className="modal-backdrop">
-            <div className="modal">
-                <h3>Top up your wallet</h3>
-                <p>Your wallet must have at least R{MIN_TOPUP} to access the store.</p>
-                <form onSubmit={handleSubmit}>
-                    <label>
-                        Amount (ZAR)
-                        <input
-                            type="number"
-                            value={amount}
-                            min={MIN_TOPUP}
-                            step="0.01"
-                            onChange={(e) => setAmount(e.target.value)}
-                        />
-                    </label>
-                    <div className="modal-actions">
-                        <button type="button" onClick={onClose} disabled={loading}>Cancel</button>
-                        <button type="submit" disabled={loading}>Top up</button>
-                    </div>
-                </form>
-            </div>
+    setError(null);
+
+    try {
+      // Call context topUp method which handles the API call internally
+      await topUp(wallet?.walletAccountID, {
+        Amount: topUpAmount,
+        Reference: isFirstDeposit ? `First Deposit: R${topUpAmount.toFixed(2)}` : `Top-up: R${topUpAmount.toFixed(2)}`
+      });
+
+      alert(`Successfully topped up R ${topUpAmount.toFixed(2)}`);
+      setAmount('');
+      
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (err) {
+      console.error('Top-up error:', err);
+      setError(err.message || 'Top-up failed. Please try again.');
+    }
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={isFirstDeposit ? () => alert('Please complete your first deposit to continue.') : onClose}>
+      <div className="topupmodal-container">
+        <h2>{isFirstDeposit ? 'First Deposit Required' : 'Top Up Wallet'}</h2>
+        
+        {isFirstDeposit && (
+          <p className="topupmodal-notice">
+            Please complete your first deposit of at least R500 to activate your account.
+          </p>
+        )}
+
+        <div className="topupmodal-presets">
+          <p>Quick amounts:</p>
+          <div className="topupmodal-preset-buttons">
+            {presetAmounts.map(preset => (
+              <button
+                key={preset}
+                className="cyberpunk-btn-secondary topupmodal-preset-btn"
+                onClick={() => setAmount(preset.toString())}
+              >
+                R {preset}
+              </button>
+            ))}
+          </div>
         </div>
-    );
-}
+
+        <div className="topupmodal-input-group">
+          <label>Enter Amount</label>
+          <input
+            type="number"
+            className="topupmodal-input"
+            placeholder={`Amount (min R ${minimumAmount})`}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            min={minimumAmount}
+          />
+        </div>
+
+        {error && (
+          <div className="topupmodal-error">{error}</div>
+        )}
+
+        <div className="topupmodal-actions">
+          {!isFirstDeposit && (
+            <button
+              className="cyberpunk-btn-secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            className="cyberpunk-btn"
+            onClick={handleTopUp}
+            disabled={loading || !amount}
+          >
+            {loading ? 'Processing...' : isFirstDeposit ? 'Complete First Deposit' : 'Top Up'}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+export default TopUpModal;

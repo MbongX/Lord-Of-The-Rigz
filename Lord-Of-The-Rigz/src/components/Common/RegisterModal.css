@@ -1,0 +1,71 @@
+.registermodal-container {
+  padding: 2rem;
+  font-family: 'Orbitron', sans-serif;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.registermodal-container h2 {
+  color: var(--cyberpunk-green);
+  margin: 0 0 2rem 0;
+  text-align: center;
+}
+
+.registermodal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.registermodal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.registermodal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.registermodal-field label {
+  color: var(--cyberpunk-green);
+  font-size: 0.9rem;
+}
+
+.registermodal-field input {
+  padding: 0.75rem;
+  background: #0a0e27;
+  border: 1px solid var(--cyberpunk-green);
+  color: var(--cyberpunk-green);
+  font-family: 'Orbitron', sans-serif;
+  border-radius: 4px;
+}
+
+.registermodal-field input:focus {
+  outline: none;
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+}
+
+.registermodal-error {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid #ff4444;
+  color: #ff4444;
+  padding: 1rem;
+  border-radius: 4px;
+}
+
+.registermodal-submit {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .registermodal-row {
+    grid-template-columns: 1fr;
+  }
+}
