@@ -48,6 +48,12 @@ export const walletAccountService = {
         return response.data;
     },
 
+    // POST /api/wallets/{walletId}/topup - Top up user's wallet account
+    topUp: async (walletId, amount) => {
+        const response = await api.post(`/wallets/${walletId}/topup`, { amount });
+        return response.data;
+    },
+
     // PUT /api/wallets/{id} => Update user's wallet account -> this will be used for correction on transactions??
     updateUserWallet: async (walletId) => {
         const response = await api.put(`/wallets/${walletId}`);
@@ -60,5 +66,8 @@ export const walletAccountService = {
         return response.data;
     },
 };
+
+// Alias for backward compatibility
+export const walletServices = walletAccountService;
 
 export default walletAccountService;

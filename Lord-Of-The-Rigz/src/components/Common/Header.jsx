@@ -1,15 +1,15 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCartManager } from "../../context/useCartManager.jsx";
+import { useShoppingCartContext } from "../../context/ShoppingCartContext.jsx";
 import CartSidebar from "./ShoppingCart/CartSidebar.jsx";
 import LoginModal from "./LoginModal";
 import RegisterModal from "./RegisterModal";
 import { ReactComponent as SiteLogo } from "/src/assets/icons/Site/LordOfTheRigz-Logo-svg.svg";
 import { useAuthLegacy } from "../../context/AuthContext.jsx";
-import "../../styles/cyberpunk.css";
 import { ShoppingCart } from "lucide-react";
-import ProfileDropDown from "../../pages/Home/ProfileDropDown.jsx"
+import ProfileDropDown from "../../pages/Home/ProfileDropDown.jsx";
+import "./Header.css";
 
 export default function Header() {
     const { user: auth0User, isAuthenticated: isAuth0Authenticated } = useAuth0();
@@ -25,15 +25,15 @@ export default function Header() {
     const isAuthenticated = isAuth0Authenticated || isLocalAuthenticated;
     const currentUser = auth0User || localUser || null;
 
-    // ✅ Cart data via manager only
-    const { getTotalItems } = useCartManager();
+    // ✅ Cart data via context only
+    const { getItemCount } = useShoppingCartContext();
 
     // UI state
     const [showLogin, setShowLogin] = useState(false);
     const [showRegister, setShowRegister] = useState(false);
     const [showCart, setShowCart] = useState(false);
 
-    const itemCount = getTotalItems();
+    const itemCount = getItemCount();
 
     return (
         <header className="header">

@@ -284,6 +284,21 @@ export const AuthProvider = ({ children }) => {
         }
     }, [token, user, wallet, cartId, persist]);
 
+    const refreshWallet = useCallback(async () => {
+        if (!wallet?.WalletAccountID) return;
+        
+        try {
+            const { walletAccountService } = await import("../services/api/WalletAccounts/walletAccountServices.js");
+            const updatedWallet = await walletAccountService.getWalletById(wallet.WalletAccountID);
+            setWallet(updatedWallet);
+            persist(token, user, updatedWallet, cartId);
+            return updatedWallet;
+        } catch (err) {
+            console.error('Failed to refresh wallet:', err);
+            return null;
+        }
+    }, [wallet, token, user, cartId, persist]);
+
     /* ============================
        Context Value
     ============================ */
@@ -300,6 +315,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         refresh,
         topUp,
+        refreshWallet,
         setWallet,
         isAdmin
     };

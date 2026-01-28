@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useAuth0} from "@auth0/auth0-react";
-import {useCartManager} from "../../context/useCartManager.jsx";
+import {useShoppingCartContext} from "../../context/ShoppingCartContext.jsx";
 import {useProductContext} from '../../context/ProductContext.jsx';
 import {useCategoryContext} from '../../context/CategoryContext.jsx';
 import {getCategoryName} from '../../services/Utils/mappers.js';
@@ -28,8 +28,8 @@ const Storefront = () => {
     const {products, getAllProducts} = useProductContext();
     const {categories, getAllCategories} = useCategoryContext();
 
-    /* ✅ Cart manager – server authoritative */
-    const {addToCart} = useCartManager();
+    /* ✅ Cart context – server authoritative */
+    const {addItem, isInCart, getItemQuantity} = useShoppingCartContext();
 
     /* State */
     const [filteredProducts, setFilteredProducts] = useState([]);
@@ -43,6 +43,11 @@ const Storefront = () => {
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [priceRange, setPriceRange] = useState([0, 100000]);
     const [sortBy, setSortBy] = useState('newest');
+    const [stockFilter, setStockFilter] = useState('all'); // all, instock, outofstock
+    
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(12);
 
     const reconnectTimeoutRef = useRef(null);
 
@@ -84,6 +89,13 @@ const Storefront = () => {
             p => p.price >= priceRange[0] && p.price <= priceRange[1]
         );
 
+        // Stock filtering
+        if (stockFilter === 'instock') {
+            filtered = filtered.filter(p => (p.stockQuantity || 0) > 0);
+        } else if (stockFilter === 'outofstock') {
+            filtered = filtered.filter(p => (p.stockQuantity || 0) === 0);
+        }
+
         filtered.sort((a, b) => {
             switch (sortBy) {
                 case 'price-low':
@@ -98,12 +110,23 @@ const Storefront = () => {
         });
 
         setFilteredProducts(filtered);
-    }, [products, searchTerm, selectedCategory, priceRange, sortBy]);
+    }, [products, searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
+
+    // Pagination calculations
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+    // Reset to page 1 when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
 
     /*  Correct cart interaction */
     const handleAddToCart = async (product) => {
         try {
-            await addToCart(product.productID, 1);
+            await addItem(product.productID, 1);
             toast.success('Item added to cart');
         } catch (error) {
             console.error(error);
@@ -149,6 +172,15 @@ const Storefront = () => {
                             ))}
                         </select>
 
+                        <select
+                            value={stockFilter}
+                            onChange={e => setStockFilter(e.target.value)}
+                        >
+                            <option value="all">All Stock</option>
+                            <option value="instock">In Stock</option>
+                            <option value="outofstock">Out of Stock</option>
+                        </select>
+
                         <input
                             type="range"
                             min="0"
@@ -163,17 +195,52 @@ const Storefront = () => {
                     {loading ? (
                         <p>Loading products...</p>
                     ) : (
-                        <div className="products-grid">
-                            {filteredProducts.map(product => (
-                                <ProductCard
-                                    key={product.productID}
-                                    product={product}
-                                    categories={categories}
-                                    onQuickView={handleQuickView}
-                                    onAddToCart={handleAddToCart}
-                                />
-                            ))}
-                        </div>
+                        <>
+                            <div className="products-grid">
+                                {paginatedProducts.map(product => (
+                                    <ProductCard
+                                        key={product.productID}
+                                        product={product}
+                                        categories={categories}
+                                        onQuickView={handleQuickView}
+                                        onAddToCart={handleAddToCart}
+                                    />
+                                ))}
+                            </div>
+                            
+                            {/* Pagination Controls */}
+                            {totalPages > 1 && (
+                                <div className="pagination">
+                                    <button
+                                        className="pagination-btn"
+                                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                        disabled={currentPage === 1}
+                                    >
+                                        Previous
+                                    </button>
+                                    
+                                    <div className="pagination-pages">
+                                        {[...Array(totalPages)].map((_, idx) => (
+                                            <button
+                                                key={idx}
+                                                className={`pagination-page ${currentPage === idx + 1 ? 'active' : ''}`}
+                                                onClick={() => setCurrentPage(idx + 1)}
+                                            >
+                                                {idx + 1}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    
+                                    <button
+                                        className="pagination-btn"
+                                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            )}
+                        </>
                     )}
                 </main>
             </div>
@@ -195,20 +262,31 @@ const Storefront = () => {
 const ProductCard = ({product, categories, onQuickView, onAddToCart}) => {
     const categoryName = getCategoryName(product.categoryID, categories);
     const imageUrl = product.productImage || 'https://via.placeholder.com/300';
+    const stockQuantity = product.stockQuantity || 0;
+    const isOutOfStock = stockQuantity === 0;
 
     return (
-        <div className="product-card">
+        <div className={`product-card ${isOutOfStock ? 'out-of-stock' : ''}`}>
             <img src={imageUrl} alt={product.productName}/>
             <h3>{product.productName}</h3>
             <p>{categoryName}</p>
             <p>R{product.price?.toFixed(2)}</p>
+            
+            <div className="stock-info">
+                {isOutOfStock ? (
+                    <span className="out-of-stock-label">SOLD OUT</span>
+                ) : (
+                    <span className="stock-count">{stockQuantity} in stock</span>
+                )}
+            </div>
 
             <button onClick={() => onQuickView(product)}>Quick View</button>
             <button
                 onClick={() => onAddToCart(product)}
-                disabled={product.stockQuantity === 0}
+                disabled={isOutOfStock}
+                className={isOutOfStock ? 'disabled' : ''}
             >
-                Add to Cart
+                {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
             </button>
         </div>
     );

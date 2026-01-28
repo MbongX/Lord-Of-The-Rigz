@@ -4,8 +4,8 @@ import { PrimeIcons } from "primereact/api";
 
 export default function CartItem({ item, disabled = false }) {
     const {
-        updateCartItemQuantity,
-        removeFromCart,
+        updateItemQuantity,
+        removeItem,
         pendingOperations
     } = useShoppingCartContext()
 
@@ -13,19 +13,19 @@ export default function CartItem({ item, disabled = false }) {
 
     const handleIncrement = async () => {
         if (disabled || pendingOperations > 0) return
-        await updateCartItemQuantity(item.productID, (item.quantity || 1) + 1)
+        await updateItemQuantity(item.shoppingCartItemId || item.ShoppingCartItemID, (item.quantity || 1) + 1)
     }
 
     const handleDecrement = async () => {
         if (disabled || pendingOperations > 0) return
         const newQuantity = Math.max(1, (item.quantity || 1) - 1)
-        await updateCartItemQuantity(item.productID, newQuantity)
+        await updateItemQuantity(item.shoppingCartItemId || item.ShoppingCartItemID, newQuantity)
     }
 
     const handleRemove = async () => {
         if (disabled || pendingOperations > 0) return
         if (window.confirm(`Remove ${item.productName} from cart?`)) {
-            await removeFromCart(item.productID)
+            await removeItem(item.shoppingCartItemId || item.ShoppingCartItemID)
             toast.success('Item removed!')
         }
     }

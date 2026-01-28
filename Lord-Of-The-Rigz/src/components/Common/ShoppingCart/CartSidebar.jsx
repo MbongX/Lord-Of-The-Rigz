@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { useCartManager } from "../../../context/useCartManager.jsx";
+import { useState } from "react";
+import { useShoppingCartContext } from "../../../context/ShoppingCartContext.jsx";
 import CartItem from "./CartItem.jsx";
+import CheckoutModal from "../Checkout/CheckoutModal.jsx";
 import toast from "react-hot-toast";
 import "./CartSidebar.css"
 
@@ -12,29 +14,21 @@ export default function CartSidebar({ isOpen, onClose }) {
     const {
         items,
         clearCart,
-        getTotalItems,
-        getTotalPrice,
-        checkout
-    } = useCartManager();
+        getItemCount,
+        getTotal,
+        pendingOperations
+    } = useShoppingCartContext();
+
+    const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
     const isEmpty = !items || items.length === 0;
-    const subtotal = getTotalPrice();
+    const subtotal = getTotal();
     const tax = subtotal * 0.15;
     const total = subtotal + tax;
 
-    const handleCheckout = async () => {
-        if (isEmpty) {
-            toast.error("Your cart is empty");
-            return;
-        }
-
-        const orderId = await checkout();
-
-        if(orderId){
-        onClose();
-        navigate(`/orders/${orderId}`);
+    const handleCheckoutComplete = (result) => {
+        navigate(`/orders/${result.orderId}`);
         toast.success("Order placed successfully");
-        }
     };
 
     const handleClearCart = async () => {
@@ -51,7 +45,7 @@ export default function CartSidebar({ isOpen, onClose }) {
             <aside className={`cart-sidebar ${isOpen ? "open" : ""}`}>
                 {/* Header */}
                 <div className="cart-header">
-                    <h2>Shopping Cart ({getTotalItems()})</h2>
+                    <h2>Shopping Cart ({getItemCount()})</h2>
                     <button onClick={onClose} aria-label="Close cart"  >
                     x
                     </button>
@@ -96,7 +90,8 @@ export default function CartSidebar({ isOpen, onClose }) {
 
                             <button
                                 className="btn btn-checkout"
-                                onClick={handleCheckout}
+                                onClick={() => setShowCheckoutModal(true)}
+                                disabled={isEmpty || pendingOperations > 0}
                                 >
                                 Checkout
                             </button>
@@ -109,7 +104,7 @@ export default function CartSidebar({ isOpen, onClose }) {
 
                             <button
                                 className="btn btn-clear"
-                                onClick={clearCart}
+                                onClick={handleClearCart}
                             >
                                 Clear Cart
                             </button>
@@ -117,6 +112,13 @@ export default function CartSidebar({ isOpen, onClose }) {
                     </>
                 )}
             </aside>
+            
+            {/* Checkout Modal */}
+            <CheckoutModal
+                isOpen={showCheckoutModal}
+                onClose={() => setShowCheckoutModal(false)}
+                onCheckoutComplete={handleCheckoutComplete}
+            />
         </>
     );
 }

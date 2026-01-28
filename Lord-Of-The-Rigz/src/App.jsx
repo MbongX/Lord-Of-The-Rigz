@@ -10,7 +10,6 @@ import { AppProviders } from "./context/AppProviders.jsx"
 import { Toaster } from "react-hot-toast"
 import {Auth0Provider} from "@auth0/auth0-react";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import TopUpModal from "./pages/User/Wallet/TopUpModal.jsx";
 import OrderConfirmationPage from "./pages/User/Wallet/Orders/OrderConfirmationPage.jsx";
 import './App.css'
 import AdminWalletManagement from "./pages/Admin/WalletManagement/AdminWalletManagement.jsx";

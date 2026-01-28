@@ -8,6 +8,7 @@ import {ShoppingCartProvider} from "./ShoppingCartContext.jsx";
 import {AuthProvider} from "./AuthContext.jsx"
 import {OrderProvider} from "./OrderContext.jsx"
 import {WalletsProvider} from "./WalletContext.jsx";
+import RegistrationWrapper from "../components/Common/Auth/RegistrationWrapper.jsx";
 
 //wrapping all providers
 export const AppProviders = ({children}) => {
@@ -21,7 +22,9 @@ export const AppProviders = ({children}) => {
                                     <CartProvider>
                                         <CategoryProvider>
                                             <SupplierProvider>
-                                                {children}
+                                                <RegistrationWrapper>
+                                                    {children}
+                                                </RegistrationWrapper>
                                             </SupplierProvider>
                                         </CategoryProvider>
                                     </CartProvider>
