@@ -13,7 +13,7 @@ import ProductQuickView from './ProductQuickView.jsx';
 const Storefront = () => {
     const navigate = useNavigate();
 
-    /*  FIXED: Correct Auth0 hook invocation */
+
     const {user: auth0User} = useAuth0();
 
     const {
@@ -34,6 +34,7 @@ const Storefront = () => {
     /* State */
     const [filteredProducts, setFilteredProducts] = useState([]);
     const loading = productsLoading || categoriesLoading;
+    const [hasInitialized, setHasInitialized] = useState(false);
 
     const [viewMode, setViewMode] = useState('list');
     const [selectedProduct, setSelectedProduct] = useState(null);
@@ -58,6 +59,7 @@ const Storefront = () => {
                 console.log('🚀 StorefrontPage: Initializing data...');
                 await getAllProducts();
                 await getAllCategories();
+                setHasInitialized(true); //Mark intialized
                 console.log('✅ StorefrontPage: Data loaded');
             } catch (error) {
                 console.error(error);
@@ -66,7 +68,7 @@ const Storefront = () => {
         };
 
         initializeData();
-    }, []);
+    }, [getAllProducts, getAllCategories]);
 
     /* Apply filters */
     useEffect(() => {
@@ -110,8 +112,8 @@ const Storefront = () => {
         });
 
         console.log('✅ StorefrontPage: Filtered products:', filtered.length);
-        setFilteredProducts(filtered);
-    }, [products, searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
+        //setFilteredProducts(filtered);
+    },  [products, categories, searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
 
     // Pagination calculations
     const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
@@ -199,7 +201,7 @@ const Storefront = () => {
                     ) : (
                         <>
                             <div className="products-grid">
-                                {paginatedProducts.map(product => (
+                                {filteredProducts.map(product => (
                                     <ProductCard
                                         key={product.productID}
                                         product={product}

@@ -1,4 +1,5 @@
-import React, {createContext, useContext, useState, useEffect, useCallback} from 'react';
+import React, {createContext, useContext, useState, useEffect, useCallback, useMemo} from 'react';
+
 import {categoriesServices} from "../services/api/Categories/categoriesServices.js";
 
 const CategoryContext = createContext();
@@ -22,7 +23,6 @@ export const CategoryProvider = ({children}) => {
       setLoading(true);
       setErr(null);
 
-      // Try to fetch from API
       try {
         const data = await categoriesServices.getAllCategories();
         console.log("✅ Categories API Response:", data);
@@ -37,9 +37,9 @@ export const CategoryProvider = ({children}) => {
         console.log("✅ Processed Categories:", processedData);
         setCategories(processedData);
         console.log("✅ Categories state set to:", processedData);
+
       } catch (apiError) {
         console.warn('API not available, using mock categories:', apiError);
-        // Mock categories for testing
         const mockCategories = [
           { categoryID: 1, categoryName: "Peripherals" },
           { categoryID: 2, categoryName: "Monitors" },
@@ -47,7 +47,6 @@ export const CategoryProvider = ({children}) => {
         ];
         setCategories(mockCategories);
       }
-
     } catch (error) {
       console.error("❌ Error fetching categories:", error);
       setErr(error.message || "Failed to fetch categories");
@@ -56,10 +55,11 @@ export const CategoryProvider = ({children}) => {
     }
   }, []);
 
+  // ✅ FIX #1: Added empty dependency array
   useEffect(() => {
     console.log("🚀 CategoryProvider mounted");
     getAllCategories();
-  }, []);
+  }, []); // ✅ Only runs once
 
   const getCategoryById = useCallback(async (id) => {
     try {
@@ -76,33 +76,33 @@ export const CategoryProvider = ({children}) => {
     }
   }, []);
 
+  // ✅ FIX #3: Use functional setState to avoid dependency on categories
   const createCategory = useCallback(async (createCategoryData) => {
     try {
       setErr(null);
       const data = await categoriesServices.createCategory(createCategoryData);
-      setCategories([...categories, data]);
+      setCategories(prevCategories => [...prevCategories, data]); // Functional update
       return data;
     } catch (error) {
       setErr(error.message || "Failed to create new category");
       console.error("Error creating category: ", error);
-    } finally {
-      setLoading(false);
     }
-  }, [categories]);
+  }, []); // ✅ No dependencies needed
 
-  //
+  // Monitor state changes (for debugging)
   useEffect(() => {
     console.log("📤 Categories state updated:", categories);
   }, [categories]);
 
-  const value = {
+  // ✅ FIX #2: Memoize the value object
+  const value = useMemo(() => ({
     categories,
     loading,
     err,
     getAllCategories,
     getCategoryById,
     createCategory,
-  };
+  }), [categories, loading, err, getAllCategories, getCategoryById, createCategory]);
 
   console.log("📤 CategoryProvider providing value:", value);
 

@@ -3,12 +3,12 @@
 
 /* Base Page Layout with cyberpunk theme */
 .page-container {
-    padding: 2rem;
-    max-width: 1400px;
+
+
     margin: 0 auto;
     min-height: 100vh;
     position: relative;
-    overflow: hidden;
+
 }
 
 .page-container::before {

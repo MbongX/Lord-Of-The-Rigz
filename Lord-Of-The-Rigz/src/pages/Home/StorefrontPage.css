@@ -128,9 +128,9 @@
 
 @media (max-width: 768px) {
     .products-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        padding: 0.5rem 0;
+        grid-template-columns: 3;
+        gap: 3rem;
+        padding: 1.5rem 2rem;
     }
 }
 
