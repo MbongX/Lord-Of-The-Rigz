@@ -83,15 +83,18 @@
 .product-table {
     width: 100%;
     border-collapse: collapse;
+    font-size: 14px;
 }
 
 .product-table thead {
     background: #f9fafb;
     border-bottom: 2px solid #e5e7eb;
+    font-size: 14px;
 }
 
 .table-headers {
     text-align: left;
+    font-size: 14px;
 }
 
 .table-headers th {
@@ -106,6 +109,7 @@
 .table-row {
     border-bottom: 1px solid #e5e7eb;
     transition: background-color 0.2s;
+    font-size: 14px;
 }
 
 .table-row:hover {
@@ -145,7 +149,8 @@
 
 /* Product Name */
 .product-name {
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 5;
     color: #111827;
 }
 

@@ -1,12 +1,13 @@
 /* Standard Admin Styles - Based on AdminOrdersPage.css */
 
-.admin-page admin-header{
+.admin-page {
     padding: 2rem;
     max-width: 1400px;
     margin: 0 auto;
     background: #f8f9fa;
     min-height: 100vh;
     font-family: 'Orbitron', sans-serif;
+
 }
 
 .admin-header .admin-header-title{
@@ -136,7 +137,7 @@
     width: 100%;
     background: white;
     border-radius: 12px;
-    overflow: hidden;
+    overflow: scroll;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 

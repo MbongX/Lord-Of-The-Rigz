@@ -112,7 +112,7 @@ const Storefront = () => {
         });
 
         console.log('✅ StorefrontPage: Filtered products:', filtered.length);
-        //setFilteredProducts(filtered);
+        setFilteredProducts(filtered);
     },  [products, categories, searchTerm, selectedCategory, priceRange, sortBy, stockFilter]);
 
     // Pagination calculations

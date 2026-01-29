@@ -25,25 +25,25 @@ const ProfileDropDown = () => {
         {
             key: 'profile',
             label: 'Profile',
-            icon: Icon.UserIcon ? <Icon.UserIcon size={20} /> : null,
+            icon: "UserIcon",
             path: "/user/profile",
         },
         {
             key: 'wallet',
             label: 'Wallet',
-            icon: Icon.WalletIcon ? <Icon.WalletIcon size={10} /> : null,
+            icon: "WalletIcon",
             path: "/wallet",
         },
-        ...(isAdmin ? [{
+        {
             key: 'admin-dashboard',
             label: 'Admin Dashboard',
-            icon: Icon.ShieldCheckeredIcon ? <Icon.ShieldCheckeredIcon size={10} /> : null,
+            icon: "ShieldCheckeredIcon",
             path: "/admin",
-        }] : []),
+        },
         {
             key: 'logout',
             label: "Logout",
-            icon: Icon.UsersThreeIcon ? <Icon.UsersThreeIcon size={10} /> : null,
+            icon: "UsersThreeIcon",
             path: "/", // This won't be used for logout
         }
     ];
@@ -77,7 +77,9 @@ const ProfileDropDown = () => {
                             onClick={() => handleMenuClick(item.path, item.key)}
                             role="button"
                         >
-                            {item.icon || <span>•</span>}
+                            {
+                                <Icon name={item.icon} size={20} weight="fill" /> || <span>•</span>
+                            }
                             <span>{item.label}</span>
                         </li>
                     ))}

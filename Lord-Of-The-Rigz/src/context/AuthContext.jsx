@@ -58,11 +58,12 @@ export const AuthProvider = ({ children }) => {
        Persistence
     ============================ */
 
-    const persist = useCallback((t, u, w, c) => {
+    const persist = useCallback((t, u, w, c, admin = null) => {
         setToken(t);
         setUser(u);
         setWallet(w);
         setCartId(c ?? null);
+        if (admin !== null) setIsAdmin(admin);
 
         try {
             if (t) {
@@ -72,7 +73,8 @@ export const AuthProvider = ({ children }) => {
                         token: t,
                         profile: u,
                         wallet: w,
-                        cartId: c
+                        cartId: c,
+                        isAdmin: admin ?? false
                     })
                 );
             } else {
@@ -106,12 +108,14 @@ export const AuthProvider = ({ children }) => {
 
             const storedWallet = parsed?.wallet ?? null;
             const storedCartId = storedUser?.cartId ?? parsed?.cartId ?? null;
+            const storedIsAdmin = parsed?.isAdmin ?? false;
 
             if (storedToken) {
                 setToken(storedToken);
                 setUser(storedUser);
                 setWallet(storedWallet);
                 setCartId(storedCartId);
+                setIsAdmin(storedIsAdmin);
             }
         } catch {
             localStorage.removeItem(STORAGE_KEY);
@@ -149,7 +153,7 @@ export const AuthProvider = ({ children }) => {
                             Balance: payload.balance
                         };
                         setWallet(updatedWallet);
-                        persist(token, user, updatedWallet, cartId);
+                        persist(token, user, updatedWallet, cartId, isAdmin);
                     }
                 });
             } catch (err) {
@@ -165,7 +169,7 @@ export const AuthProvider = ({ children }) => {
             }
             stopWalletHub();
         };
-    }, [token, wallet, user, cartId, persist]);
+    }, [token, wallet, user, cartId, persist, isAdmin]);
 
     /* ============================
        Actions
@@ -186,18 +190,13 @@ export const AuthProvider = ({ children }) => {
             const walletDto = userDto?.walletId ?? null;
             const cart = userDto?.cartId ?? null;
             const roleType = userDto?.role ?? null;
-            if(roleType != null)
-            {
-                switch (roleType)
-                {
-                    case "User":
-                        setIsAdmin(false);
-                    case "SuperUser":
-                        setIsAdmin(true);
-                }
+            let adminStatus = false;
+            if (roleType === "SuperUser") {
+                adminStatus = true;
             }
+            setIsAdmin(adminStatus);
 
-            persist(tokenFromServer, userDto, walletDto, cart);
+            persist(tokenFromServer, userDto, walletDto, cart, adminStatus);
 
             return { success: true, user: userDto, wallet: walletDto, cartId: cart };
         } catch (err) {
@@ -253,7 +252,8 @@ export const AuthProvider = ({ children }) => {
                 tokenFromServer,
                 userDto,
                 userDto?.walletId ?? null,
-                userDto?.cartId ?? null
+                userDto?.cartId ?? null,
+                isAdmin
             );
 
             return tokenFromServer;
@@ -261,7 +261,7 @@ export const AuthProvider = ({ children }) => {
             persist(null, null, null, null);
             return null;
         }
-    }, [persist]);
+    }, [persist, isAdmin]);
 
     const topUp = useCallback(async (walletId, amount) => {
         try {
@@ -276,13 +276,13 @@ export const AuthProvider = ({ children }) => {
 
             const updatedWallet = res.data?.wallet ?? res.data;
             setWallet(updatedWallet);
-            persist(token, user, updatedWallet, cartId);
+            persist(token, user, updatedWallet, cartId, isAdmin);
 
             return { success: true, wallet: updatedWallet };
         } catch (err) {
             return { success: false, error: err };
         }
-    }, [token, user, wallet, cartId, persist]);
+    }, [token, user, wallet, cartId, persist, isAdmin]);
 
     const refreshWallet = useCallback(async () => {
         if (!wallet?.WalletAccountID) return;
@@ -291,13 +291,13 @@ export const AuthProvider = ({ children }) => {
             const { walletAccountService } = await import("../services/api/WalletAccounts/walletAccountServices.js");
             const updatedWallet = await walletAccountService.getWalletById(wallet.WalletAccountID);
             setWallet(updatedWallet);
-            persist(token, user, updatedWallet, cartId);
+            persist(token, user, updatedWallet, cartId, isAdmin);
             return updatedWallet;
         } catch (err) {
             console.error('Failed to refresh wallet:', err);
             return null;
         }
-    }, [wallet, token, user, cartId, persist]);
+    }, [wallet, token, user, cartId, persist, isAdmin]);
 
     /* ============================
        Context Value

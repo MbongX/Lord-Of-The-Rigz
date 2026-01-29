@@ -2,10 +2,12 @@
 
 html, body, #root {
 
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    overflow: hidden;      /* optional: avoid extra scrollbars */
+    overflow: auto;      /* optional: avoid extra scrollbars */
 }
 /*Typography*/
 h1 {

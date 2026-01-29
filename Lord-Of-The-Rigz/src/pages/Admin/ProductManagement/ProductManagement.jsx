@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "../../../styles/admin-styles.css";
+import "./ProductManagement.css";
 import Modal from "../../../components/Common/Modal.jsx";
 import RegisterProduct from "../InventoryManagement/RegisterProduct.jsx";
 import EditProductModal from "./EditProductModal.jsx";
@@ -23,7 +23,7 @@ function ProductManagement() {
 
     useEffect(() => {
         getAllProducts();
-    }, [products]);
+    }, []);
 
     const filteredProducts =
         searchTerm.trim() === ""
