@@ -1,48 +1,65 @@
+using Api.Dto.UserRoles;
+using Api.Dto.Users.Patch;
+
 namespace Api.Mappers
 {
-  using System;
-  using System.Collections.Generic;
-  using System.Linq;
-  using System.Threading.Tasks;
   using Api.Dto.Users;
   using Api.Dto.Users.Put;
   using Api.Models;
-  using Api.Services;
-  using Microsoft.Identity.Client;
-    
+
+  /// <summary>
+  /// Extension methods for mapping between Users model and DTOs
+  /// </summary>
   public static class UsersMappers
   {
-    //Get Requests mapper
-    public static UsersDto ToUserDto(this Users UsersModel)
+    /// <summary>
+    /// Maps Users model to UsersDto for GET endpoints
+    /// Excludes Auth0Id for security
+    /// </summary>
+    public static UsersDto ToUserDto(this Users usersModel)
     {
       return new UsersDto
       {
-        UserID = UsersModel.UserID,
-        Firstname = UsersModel.Firstname,
-        Middlename = UsersModel.Middlename,
-        Lastname = UsersModel.Lastname,
-        IDNumber = UsersModel.IDNumber,
-        PassportNumber = UsersModel.PassportNumber,
-        DOB = UsersModel.DOB,
-        EmailAddress = UsersModel.EmailAddress,
-        //room for more properties, the above are for testing purposes
-        EthnicGroup = UsersModel.EthnicGroup,
-        Gender = UsersModel.Gender,
-        ContactNumber = UsersModel.ContactNumber,
-        Username = UsersModel.Username,
-        Password = UsersModel.Password,
-        AccountStatus = UsersModel.AccountStatus,
-        CreatedDateTime = UsersModel.CreatedDateTime,
-        //LastUpdatedDateTime = UsersModel.LastUpdatedDateTime
-    //All props inserted besides roles... as we will be ommiting it out for security reasons
-  };
+        UserID = usersModel.UserID,
+        Firstname = usersModel.Firstname,
+        Middlename = usersModel.Middlename,
+        Lastname = usersModel.Lastname,
+        IDNumber = usersModel.IDNumber,
+        PassportNumber = usersModel.PassportNumber,
+        DOB = usersModel.DOB,
+        EmailAddress = usersModel.EmailAddress,
+        EthnicGroup = usersModel.EthnicGroup,
+        Gender = usersModel.Gender,
+        ContactNumber = usersModel.ContactNumber,
+        Username = usersModel.Username,
+        Password = usersModel.Password,
+        AccountStatus = usersModel.AccountStatus,
+        CreatedDateTime = usersModel.CreatedDateTime,
+        Roles = usersModel.UserRoles
+          .Select(ur => new UserRolesDto
+          {
+            UserRoleID = ur.UserRoleID,
+            UserID = ur.UserID,
+            RoleID = ur.RoleID,
+            CreatedDateTime = ur.CreatedDateTime,
+            UpdatedDateTime = ur.UpdatedDateTime,
+            Role = ur.Role?.RoleName,
+          })
+          .ToList()
+      };
     }
-    //POST endpoint mapper for facilaitating user registration
-    public static Users ToUserRegistrationDto(this UserRegistrationDto registrationDto, 
-                                              string passwordService)
+
+
+
+    /// <summary>
+    /// Maps UserRegistrationDto to Users model for POST registration
+    /// </summary>
+    public static Users ToUserRegistrationDto(this UserRegistrationDto registrationDto,
+                                              string hashedPassword)
     {
       return new Users
       {
+        Auth0Id = string.Empty,
         Firstname = registrationDto.Firstname,
         Middlename = registrationDto.Middlename,
         Lastname = registrationDto.Lastname,
@@ -54,17 +71,20 @@ namespace Api.Mappers
         Gender = registrationDto.Gender,
         ContactNumber = registrationDto.ContactNumber,
         Username = registrationDto.Username,
-        Password = passwordService,
+        Password = hashedPassword,
+        AccountStatus = "Pending Verification",
         CreatedDateTime = registrationDto.CreatedDateTime,
-        //LastUpdatedDateTime= registrationDto.LastUpdatedDateTime
-        //Password = registrationDto.Password
       };
     }
-    //Put Endpoint Mapper for facilitating updates
+
+    /// <summary>
+    /// Maps UpdateUsersDto to Users model for PUT updates
+    /// </summary>
     public static Users ToUpdateUsersDto(this UpdateUsersDto updateUserDto)
     {
       return new Users
       {
+        UserID = updateUserDto.UserID,
         Firstname = updateUserDto.Firstname,
         Middlename = updateUserDto.Middlename,
         Lastname = updateUserDto.Lastname,
@@ -76,12 +96,20 @@ namespace Api.Mappers
         Gender = updateUserDto.Gender,
         ContactNumber = updateUserDto.ContactNumber,
         Username = updateUserDto.Username,
-        Password = updateUserDto.Password, //try to use a get to retrieve the password and passit on everytime the PUT endpoint is ran
+        Password = updateUserDto.Password,
         AccountStatus = updateUserDto.AccountStatus,
-        //LastUpdatedDateTime = updateUserDto.LastUpdatedDateTime
       };
-
-      //PATCH Endpoint Mapper
     }
+    
+    //Patch Requests
+    public static Users ToUserAccountStatusUpdateDto(this UserAccountStatusUpdateDto updateStatusDto)
+    {
+      return new Users
+      {
+        UserID = updateStatusDto.UserID,
+        AccountStatus = updateStatusDto.AccountStatus,
+      };
+    }
+    
   }
 }

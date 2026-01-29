@@ -1,14 +1,10 @@
-using System.Reflection.Metadata.Ecma335;
-
 namespace Api.Mappers
 {
-  using System;
-  using System.Collections.Generic;
-  using System.Linq;
-  using System.Threading.Tasks;
   using Api.Dto.Products;
-    using Api.Dto.Products.Post;
-    using Api.Models;
+  using Api.Dto.Products.Post;
+  using Api.Models;
+  using Api.Dto.Products.Put;
+  using Api.Dto.Products.Patch;
 
     public static class ProductsMappers
   {
@@ -35,8 +31,8 @@ namespace Api.Mappers
     {
       return new Products
       {
-        CategoryID = productRegistrationDto.CategoryID,
-        SupplierID = productRegistrationDto.SupplierID,
+        CategoryID = (int)productRegistrationDto.CategoryID,
+        SupplierID = (int)productRegistrationDto.SupplierID,
         ProductName = productRegistrationDto.ProductName,
         //ProductImage = productRegistrationDto.ProductImage,
         ProductDescription = productRegistrationDto.ProductDescription,
@@ -45,7 +41,32 @@ namespace Api.Mappers
         IsActive = productRegistrationDto.IsActive
         //CreatedDateTime = productRegistrationDto.CreatedDateTime
       };
+     }
+    //Put Endpoint
+    public static Products ToProductupdateDto(this ProductUpdateDto textUpdateDto)
+    {
+      return new Products
+      {
+        CategoryID = (int)textUpdateDto.CategoryID,
+        SupplierID = (int)textUpdateDto.SupplierID,
+        ProductName = textUpdateDto.ProductName,
+        //ProductImage = productRegistrationDto.ProductImage,
+        ProductDescription = textUpdateDto.ProductDescription,
+        Price = textUpdateDto.Price,
+        StockQuantity = textUpdateDto.StockQuantity,
+        IsActive = textUpdateDto.IsActive
+        //CreatedDateTime = productRegistrationDto.CreatedDateTime
+      };
+    }
 
+    //Patch Endpoints
+    public static Products ToProductImageUpdateDto(this ProductImageUpdateDto prodImageUpdateDto)
+    {
+      return new Products
+      {
+        ProductID = prodImageUpdateDto.ProductId,
+        //ProductImage = prodImageUpdateDto.ProductImage
+      };
     }
   }
 }

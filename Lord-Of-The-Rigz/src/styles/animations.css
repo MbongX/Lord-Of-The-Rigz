@@ -1,0 +1,178 @@
+.logo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin: 60px 0;
+}
+
+.logo-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+}
+
+.logo-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(0, 255, 0, 0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: glowPulse 3s ease-in-out infinite;
+    filter: blur(40px);
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(0, 255, 0, 0.6), 0 0 60px rgba(0, 255, 0, 0.3);
+    }
+}
+
+.logo-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.logo-icon {
+    font-size: 80px;
+    animation: iconFloat 2s ease-in-out infinite;
+    text-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    25% {
+        transform: translateY(-15px) scale(1.05);
+    }
+    50% {
+        transform: translateY(-25px) scale(1.1);
+    }
+    75% {
+        transform: translateY(-15px) scale(1.05);
+    }
+}
+
+.logo-text {
+    font-size: 48px;
+    color: #00ff00;
+    margin: 0;
+    font-weight: bold;
+    letter-spacing: 3px;
+    animation: textGlow 2s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+    0%, 100% {
+        text-shadow:
+                0 0 10px rgba(0, 255, 0, 0.5),
+                0 0 20px rgba(0, 255, 0, 0.3);
+    }
+    50% {
+        text-shadow:
+                0 0 20px rgba(0, 255, 0, 0.8),
+                0 0 30px rgba(0, 255, 0, 0.5),
+                0 0 40px rgba(0, 255, 0, 0.3);
+    }
+}
+
+.zap-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.zap-line {
+    position: absolute;
+    background: #00ff00;
+}
+
+.zap-1, .zap-2 {
+    height: 2px;
+    width: 100%;
+    left: 0;
+}
+
+.zap-1 {
+    top: 25%;
+    animation: zapHorizontal 2s ease-in-out infinite;
+}
+
+.zap-2 {
+    top: 75%;
+    animation: zapHorizontal 2.5s ease-in-out infinite 0.3s;
+}
+
+.zap-3, .zap-4 {
+    width: 2px;
+    height: 100%;
+    top: 0;
+}
+
+.zap-3 {
+    left: 25%;
+    animation: zapVertical 2.2s ease-in-out infinite 0.2s;
+}
+
+.zap-4 {
+    left: 75%;
+    animation: zapVertical 2.7s ease-in-out infinite 0.5s;
+}
+
+@keyframes zapHorizontal {
+    0%, 100% {
+        opacity: 0;
+        width: 0;
+    }
+    50% {
+        opacity: 1;
+        width: 100%;
+    }
+}
+
+@keyframes zapVertical {
+    0%, 100% {
+        opacity: 0;
+        height: 0;
+    }
+    50% {
+        opacity: 1;
+        height: 100%;
+    }
+}
+
+.logo-tagline {
+    font-size: 16px;
+    color: rgba(0, 255, 0, 0.7);
+    margin: 0;
+    letter-spacing: 2px;
+    animation: taglineGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes taglineGlow {
+    0%, 100% {
+        color: rgba(0, 255, 0, 0.6);
+        text-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+    50% {
+        color: rgba(0, 255, 0, 0.9);
+        text-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

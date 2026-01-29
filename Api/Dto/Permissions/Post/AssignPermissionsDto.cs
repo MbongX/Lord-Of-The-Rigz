@@ -1,15 +1,19 @@
-﻿namespace Api.Dto.Permissions.Post
+﻿
+
+namespace Api.Dto.Permissions.Post
 {
-  public class AssignWalletAccounDto
+  using System.ComponentModel.DataAnnotations;
+  public class AssignPermissionDto
   {
     //Post dto
-    public int WalletAccountID { get; set; }
-    public int UserID { get; set; }
-    public decimal Balance { get; set; }
-    public decimal TotalDeposits { get; set; }
-    public decimal TotalSpent { get; set; }
-    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
-    public DateTime LastUpdatedDateTime { get; set; }
+    //public int PermissionID { get; set; }
+    [Required(ErrorMessage="Permission Name is required")]
+    [StringLength(55, MinimumLength = 5, ErrorMessage = "Permission name must be greater than 5 characters and no greater than 55 characters")]
+    public string PermissionName { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Description is required")]
+    [StringLength(255, MinimumLength = 5, ErrorMessage = "Description should be between 5 and 255 characters")]
     public string Description { get; set; } = string.Empty;
+    public DateTime CreatedDateTime { get; set; } = DateTime.Now;
+    public DateTime UpdatedDateTime { get; set; } = DateTime.Now;
   }
 }

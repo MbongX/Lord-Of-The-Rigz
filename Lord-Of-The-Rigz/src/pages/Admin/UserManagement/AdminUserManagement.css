@@ -1,0 +1,156 @@
+.admin-user-management {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 2rem;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.header-controls {
+    display: flex;
+    gap: 1rem;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    flex: 1;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 0.95rem;
+}
+
+.role-filter {
+    padding: 0.75rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: white;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.users-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: scroll;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-x: auto;
+}
+
+.users-table thead {
+    background: #f9fafb;
+}
+
+.users-table th {
+    text-align: left;
+    padding: 1rem;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+}
+
+.users-table td {
+    padding: 1rem;
+    border-top: 1px solid #e5e7eb;
+    color: #374151;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.role-badge.superuser {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.role-badge.user {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.role-badge.none {
+    background-color: #eee;
+    color: #777;
+}
+
+.status-badge.pending-activation {
+    background: #dbeafe;
+    color: #856404;
+}
+
+.btn-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+.btn-toggle.activate {
+    background: #10b981;
+    color: white;
+}
+
+.btn-toggle.activate:hover {
+    background: #059669;
+}
+
+.btn-toggle.deactivate {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-toggle.deactivate:hover {
+    background: #dc2626;
+}
+
+@media (max-width: 768px) {
+    .header-controls { flex-direction: column; }
+    .users-table-container { overflow-x: auto; }
+}

@@ -1,0 +1,35 @@
+.pagination {
+    display:flex;
+    gap: 6px;
+    margin-top:16px;
+}
+
+.pagination-start {
+    justify-content: flex-start;
+}
+
+.pagination-center {
+    justify-content: center;
+}
+
+.pagination-end {
+    justify-content: flex-end;
+}
+
+.pagination button {
+    padding: 6px 12px;
+    border: 1px solid #0c5460;
+    background: white;
+    cursor: pointer;
+}
+
+.pagination button.active {
+    background: #00bbff;
+    color: white;
+    border-color: #00bbff;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    curtsor: not-allowed;
+}

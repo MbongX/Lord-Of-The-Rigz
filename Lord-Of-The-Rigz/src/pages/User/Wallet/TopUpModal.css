@@ -1,0 +1,134 @@
+/* TopUpModal Specific Styles */
+.topup-modal {
+    max-width: 550rem;
+    width: 95%;
+    min-height: 400px;
+}
+
+.topup-modal .modal-header {
+    padding: 1.5rem;
+    border-bottom: 2px solid rgba(0, 255, 65, 0.3);
+}
+
+.topup-modal .modal-header h2 {
+    font-size: 1.6rem;
+    margin: 0;
+    color: var(--text-primary);
+    text-shadow: 0 0 10px rgba(0, 255, 65, 0.7);
+}
+
+.topup-modal .modal-close {
+    background: transparent;
+    border: 2px solid var(--accent-color);
+    color: var(--accent-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 1.2rem;
+}
+
+.topup-modal .modal-close:hover {
+    background: rgba(255, 65, 65, 0.2);
+    box-shadow: 0 0 15px rgba(255, 65, 65, 0.6);
+    transform: rotate(90deg);
+}
+
+.topup-modal .modal-body {
+    padding: 2rem;
+}
+
+.topup-modal .modal-body p {
+    margin-bottom: 2rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.topup-modal .form-group {
+    margin-bottom: 2rem;
+}
+
+.topup-modal .form-group label {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.95rem;
+}
+
+.topup-modal .form-input {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(0, 255, 65, 0.3);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: var(--primary-font);
+    transition: all 0.3s ease;
+}
+
+.topup-modal .form-input:focus {
+    outline: none;
+    border-color: var(--border-color);
+    box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+    background: rgba(0, 20, 10, 0.5);
+}
+
+.topup-modal .modal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.topup-modal .btn {
+    flex: 1;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    min-height: 48px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .topup-modal {
+        width: 98%;
+        max-width: none;
+        margin: 0.5rem;
+        min-height: auto;
+    }
+    
+    .topup-modal .modal-header {
+        padding: 1rem;
+    }
+    
+    .topup-modal .modal-header h2 {
+        font-size: 1.4rem;
+    }
+    
+    .topup-modal .modal-body {
+        padding: 1.5rem;
+    }
+    
+    .topup-modal .form-input {
+        font-size: 1.1rem;
+        padding: 0.8rem;
+    }
+    
+    .topup-modal .modal-actions {
+        flex-direction: column;
+        margin-top: 2rem;
+    }
+    
+    .topup-modal .btn {
+        font-size: 0.95rem;
+        padding: 0.8rem 1.5rem;
+    }
+}

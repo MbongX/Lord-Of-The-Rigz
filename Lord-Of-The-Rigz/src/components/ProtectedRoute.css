@@ -1,0 +1,40 @@
+/* src/components/common/ProtectedRoute.css */
+.loading-container-cyber {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #0a0a0f;
+    background-image: linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px), 
+                      linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+.spinner-cyber {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(0,255,65,0.2);
+    border-top-color: #00ff41;
+    border-radius: 50%;
+    animation: spinCyber 1s linear infinite;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 20px rgba(0,255,65,0.5);
+}
+
+@keyframes spinCyber {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text-cyber {
+    color: #00ff41;
+    font-size: 1.1rem;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px rgba(0,255,65,0.8);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Api.Migrations
+namespace api.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
     partial class ApplicationDBContextModelSnapshot : ModelSnapshot
@@ -41,6 +41,72 @@ namespace Api.Migrations
                     b.HasKey("CategoryID");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("Api.Models.Order", b =>
+                {
+                    b.Property<int>("OrderID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WalletAccountID")
+                        .HasColumnType("int");
+
+                    b.HasKey("OrderID");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WalletAccountID");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("Api.Models.OrderItem", b =>
+                {
+                    b.Property<int>("OrderItemID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderItemID"));
+
+                    b.Property<int>("OrderID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("OrderItemID");
+
+                    b.HasIndex("OrderID");
+
+                    b.HasIndex("ProductID");
+
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("Api.Models.Permissions", b =>
@@ -79,7 +145,7 @@ namespace Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductID"));
 
-                    b.Property<int?>("CategoryID")
+                    b.Property<int>("CategoryID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDateTime")
@@ -109,19 +175,79 @@ namespace Api.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
-                    b.Property<int?>("SupplierID")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SuppliersSupplierID")
+                    b.Property<int>("SupplierID")
                         .HasColumnType("int");
 
                     b.HasKey("ProductID");
 
                     b.HasIndex("CategoryID");
 
-                    b.HasIndex("SuppliersSupplierID");
+                    b.HasIndex("SupplierID");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("Api.Models.RefreshToken", b =>
+                {
+                    b.Property<int>("RefreshTokenID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RefreshTokenID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("RefreshTokenID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Api.Models.RolePermissions", b =>
+                {
+                    b.Property<int>("RolePermissionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RolePermissionID"));
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PermissionID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PermissionsPermissionID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("RolePermissionID");
+
+                    b.HasIndex("PermissionsPermissionID");
+
+                    b.HasIndex("RoleID");
+
+                    b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("Api.Models.Roles", b =>
@@ -139,12 +265,6 @@ namespace Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("PermissionID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PermissionsPermissionID")
-                        .HasColumnType("int");
-
                     b.Property<string>("RoleName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -154,9 +274,45 @@ namespace Api.Migrations
 
                     b.HasKey("RoleID");
 
-                    b.HasIndex("PermissionsPermissionID");
-
                     b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("Api.Models.ShoppingCartItems", b =>
+                {
+                    b.Property<int>("ShoppingCartItemID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShoppingCartItemID"));
+
+                    b.Property<DateTime>("AddedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShoppingCartID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShoppingCartsShoppingCartID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(20,2)");
+
+                    b.Property<DateTime>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ShoppingCartItemID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("ShoppingCartsShoppingCartID");
+
+                    b.ToTable("ShoppingCartItems");
                 });
 
             modelBuilder.Entity("Api.Models.ShoppingCarts", b =>
@@ -169,28 +325,27 @@ namespace Api.Migrations
 
                     b.Property<string>("CartStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ProductID")
+                    b.Property<int?>("ProductsProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasColumnType("decimal(20,2)");
+                    b.Property<DateTime>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("WalletAccountID")
                         .HasColumnType("int");
 
                     b.HasKey("ShoppingCartID");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex("ProductsProductID");
 
-                    b.HasIndex("WalletAccountID");
+                    b.HasIndex("WalletAccountID")
+                        .IsUnique();
 
                     b.ToTable("ShoppingCarts");
                 });
@@ -279,6 +434,10 @@ namespace Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Auth0Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("ContactNumber")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -365,6 +524,10 @@ namespace Api.Migrations
                     b.Property<DateTime>("LastUpdatedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("TotalDeposits")
                         .HasColumnType("decimal(20, 2)");
 
@@ -381,39 +544,47 @@ namespace Api.Migrations
                     b.ToTable("WalletAccounts");
                 });
 
-            modelBuilder.Entity("Api.Models.Products", b =>
+            modelBuilder.Entity("Api.Models.WalletTransaction", b =>
                 {
-                    b.HasOne("Api.Models.Categories", "Category")
-                        .WithMany("Products")
-                        .HasForeignKey("CategoryID");
+                    b.Property<int>("TransactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                    b.HasOne("Api.Models.Suppliers", "Suppliers")
-                        .WithMany("Products")
-                        .HasForeignKey("SuppliersSupplierID");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
 
-                    b.Navigation("Category");
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(20, 2)");
 
-                    b.Navigation("Suppliers");
+                    b.Property<decimal>("BalanceAfter")
+                        .HasColumnType("decimal(20, 2)");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TransactionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("WalletAccountId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TransactionId");
+
+                    b.HasIndex("WalletAccountId");
+
+                    b.ToTable("WalletTransactions");
                 });
 
-            modelBuilder.Entity("Api.Models.Roles", b =>
+            modelBuilder.Entity("Api.Models.Order", b =>
                 {
-                    b.HasOne("Api.Models.Permissions", "Permissions")
-                        .WithMany("Roles")
-                        .HasForeignKey("PermissionsPermissionID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Permissions");
-                });
-
-            modelBuilder.Entity("Api.Models.ShoppingCarts", b =>
-                {
-                    b.HasOne("Api.Models.Products", "Product")
-                        .WithMany("ShoppingCarts")
-                        .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("Api.Models.Users", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
 
                     b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
                         .WithMany()
@@ -421,7 +592,109 @@ namespace Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("User");
+
+                    b.Navigation("WalletAccount");
+                });
+
+            modelBuilder.Entity("Api.Models.OrderItem", b =>
+                {
+                    b.HasOne("Api.Models.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Products", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Api.Models.Products", b =>
+                {
+                    b.HasOne("Api.Models.Categories", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Suppliers", "Suppliers")
+                        .WithMany("Products")
+                        .HasForeignKey("SupplierID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Suppliers");
+                });
+
+            modelBuilder.Entity("Api.Models.RefreshToken", b =>
+                {
+                    b.HasOne("Api.Models.Users", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Api.Models.RolePermissions", b =>
+                {
+                    b.HasOne("Api.Models.Permissions", "Permissions")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionsPermissionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.Roles", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permissions");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Api.Models.ShoppingCartItems", b =>
+                {
+                    b.HasOne("Api.Models.Products", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Models.ShoppingCarts", "ShoppingCarts")
+                        .WithMany("Items")
+                        .HasForeignKey("ShoppingCartsShoppingCartID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ShoppingCarts");
+                });
+
+            modelBuilder.Entity("Api.Models.ShoppingCarts", b =>
+                {
+                    b.HasOne("Api.Models.Products", null)
+                        .WithMany("ShoppingCarts")
+                        .HasForeignKey("ProductsProductID");
+
+                    b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
+                        .WithOne("ShoppingCart")
+                        .HasForeignKey("Api.Models.ShoppingCarts", "WalletAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("WalletAccount");
                 });
@@ -456,14 +729,30 @@ namespace Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Api.Models.WalletTransaction", b =>
+                {
+                    b.HasOne("Api.Models.WalletAccounts", "WalletAccount")
+                        .WithMany()
+                        .HasForeignKey("WalletAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WalletAccount");
+                });
+
             modelBuilder.Entity("Api.Models.Categories", b =>
                 {
                     b.Navigation("Products");
                 });
 
+            modelBuilder.Entity("Api.Models.Order", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Api.Models.Permissions", b =>
                 {
-                    b.Navigation("Roles");
+                    b.Navigation("RolePermissions");
                 });
 
             modelBuilder.Entity("Api.Models.Products", b =>
@@ -473,7 +762,14 @@ namespace Api.Migrations
 
             modelBuilder.Entity("Api.Models.Roles", b =>
                 {
+                    b.Navigation("RolePermissions");
+
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("Api.Models.ShoppingCarts", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Api.Models.Suppliers", b =>
@@ -483,7 +779,14 @@ namespace Api.Migrations
 
             modelBuilder.Entity("Api.Models.Users", b =>
                 {
+                    b.Navigation("RefreshTokens");
+
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("Api.Models.WalletAccounts", b =>
+                {
+                    b.Navigation("ShoppingCart");
                 });
 #pragma warning restore 612, 618
         }

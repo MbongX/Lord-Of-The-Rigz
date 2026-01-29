@@ -1,0 +1,71 @@
+.order-confirmation-page {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: radial-gradient(circle at top, #0f2027, #000);
+}
+
+.order-confirmation-card {
+    background: rgba(10, 10, 10, 0.85);
+    border: 1px solid rgba(0, 255, 0, 0.2);
+    border-radius: 14px;
+    padding: 40px 50px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(0, 255, 0, 0.15);
+}
+
+.success-icon {
+    width: 64px;
+    height: 64px;
+    color: #00ff99;
+    margin-bottom: 20px;
+}
+
+.confirmation-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #eaffea;
+    margin-bottom: 10px;
+}
+
+.confirmation-message {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 25px;
+}
+
+.order-details {
+    background: rgba(0, 255, 0, 0.05);
+    border: 1px dashed rgba(0, 255, 0, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 30px;
+}
+
+.order-label {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 4px;
+}
+
+.order-id {
+    font-size: 20px;
+    font-weight: 600;
+    color: #00ff99;
+    letter-spacing: 1px;
+}
+
+.confirmation-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.confirmation-actions .btn {
+    min-width: 160px;
+}

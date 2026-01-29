@@ -1,8 +1,5 @@
 ﻿namespace api.Dto.WalletAccounts.Get
 {
-  using System.ComponentModel.DataAnnotations;
-  using System.ComponentModel.DataAnnotations.Schema;
-  using Api.Models;
   public class WalletAccountsDto
   {
     //Get dto

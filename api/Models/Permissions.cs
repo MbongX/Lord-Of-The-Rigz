@@ -1,14 +1,9 @@
-
-
-
 namespace Api.Models
 {
   using System;
   using System.Collections.Generic;
   using System.ComponentModel.DataAnnotations;
-  using System.Linq;
-  using System.Threading.Tasks;
-    
+
   public class Permissions
   {
     [Key]
@@ -19,6 +14,6 @@ namespace Api.Models
     public DateTime UpdatedDateTime { get; set; }
 
     //Naviation Properties
-    public List<Roles> Roles { get; set; } = new List<Roles>();
+    public List<RolePermissions> RolePermissions { get; set; } = new List<RolePermissions>();
   }
 }
