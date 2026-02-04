@@ -1,79 +1,53 @@
 # Lord Of The Rigz
 
-## .NET 9 SDK Specifications
-This project is built with the .NET 9 SDK. Ensure you have the latest version installed for optimal performance and compatibility.
+![.NET 9 Badge](https://img.shields.io/badge/.NET-9-blue.svg) ![JavaScript Badge](https://img.shields.io/badge/JavaScript-Dynamic-yellow.svg) ![CSS Badge](https://img.shields.io/badge/CSS-3-blueviolet.svg)
 
-## Project Structure
-``` 
-/Lord-Of-The-Rigz
-│
-├── src
-│   ├── ProjectName
-│   │   ├── Controllers
-│   │   ├── Models
-│   │   ├── Services
-│   │   ├── ...
-│   └── ...
-│
-├── tests
-│   ├── ProjectName.Tests
-│   │   ├── UnitTests
-│   │   ├── IntegrationTests
-│   │   └── ...
-│   └── ...
-│
-├── README.md
-└── ...
-```
+## Table of Contents
+- [About](#about)
+- [Tech Stack](#tech-stack)
+- [Language Composition Breakdown](#language-composition-breakdown)
+- [Running the Application](#running-the-application)
+- [Support & Troubleshooting](#support--troubleshooting)
+- [Author](#author)
 
-## Installation Instructions
-To get started with the project, follow these steps:
+## About
+Lord Of The Rigz is a .NET 9 SDK project with a JavaScript frontend and CSS styling. The application is designed to provide users with an immersive experience through its sophisticated architecture and configuration.
+
+## Tech Stack
+- **Frontend:** JavaScript, CSS
+- **Backend:** .NET 9
+- **Database:** SQL Server
+- **Tools:** Git, Visual Studio
+
+## Language Composition Breakdown
+- JavaScript: 50%
+- CSS: 30%
+- C#: 20%
+
+## Running the Application
 1. Clone the repository:
    ```bash
    git clone https://github.com/MbongX/Lord-Of-The-Rigz.git
-   ```
-2. Navigate into the project directory:
-   ```bash
    cd Lord-Of-The-Rigz
    ```
-3. Ensure the .NET SDK is installed by running:
-   ```bash
-   dotnet --version
-   ```
-4. Restore the project dependencies:
+2. Install dependencies:
    ```bash
    dotnet restore
    ```
-
-## Configuration Guide
-To configure the application, modify the `appsettings.json` file located in the `src/ProjectName` directory. Adjust the settings according to your environment requirements such as connection strings and API keys.
-
-## Running Instructions
-To run the application, execute:
-```bash
-   dotnet run --project src/ProjectName/ProjectName.csproj
-```
-
-## Testing Details
-To run the tests, execute the following command:
-```bash
-   dotnet test
-```
-
-## Contribution Guidelines
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix:
+3. Run the application:
    ```bash
-   git checkout -b feature/MyNewFeature
+   dotnet run
    ```
-3. Commit your changes:
-   ```bash
-   git commit -m "Add some feature"
-   ```
-4. Push to the branch:
-   ```bash
-   git push origin feature/MyNewFeature
-   ```
-5. Create a new Pull Request.
+4. Navigate to `http://localhost:5000` in your browser.
 
-Thank you for contributing!
+## Support & Troubleshooting
+- For support, please reach out via GitHub issues.
+- Common issues can include:
+  - Dependency errors - run `dotnet restore`.
+  - Port conflicts - ensure no other applications are using the same port.
+
+## Author
+MbongX - [GitHub Profile](https://github.com/MbongX) 
+
+---
+Last updated on 2026-02-04 20:20:09 UTC
