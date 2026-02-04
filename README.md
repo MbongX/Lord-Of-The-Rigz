@@ -1,53 +1,34 @@
-# Lord Of The Rigz
+# Self-Service Gaming Parts Kiosk
 
-![.NET 9 Badge](https://img.shields.io/badge/.NET-9-blue.svg) ![JavaScript Badge](https://img.shields.io/badge/JavaScript-Dynamic-yellow.svg) ![CSS Badge](https://img.shields.io/badge/CSS-3-blueviolet.svg)
+## Overview
+This project implements a self-service gaming parts kiosk utilizing the latest technologies in web development to provide users with a seamless and enriching experience. The kiosk is built with .NET 9 using ASP.NET Core for a robust server-side framework, while the frontend is developed using React and JavaScript, ensuring an interactive user experience. CSS is used for styling to create a visually appealing interface.
 
-## Table of Contents
-- [About](#about)
-- [Tech Stack](#tech-stack)
-- [Language Composition Breakdown](#language-composition-breakdown)
-- [Running the Application](#running-the-application)
-- [Support & Troubleshooting](#support--troubleshooting)
-- [Author](#author)
+## Key Features
+- **User-Friendly Interface**: Designed with the end-user in mind, providing an intuitive interface for easy navigation.
+- **Real-Time Inventory Management**: Integrates with a Microsoft SQL database to manage gaming parts inventory in real-time.
+- **Secure Transactions**: Ensures secure handling of user transactions and data.
+- **Responsive Design**: Optimized for various devices, including tablets and kiosks.
+- **ASP.NET Core Web API**: Leverages ASP.NET Core to create a RESTful API for data access and manipulation.
 
-## About
-Lord Of The Rigz is a .NET 9 SDK project with a JavaScript frontend and CSS styling. The application is designed to provide users with an immersive experience through its sophisticated architecture and configuration.
+## Technologies Used
+- **Backend**: .NET 9, ASP.NET Core
+- **Frontend**: React, JavaScript, CSS
+- **Database**: Microsoft SQL Server
 
-## Tech Stack
-- **Frontend:** JavaScript, CSS
-- **Backend:** .NET 9
-- **Database:** SQL Server
-- **Tools:** Git, Visual Studio
+## Getting Started
+1. Clone the repository: `git clone https://github.com/MbongX/Lord-Of-The-Rigz`
+2. Navigate to the project directory.
+3. Set up the database and connection strings.
+4. Run the application using the command: `dotnet run`
 
-## Language Composition Breakdown
-- JavaScript: 50%
-- CSS: 30%
-- C#: 20%
+## Contributing
+We welcome contributions! Please submit a pull request with a description of your proposed changes.
 
-## Running the Application
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/MbongX/Lord-Of-The-Rigz.git
-   cd Lord-Of-The-Rigz
-   ```
-2. Install dependencies:
-   ```bash
-   dotnet restore
-   ```
-3. Run the application:
-   ```bash
-   dotnet run
-   ```
-4. Navigate to `http://localhost:5000` in your browser.
+## License
+This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
 
-## Support & Troubleshooting
-- For support, please reach out via GitHub issues.
-- Common issues can include:
-  - Dependency errors - run `dotnet restore`.
-  - Port conflicts - ensure no other applications are using the same port.
+## Contact
+For inquiries or support, please contact [your_email@example.com].
 
-## Author
-MbongX - [GitHub Profile](https://github.com/MbongX) 
-
----
-Last updated on 2026-02-04 20:20:09 UTC
+## Date Updated
+Last updated on 2026-02-04.
