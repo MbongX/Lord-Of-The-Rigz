@@ -15,7 +15,7 @@
     "@microsoft/signalr": "^10.0.0",
     "@phosphor-icons/react": "^2.1.10",
     "ant-design": "^1.0.0",
-    "axios": "^1.13.2",
+    "axios": "^1.15.0",
     "bcrypt": "^6.0.0",
     "lucide": "^0.562.0",
     "lucide-react": "^0.562.0",
